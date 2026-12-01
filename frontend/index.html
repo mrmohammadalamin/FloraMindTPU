@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07120e" />
   <meta name="description" content="FloraMind TPU — Precision Botanical Intelligence, Universal Plant Pathology, Counterfactual Growth Simulation & Google Cloud TPU Observatory." />
   <title>FloraMind TPU — Universal Botanical Intelligence &amp; Cloud TPU Observatory</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2.3" onerror="this.onerror=null;this.href='styles.css?v=2.3';" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.4" onerror="this.onerror=null;this.href='styles.css?v=2.4';" />
 </head>
 <body>
   <!-- Background Ambient Botanical & TPU Telemetry Grid -->
@@ -202,11 +202,21 @@
             </div>
           </div>
 
-          <!-- Direct Live Camera Video Detection Controls -->
-          <div class="live-camera-action-bar">
-            <button type="button" class="btn btn-secondary btn-sm" id="btnStartLiveCamera">📹 Start Live Camera Detection</button>
-            <button type="button" class="btn btn-primary btn-sm hidden" id="btnCameraSnapshotAnalyze">📸 Snapshot &amp; Full TPU Scan</button>
-            <button type="button" class="btn btn-danger-outline btn-sm hidden" id="btnStopLiveCamera">⏹ Stop Camera</button>
+          <!-- Plug-and-Play Internal & External Camera Controls -->
+          <div class="camera-plugplay-box" id="cameraPlugPlayBox">
+            <div class="camera-picker-row">
+              <select id="cameraDeviceSelect" class="form-select camera-select" aria-label="Select internal or external camera">
+                <option value="auto">🔌 Auto (Prefer External USB / Rear Camera)</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-xs" id="btnRefreshCameras" title="Scan for newly plugged-in internal or external USB cameras">↻ Scan Cams</button>
+              <button type="button" class="btn btn-secondary btn-xs" id="btnSwitchCamera" title="Switch to next connected camera">🔄 Switch Cam</button>
+            </div>
+            <div class="camera-status-hint" id="cameraDeviceStatus">🔌 Plug &amp; Play Ready — Connect any internal or external USB webcam</div>
+            <div class="live-camera-action-bar">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnStartLiveCamera">📹 Start Live Camera Detection</button>
+              <button type="button" class="btn btn-primary btn-sm hidden" id="btnCameraSnapshotAnalyze">📸 Snapshot &amp; Full TPU Scan</button>
+              <button type="button" class="btn btn-danger-outline btn-sm hidden" id="btnStopLiveCamera">⏹ Stop Camera</button>
+            </div>
           </div>
 
           <!-- Universal Any-Plant Name Input -->
@@ -321,6 +331,7 @@
                 <div class="live-video-btn-group">
                   <button type="button" class="live-ctrl-btn" id="btnLiveVideoPlayPause">⏸ Pause</button>
                   <button type="button" class="live-ctrl-btn active" id="btnLiveVideoOverlayToggle">🎯 Overlay: ON</button>
+                  <button type="button" class="live-ctrl-btn hidden" id="btnLiveStageSwitchCam">🔄 Switch Cam</button>
                   <button type="button" class="live-ctrl-btn" id="btnLiveVideoStillToggle">🖼️ Still Frame</button>
                 </div>
                 <span class="live-fps-readout" id="liveVideoTimeFps">0.0s · Live CV</span>
@@ -1425,6 +1436,6 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=2.3" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.3';document.body.appendChild(s);"></script>
+  <script src="/static/app.js?v=2.4" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.4';document.body.appendChild(s);"></script>
 </body>
 </html>

@@ -525,6 +525,13 @@
     liveOverlayEnabled: true,
     liveVideoObjectUrl: null,
     liveCameraStream: null,
+    availableCameras: [],
+    selectedCameraId: (function () {
+      try { return localStorage.getItem("floramind_preferred_camera_id") || "auto"; } catch (_) { return "auto"; }
+    })(),
+    activeCameraId: null,
+    activeCameraLabel: "",
+    cameraSwitching: false,
     liveRafId: null,
     liveVideoCodecFallback: false,
     liveFallbackPaused: false,
@@ -1903,9 +1910,13 @@
     const btnStartCam = document.getElementById("btnStartLiveCamera");
     const btnSnap = document.getElementById("btnCameraSnapshotAnalyze");
     const btnStop = document.getElementById("btnStopLiveCamera");
+    const btnStageSwitch = document.getElementById("btnLiveStageSwitchCam");
     if (btnStartCam) btnStartCam.classList.remove("hidden");
     if (btnSnap) btnSnap.classList.add("hidden");
     if (btnStop) btnStop.classList.add("hidden");
+    if (btnStageSwitch) btnStageSwitch.classList.add("hidden");
+    state.activeCameraId = null;
+    state.activeCameraLabel = "";
   }
 
   function activateKeyframeStreamFallback(trackingReport) {
@@ -1978,37 +1989,281 @@
     state.liveRafId = requestAnimationFrame(liveVideoLoop);
   }
 
-  async function startLiveCameraDetection() {
+  function classifyCameraDevice(device, index, totalCount) {
+    const rawLabel = (device.label || "").trim();
+    const low = rawLabel.toLowerCase();
+    const virtualPatterns = [
+      "obs virtual", "virtual camera", "virtual webcam", "snap camera",
+      "manycam", "xsplit", "nvidia broadcast", "youcam", "mmhmm", "loom"
+    ];
+    const internalPatterns = [
+      "integrated", "built-in", "builtin", "internal", "facetime", "laptop",
+      "front", "ir camera", "windows hello", "truevision", "hp wide vision",
+      "hd user facing", "chicony", "realtek pc camera", "acer hd",
+      "usb2.0 hd uvc", "usb2.0 fhd uvc", "usb2.0 vga uvc", "usb2.0 hd ir uvc"
+    ];
+    const externalPatterns = [
+      "osmo", "dji", "gopro", "sony", "canon", "nikon", "fujifilm", "lumix",
+      "external", "logitech", "brio", "c920", "c922", "c270", "c310",
+      "c505", "c615", "elgato", "cam link", "capture", "razer", "kiyo",
+      "anker", "insta360", "obsbot", "droidcam", "iriun", "epoccam", "camo",
+      "ndi", "hdmi", "back", "rear", "environment", "hd pro", "4k",
+      "microscope", "endoscope"
+    ];
+
+    const isVirtual = Boolean(rawLabel) && virtualPatterns.some((p) => low.includes(p));
+    const matchesInternal = Boolean(rawLabel) && internalPatterns.some((p) => low.includes(p));
+    const matchesExternal = Boolean(rawLabel) && externalPatterns.some((p) => low.includes(p));
+    // Physical external cameras rank #1 (priority 3), built-in internal #2 (priority 2), virtual #3 (priority 1)
+    const isExternal = rawLabel && !isVirtual
+      ? matchesExternal && !matchesInternal
+        ? true
+        : !matchesInternal && totalCount > 1
+      : false;
+    const priority = isExternal ? 3 : isVirtual ? 1 : 2;
+
+    const shortName = rawLabel
+      ? rawLabel.replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, "").trim()
+      : `Camera #${index + 1} (Click Scan/Start to unlock name)`;
+    const tag = rawLabel ? (isExternal ? "🔌 External" : isVirtual ? "🖥️ Virtual" : "💻 Internal") : "📷 Camera";
+    return {
+      deviceId: device.deviceId || "",
+      rawLabel,
+      shortName,
+      isExternal,
+      isVirtual,
+      priority,
+      displayName: `${tag}: ${shortName}`
+    };
+  }
+
+  function savePreferredCameraId(cameraId) {
+    state.selectedCameraId = cameraId || "auto";
+    try {
+      localStorage.setItem("floramind_preferred_camera_id", state.selectedCameraId);
+    } catch (_) {}
+  }
+
+  async function refreshCameraDevices({ requestPermissionIfHidden = false, notifyOnChange = false } = {}) {
+    const selectEl = document.getElementById("cameraDeviceSelect");
+    const statusEl = document.getElementById("cameraDeviceStatus");
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+      if (statusEl) statusEl.textContent = "⚠️ Camera device API unavailable in this browser context.";
+      return [];
+    }
+
+    try {
+      let rawDevices = await navigator.mediaDevices.enumerateDevices();
+      let videoInputs = rawDevices.filter((d) => d.kind === "videoinput");
+
+      // If browser hides labels/deviceIds until permission is granted, unlock on explicit Scan click
+      const labelsLocked = videoInputs.length > 0 && videoInputs.every((d) => !d.label);
+      if (requestPermissionIfHidden && (labelsLocked || videoInputs.length === 0) && navigator.mediaDevices.getUserMedia) {
+        try {
+          const probe = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          probe.getTracks().forEach((t) => t.stop());
+          await new Promise((r) => setTimeout(r, 120));
+          rawDevices = await navigator.mediaDevices.enumerateDevices();
+          videoInputs = rawDevices.filter((d) => d.kind === "videoinput");
+        } catch (permErr) {
+          showToast(`Allow browser camera permission to detect external USB webcams (${permErr.message || permErr})`);
+        }
+      }
+
+      const prevIds = new Set(state.availableCameras.map((c) => c.deviceId).filter(Boolean));
+      const classified = videoInputs.map((d, idx) => classifyCameraDevice(d, idx, videoInputs.length));
+      // Sort: Physical External cameras first, Built-in Internal second, Virtual cameras last
+      const sorted = [...classified].sort((a, b) => (b.priority || 0) - (a.priority || 0));
+      const newlyAdded = sorted.filter((c) => c.deviceId && !prevIds.has(c.deviceId));
+      state.availableCameras = sorted;
+
+      if (selectEl) {
+        const currentWanted = state.selectedCameraId || selectEl.value || "auto";
+        selectEl.innerHTML = "";
+        const autoOpt = document.createElement("option");
+        autoOpt.value = "auto";
+        autoOpt.textContent = "🔌 Auto (Prefer External USB / Rear Camera)";
+        selectEl.appendChild(autoOpt);
+
+        sorted.forEach((cam, idx) => {
+          const opt = document.createElement("option");
+          opt.value = cam.deviceId || `idx_${idx}`;
+          opt.textContent = cam.displayName;
+          selectEl.appendChild(opt);
+        });
+
+        const hasWanted =
+          currentWanted === "auto" || sorted.some((c) => c.deviceId && c.deviceId === currentWanted);
+        selectEl.value = hasWanted ? currentWanted : "auto";
+        if (!hasWanted) savePreferredCameraId("auto");
+      }
+
+      const extCount = sorted.filter((c) => c.isExternal).length;
+      const virtCount = sorted.filter((c) => c.isVirtual).length;
+      const intCount = Math.max(0, sorted.length - extCount - virtCount);
+      if (statusEl) {
+        if (sorted.length === 0) {
+          statusEl.textContent = "⚠️ No camera detected — plug in a USB webcam and click ↻ Scan Cams";
+          statusEl.classList.remove("has-external");
+        } else if (extCount > 0) {
+          const breakdown = [
+            `${extCount} External`,
+            intCount > 0 ? `${intCount} Internal` : null,
+            virtCount > 0 ? `${virtCount} Virtual` : null
+          ]
+            .filter(Boolean)
+            .join(", ");
+          statusEl.textContent = `✅ ${sorted.length} camera${sorted.length > 1 ? "s" : ""} ready (${breakdown}) — Plug & Play Active`;
+          statusEl.classList.add("has-external");
+        } else {
+          const lockedNote = sorted.every((c) => !c.rawLabel) ? " · Click ↻ Scan Cams to reveal USB camera names" : "";
+          statusEl.textContent = `📷 ${sorted.length} camera${sorted.length > 1 ? "s" : ""} detected${lockedNote}`;
+          statusEl.classList.remove("has-external");
+        }
+      }
+
+      if (notifyOnChange && newlyAdded.length > 0) {
+        const newest = newlyAdded.find((c) => c.isExternal) || newlyAdded[0];
+        showToast(`🔌 Plug & Play detected camera: ${newest.shortName}`);
+      }
+
+      return { cameras: sorted, newlyAdded };
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `⚠️ Could not scan cameras: ${err.message || err}`;
+      return { cameras: [], newlyAdded: [] };
+    }
+  }
+
+  async function openCameraStreamWithFallback(requestedDeviceId) {
+    // Release any active camera stream first so Windows USB webcams never throw NotReadableError
+    if (state.liveCameraStream) {
+      state.liveCameraStream.getTracks().forEach((tr) => tr.stop());
+      state.liveCameraStream = null;
+      await new Promise((r) => setTimeout(r, 140));
+    }
+
+    const attempts = [];
+    if (requestedDeviceId && requestedDeviceId !== "auto" && !requestedDeviceId.startsWith("idx_")) {
+      attempts.push({ video: { deviceId: { exact: requestedDeviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      attempts.push({ video: { deviceId: { exact: requestedDeviceId } }, audio: false });
+      attempts.push({ video: { deviceId: { ideal: requestedDeviceId } }, audio: false });
+    } else {
+      const preferredExternal = state.availableCameras.find((c) => c.isExternal && c.deviceId);
+      if (preferredExternal) {
+        attempts.push({ video: { deviceId: { exact: preferredExternal.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+        attempts.push({ video: { deviceId: { exact: preferredExternal.deviceId } }, audio: false });
+      }
+      attempts.push({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+      attempts.push({ video: true, audio: false });
+    }
+
+    let lastErr = null;
+    for (const constraints of attempts) {
+      try {
+        return await navigator.mediaDevices.getUserMedia(constraints);
+      } catch (err) {
+        lastErr = err;
+        // Stop immediately on explicit user permission denial
+        if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError")) {
+          throw err;
+        }
+      }
+    }
+    throw lastErr || new Error("Unable to open any camera stream.");
+  }
+
+  async function startLiveCameraDetection(explicitDeviceId = null) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       showToast("Live camera API is unavailable in this browser context. Please upload a plant video or photo instead.");
       return;
     }
+    if (state.cameraSwitching) return;
+    state.cameraSwitching = true;
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: false
-      });
+      const selectEl = document.getElementById("cameraDeviceSelect");
+      const targetId = explicitDeviceId || (selectEl ? selectEl.value : state.selectedCameraId) || "auto";
+      savePreferredCameraId(targetId);
+
+      // Refresh available devices before opening
+      await refreshCameraDevices({ requestPermissionIfHidden: false });
       stopLiveVideoAndCamera(false);
+
+      let stream = await openCameraStreamWithFallback(targetId);
+
+      // Permission is now granted -> re-enumerate so ALL internal & external USB camera names & deviceIds unlock
+      await refreshCameraDevices({ requestPermissionIfHidden: false });
+
+      // Plug-and-Play Auto-Preference: if "auto" opened the laptop's internal camera while an external USB camera exists, seamlessly switch to the external camera!
+      const activeTrack = stream.getVideoTracks()[0];
+      const activeSettings = activeTrack?.getSettings ? activeTrack.getSettings() : {};
+      const openedId = activeSettings.deviceId || "";
+      const openedCam = state.availableCameras.find((c) => c.deviceId === openedId);
+      const externalCam = state.availableCameras.find((c) => c.isExternal && c.deviceId);
+
+      if (targetId === "auto" && externalCam && (!openedCam || !openedCam.isExternal) && externalCam.deviceId !== openedId) {
+        try {
+          stream.getTracks().forEach((tr) => tr.stop());
+          await new Promise((r) => setTimeout(r, 140));
+          stream = await openCameraStreamWithFallback(externalCam.deviceId);
+        } catch (_) {
+          // If external camera is busy in another app, gracefully reopen original stream
+          stream = await openCameraStreamWithFallback(openedId || "auto");
+        }
+      }
+
+      const finalTrack = stream.getVideoTracks()[0];
+      const finalSettings = finalTrack?.getSettings ? finalTrack.getSettings() : {};
+      const finalDeviceId = finalSettings.deviceId || "";
+      const finalCamMeta = state.availableCameras.find((c) => c.deviceId === finalDeviceId);
+      const activeCamName = finalCamMeta?.shortName || finalTrack?.label || "Live Camera";
+
       state.liveCameraStream = stream;
+      state.activeCameraId = finalDeviceId;
+      state.activeCameraLabel = activeCamName;
       state.viewportMode = "live_camera";
       state.liveOverlayEnabled = true;
+
+      // Sync dropdown if a concrete camera was selected or auto-switched
+      if (selectEl && targetId !== "auto" && finalDeviceId) {
+        selectEl.value = finalDeviceId;
+      }
+
+      // Auto-recover if an external USB camera is physically unplugged mid-stream
+      if (finalTrack) {
+        finalTrack.onended = async () => {
+          if (state.viewportMode !== "live_camera") return;
+          showToast(`🔌 Camera disconnected (${activeCamName}) — scanning for remaining cameras...`);
+          await refreshCameraDevices({ requestPermissionIfHidden: false });
+          if (state.availableCameras.length > 0) {
+            savePreferredCameraId("auto");
+            startLiveCameraDetection("auto");
+          } else {
+            stopLiveVideoAndCamera(false);
+          }
+        };
+      }
 
       const stage = document.getElementById("liveVideoStage");
       const overlayImg = document.getElementById("annotatedOverlayImg");
       const videoEl = document.getElementById("livePlantVideo");
       const pill = document.getElementById("liveVideoModePill");
+      const btnStageSwitch = document.getElementById("btnLiveStageSwitchCam");
 
       if (overlayImg) overlayImg.classList.add("hidden");
       if (stage) stage.classList.remove("hidden");
       if (pill) {
-        pill.textContent = "● LIVE CAMERA DETECTION";
+        pill.textContent = `● LIVE CAM · ${activeCamName.slice(0, 26)}`;
         pill.classList.add("is-camera");
+      }
+      if (btnStageSwitch) {
+        btnStageSwitch.classList.toggle("hidden", state.availableCameras.length < 2);
       }
 
       document.getElementById("btnStartLiveCamera").classList.add("hidden");
       document.getElementById("btnCameraSnapshotAnalyze").classList.remove("hidden");
       document.getElementById("btnStopLiveCamera").classList.remove("hidden");
-      document.getElementById("activePresetLabel").textContent = "📹 Live Camera Feed";
+      document.getElementById("activePresetLabel").textContent = `📹 ${activeCamName.slice(0, 28)}`;
 
       videoEl.style.display = "block";
       videoEl.srcObject = stream;
@@ -2018,9 +2273,48 @@
 
       state.liveFpsLastTs = performance.now();
       state.liveRafId = requestAnimationFrame(liveVideoLoop);
-      showToast("Live camera plant & lesion tracking started! Point camera at foliage.");
+      showToast(`📹 Live camera active: ${activeCamName}`);
     } catch (err) {
       showToast(`Camera access denied or unavailable: ${err.message || err}`);
+    } finally {
+      state.cameraSwitching = false;
+    }
+  }
+
+  async function switchToNextCamera() {
+    await refreshCameraDevices({ requestPermissionIfHidden: true });
+    const cams = state.availableCameras.filter((c) => c.deviceId);
+    if (cams.length < 2) {
+      showToast(
+        cams.length === 1
+          ? `Only 1 camera detected (${cams[0].shortName}). Plug in an external USB webcam and click ↻ Scan Cams.`
+          : "No cameras detected. Please plug in a camera and allow browser camera permission."
+      );
+      return;
+    }
+    const currId = state.activeCameraId || state.selectedCameraId;
+    const currIdx = cams.findIndex((c) => c.deviceId === currId);
+    const nextCam = cams[(currIdx + 1) % cams.length];
+    savePreferredCameraId(nextCam.deviceId);
+    const selectEl = document.getElementById("cameraDeviceSelect");
+    if (selectEl) selectEl.value = nextCam.deviceId;
+    showToast(`🔄 Switching to ${nextCam.displayName}...`);
+    await startLiveCameraDetection(nextCam.deviceId);
+  }
+
+  async function handleCameraDeviceChange() {
+    const { newlyAdded } = await refreshCameraDevices({ requestPermissionIfHidden: false, notifyOnChange: true });
+    const newExternal = (newlyAdded || []).find((c) => c.isExternal && c.deviceId);
+    if (newExternal) {
+      const selectEl = document.getElementById("cameraDeviceSelect");
+      if (state.selectedCameraId === "auto" || state.viewportMode === "live_camera") {
+        savePreferredCameraId(newExternal.deviceId);
+        if (selectEl) selectEl.value = newExternal.deviceId;
+        if (state.viewportMode === "live_camera") {
+          showToast(`🔌 Hot-switching live feed to newly attached camera: ${newExternal.shortName}`);
+          await startLiveCameraDetection(newExternal.deviceId);
+        }
+      }
     }
   }
 
@@ -3962,6 +4256,52 @@
       if (vPanel) vPanel.classList.add("hidden");
       executePlantAnalysis(state.activePresetId);
     });
+
+    // Plug-and-Play Universal Camera Controls (Internal & External USB Webcams)
+    const camSelectEl = document.getElementById("cameraDeviceSelect");
+    if (camSelectEl) {
+      camSelectEl.addEventListener("change", (e) => {
+        const chosenId = e.target.value || "auto";
+        savePreferredCameraId(chosenId);
+        const chosenCam = state.availableCameras.find((c) => c.deviceId === chosenId);
+        if (state.viewportMode === "live_camera") {
+          startLiveCameraDetection(chosenId);
+        } else if (chosenCam) {
+          showToast(`Selected ${chosenCam.displayName}. Click 📹 Start Live Camera Detection to stream.`);
+        }
+      });
+    }
+    const btnRefreshCams = document.getElementById("btnRefreshCameras");
+    if (btnRefreshCams) {
+      btnRefreshCams.addEventListener("click", async () => {
+        btnRefreshCams.disabled = true;
+        btnRefreshCams.textContent = "⏳ Scanning...";
+        const { cameras } = await refreshCameraDevices({ requestPermissionIfHidden: true, notifyOnChange: false });
+        btnRefreshCams.disabled = false;
+        btnRefreshCams.textContent = "↻ Scan Cams";
+        const extCount = (cameras || []).filter((c) => c.isExternal).length;
+        showToast(
+          cameras && cameras.length > 0
+            ? `Found ${cameras.length} camera${cameras.length > 1 ? "s" : ""} (${extCount} External USB/Rear). Select any camera from the dropdown.`
+            : "No cameras found. Make sure your USB webcam is plugged in and browser camera permission is allowed."
+        );
+      });
+    }
+    const btnSwitchCam = document.getElementById("btnSwitchCamera");
+    if (btnSwitchCam) {
+      btnSwitchCam.addEventListener("click", () => switchToNextCamera());
+    }
+    const btnStageSwitchCam = document.getElementById("btnLiveStageSwitchCam");
+    if (btnStageSwitchCam) {
+      btnStageSwitchCam.addEventListener("click", () => switchToNextCamera());
+    }
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener("devicechange", () => {
+        handleCameraDeviceChange();
+      });
+    }
+    // Initial non-intrusive camera scan on startup
+    refreshCameraDevices({ requestPermissionIfHidden: false });
 
     // Live Camera & Running Video Detection Controls
     document.getElementById("btnStartLiveCamera").addEventListener("click", () => {
