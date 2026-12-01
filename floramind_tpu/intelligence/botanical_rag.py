@@ -352,6 +352,11 @@ class UniversalBotanicalRAGEngine:
         if not video_guides:
             video_guides = self.EDUCATIONAL_VIDEO_GUIDES[:2]
 
+        medication_and_process = self.build_detailed_medication_and_visual_process(
+            species_record=species_record,
+            condition_record=matched_disease,
+        )
+
         return {
             "species": {
                 "species_id": species_record["species_id"],
@@ -362,6 +367,7 @@ class UniversalBotanicalRAGEngine:
                 "morphological_markers": species_record.get("morphological_markers", {}),
             },
             "condition": matched_disease,
+            "medication_and_treatment_guide": medication_and_process,
             "cultivation_guide": species_record.get("cultivation", {}),
             "benefits_and_uses": species_record.get("benefits_and_uses", {}),
             "toxicity_and_safety": species_record.get("toxicity_and_safety", {}),
@@ -372,6 +378,376 @@ class UniversalBotanicalRAGEngine:
                 "ASPCA Animal Poison Control Center — Toxic & Non-Toxic Plant List",
                 "FloraMind TPU Curated Botanical & Phytopathological Reference Graph v2.0",
             ],
+        }
+
+    def build_detailed_medication_and_visual_process(
+        self,
+        species_record: Dict[str, Any],
+        condition_record: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """
+        Builds plain-language detection labels, specific extension-verified medication/treatment
+        protocols (active agent, mixing dosage, timing, PHI), and a 5-step illustrated process guide
+        for any plant and any condition.
+        """
+        common_name = (species_record.get("common_names") or [species_record.get("scientific_name", "Plant")])[0]
+        cond_id = str(condition_record.get("condition_id", "healthy_vigorous")).lower()
+        cond_name = str(condition_record.get("name", cond_id.replace("_", " ").title()))
+
+        if cond_id == "healthy_vigorous":
+            return {
+                "plain_disease_label": "Healthy Plant — No Active Disease Detected",
+                "cause_category": "Optimal Canopy Vigor",
+                "necrotic_box_label": "Minor Mechanical Mark",
+                "chlorotic_box_label": "Mild Aging Leaf Margin",
+                "immediate_action_headline": f"No medication needed — continue morning root watering & weekly scouting on {common_name}.",
+                "medications": [
+                    {
+                        "name": "Preventative Organic Seaweed / Kelp Biostimulant",
+                        "active_ingredient": "Ascophyllum nodosum cold-pressed kelp extract",
+                        "treatment_tier": "Preventative Wellness (No Fungicide Needed)",
+                        "mixing_dosage": "5 mL per 1 L clean water (soil drench or light morning foliar mist).",
+                        "application_schedule": "Every 14–21 days during active vegetative and flowering stages.",
+                        "pre_harvest_interval_phi": "0 days (organic nutritional tonic — wash produce normally).",
+                        "safety_precautions": "Avoid spraying during hot midday sun (>30°C) to prevent leaf scorch.",
+                    }
+                ],
+                "step_by_step_visual_process": [
+                    {
+                        "step_number": 1,
+                        "title": "Weekly Upper & Underside Leaf Inspection",
+                        "visual_scene_id": "recovery_monitoring",
+                        "action_summary": f"Flip 3–5 lower and mid-canopy leaves of your {common_name} every week to catch early spores or mites before they spread.",
+                        "exact_instructions": [
+                            "Check the lower 20 cm of foliage first where soil-splash diseases begin.",
+                            "Inspect leaf undersides along the central midrib for tiny specks, webbing, or white fuzz.",
+                        ],
+                        "tools_and_materials": ["Smartphone camera (FloraMind Scanner)", "Optional 10× hand loupe"],
+                        "avoid_mistake": "Do not inspect only the top sunlit leaves — most fungal spores and pests start on shaded lower undersides.",
+                    },
+                    {
+                        "step_number": 2,
+                        "title": "Maintain Dry-Foliage Morning Root Watering & Mulch",
+                        "visual_scene_id": "drip_mulch_root_care",
+                        "action_summary": "Keep foliage dry by watering strictly at soil level in early morning and maintaining a 5 cm organic mulch layer.",
+                        "exact_instructions": [
+                            "Water at the root collar between 05:30–08:30 AM so roots hydrate before midday heat.",
+                            "Top up clean straw or bark mulch to 5 cm depth (leaving 3 cm gap around the main stem).",
+                        ],
+                        "tools_and_materials": ["Drip emitter or watering wand", "Clean organic straw/bark mulch"],
+                        "avoid_mistake": "Avoid evening overhead sprinkling — wet leaves overnight trigger fungal blight within 8 hours.",
+                    },
+                ],
+            }
+
+        # Categorize pathology for targeted, scientifically accurate medication & visual steps
+        is_bacterial = "bacterial" in cond_id or "xanthomonas" in cond_name.lower()
+        is_oomycete = "late_blight" in cond_id or "downy" in cond_id or "phytophthora" in cond_name.lower()
+        is_root_rot = "root" in cond_id or "soft_rot" in cond_id or "overwater" in cond_id
+        is_powdery = "powdery" in cond_id
+        is_pest = "mite" in cond_id or "aphid" in cond_id or "pest" in cond_id or "thrip" in cond_id
+        is_nutrient = "deficiency" in cond_id or "chlorosis" in cond_id or "calcium" in cond_id
+
+        if is_root_rot:
+            return {
+                "plain_disease_label": f"Root & Crown Rot ({cond_name})",
+                "cause_category": "Root-Zone Waterlogging Hypoxia & Water-Mold (Pythium / Phytophthora)",
+                "necrotic_box_label": "Mushy Brown Rot Patch",
+                "chlorotic_box_label": "Overwatering Yellowing",
+                "immediate_action_headline": "Action: Stop watering now, trim mushy brown roots, apply Trichoderma/3% H2O2 rinse & repot in airy mix.",
+                "medications": [
+                    {
+                        "name": "3% Hydrogen Peroxide Root Oxygenation Rinse + Beneficial Trichoderma",
+                        "active_ingredient": "Diluted H₂O₂ (1 part 3% H₂O₂ : 4 parts water) followed by Trichoderma harzianum bio-inoculant",
+                        "treatment_tier": "1st Line — Root Rescue & Biological Colonization",
+                        "mixing_dosage": "Mix 200 mL of 3% Hydrogen Peroxide into 800 mL clean water for a 3-minute root dip; dust roots with Trichoderma powder at repotting.",
+                        "application_schedule": "Single root-rescue dip during repotting; apply biological Trichoderma drench again on Day 10.",
+                        "pre_harvest_interval_phi": "0 days (non-toxic root-zone biological treatment).",
+                        "safety_precautions": "Wear gloves when handling rotten roots and sap (especially Araceae/Monstera calcium oxalate sap).",
+                    },
+                    {
+                        "name": "Phosphorous Acid / Potassium Phosphite Bio-Protectant (Severe Cases)",
+                        "active_ingredient": "Mono- and di-potassium salts of phosphorous acid",
+                        "treatment_tier": "2nd Line — Systemic Oomycete Root Protectant",
+                        "mixing_dosage": "Follow label rate (typically 2.5–4 mL per 1 L water as light soil drench once substrate dries).",
+                        "application_schedule": "Every 14 days for 2 cycles if rot persists on valuable ornamental or orchard stock.",
+                        "pre_harvest_interval_phi": "0–3 days per label.",
+                        "safety_precautions": "Never apply to already-saturated soil; wait until top 50% of substrate is aerated and dry.",
+                    },
+                ],
+                "step_by_step_visual_process": [
+                    {
+                        "step_number": 1,
+                        "title": "Sterilize Shears & Unpot Plant Gently",
+                        "visual_scene_id": "sterilize_tools",
+                        "action_summary": "Disinfect your pruning scissors with 70% rubbing alcohol and slide the root ball out of the soggy pot to inspect root health.",
+                        "exact_instructions": [
+                            "Wipe scissors with 70% isopropyl alcohol for 10 seconds.",
+                            "Gently loosen soil around the pot edge and shake away compacted, wet anaerobic peat.",
+                        ],
+                        "tools_and_materials": ["70% isopropyl alcohol", "Clean bypass scissors", "Gardening gloves"],
+                        "avoid_mistake": "Never leave rotted roots sitting inside a saucer of stagnant water.",
+                    },
+                    {
+                        "step_number": 2,
+                        "title": "Trim Dark Mushy Roots & Yellowed Lower Leaves",
+                        "visual_scene_id": "repot_root_rescue",
+                        "action_summary": "Cut away all soft, slimy brown/black roots back to firm white/cream tissue and remove fully collapsed yellowed leaves.",
+                        "exact_instructions": [
+                            "Cut 1 cm above any mushy black root section until you see crisp white inner root tissue.",
+                            "Rinse remaining healthy roots under lukewarm water and dip for 3 minutes in diluted 3% H₂O₂ solution.",
+                        ],
+                        "tools_and_materials": ["Diluted 3% H₂O₂ bath (1:4)", "Trichoderma root powder"],
+                        "avoid_mistake": "Do not leave even small pieces of slimy black root attached — rot quickly spreads back to healthy roots.",
+                    },
+                    {
+                        "step_number": 3,
+                        "title": "Repot Into Fast-Draining Chunky Aerated Mix",
+                        "visual_scene_id": "drip_mulch_root_care",
+                        "action_summary": "Replant into a clean pot with open drainage holes using an airy mix (40% bark, 30% coco coir, 20% perlite/pumice, 10% compost).",
+                        "exact_instructions": [
+                            "Wash the pot with mild soap/dilute bleach before reusing.",
+                            "Wait 3–5 days before the first light watering so trimmed root cuts callous safely.",
+                        ],
+                        "tools_and_materials": ["Pot with drainage holes", "Chunky bark/perlite substrate"],
+                        "avoid_mistake": "Do not use heavy garden clay or pure dense peat moss inside containers.",
+                    },
+                    {
+                        "step_number": 4,
+                        "title": "Verify Recovery on Days 7, 14 & 21 in Time-Lapse Studio",
+                        "visual_scene_id": "recovery_monitoring",
+                        "action_summary": "Track new firm leaf emergence and rising greenness (ExG) using FloraMind's Real Recovery Time-Lapse Studio.",
+                        "exact_instructions": [
+                            "Water only when the top 5 cm of mix tests dry (<35% moisture).",
+                            "Upload follow-up scans on Day 7 and Day 14 to confirm yellowing has stopped.",
+                        ],
+                        "tools_and_materials": ["FloraMind Mobile/Web Scanner", "Moisture probe or finger test"],
+                        "avoid_mistake": "Do not fertilize a root-damaged plant for the first 3 weeks — fertilizer salts burn healing roots.",
+                    },
+                ],
+            }
+
+        if is_bacterial:
+            primary_med = {
+                "name": "Fixed Copper Octanoate + Bacillus amyloliquefaciens Tank Mix",
+                "active_ingredient": "Copper octanoate (soap-bound copper, 0.08%–1.8%) + Beneficial Bacillus bacteria",
+                "treatment_tier": "1st Line — Organic Bactericide & Biological Antagonist",
+                "mixing_dosage": "Mix per product label (typically 10–15 mL liquid copper octanoate per 1 L clean water, pH 6.5–7.0).",
+                "application_schedule": "Spray every 7 days starting immediately after dry-canopy sanitation; reapply after heavy rain.",
+                "pre_harvest_interval_phi": "0–1 day (OMRI-listed copper octanoate; always check exact bottle label & wash produce).",
+                "safety_precautions": "Wear gloves and eye protection; do NOT spray when temperatures exceed 32°C (copper phytotoxicity risk).",
+            }
+            secondary_med = {
+                "name": "Streptomycin / Extension-Guided Copper + Mancozeb Rotation (Commercial Farms)",
+                "active_ingredient": "Consult local agricultural extension for copper-resistant Xanthomonas strains",
+                "treatment_tier": "2nd Line — Extension Escalation Option",
+                "mixing_dosage": "Strictly follow certified local extension agronomist prescription.",
+                "application_schedule": "Alternate modes of action to prevent bacterial resistance.",
+                "pre_harvest_interval_phi": "5–14 days depending on regional label.",
+                "safety_precautions": "Never handle or prune plants while foliage is wet — water droplets spread Xanthomonas bacteria instantly.",
+            }
+            nec_label = "Bacterial Leaf Spot (Dark Lesion)"
+            chl_label = "Yellow Bacterial Halo"
+            headline = f"Action: Keep {common_name} leaves 100% dry, remove fallen debris & spray Copper + Bacillus bio-bactericide."
+        elif is_oomycete:
+            primary_med = {
+                "name": "OMRI-Listed Copper Octanoate / Bordeaux Protectant Spray",
+                "active_ingredient": "Copper octanoate (or fixed copper hydroxide) protectant barrier",
+                "treatment_tier": "1st Line — Rapid Oomycete Containment Barrier",
+                "mixing_dosage": "Mix 12–15 mL liquid copper octanoate per 1 L water (check bottle label concentration).",
+                "application_schedule": "Apply immediately to surrounding healthy stems and leaf undersides every 5–7 days during cool, wet weather (RH > 85%).",
+                "pre_harvest_interval_phi": "0–1 day for OMRI copper soap; wash fruit thoroughly.",
+                "safety_precautions": "HIGH CONTAGION: Isolate plant immediately from nearby Tomatoes/Potatoes and disinfect boots/tools with 10% bleach.",
+            }
+            secondary_med = {
+                "name": "Potassium Phosphite / Bacillus subtilis (QST 713) + Extension Escalation",
+                "active_ingredient": "Potassium salts of phosphorous acid / Bacillus subtilis lipopeptides",
+                "treatment_tier": "2nd Line — Systemic Resistance Booster",
+                "mixing_dosage": "5–10 mL per 1 L water applied at dawn.",
+                "application_schedule": "Every 7 days in rotation with copper protectant; alert local agricultural extension if stem lesions darken.",
+                "pre_harvest_interval_phi": "0 days for Bacillus subtilis.",
+                "safety_precautions": "Bag severely blighted stems in place before cutting to prevent windborne sporangia spread.",
+            }
+            nec_label = "Water-Soaked Blight Lesion"
+            chl_label = "Spreading Blight Margin"
+            headline = f"URGENT: Isolate {common_name}, bag blighted shoots & spray protective Copper barrier on healthy foliage."
+        elif is_powdery:
+            primary_med = {
+                "name": "Potassium Bicarbonate + Cold-Pressed Neem Oil Spray",
+                "active_ingredient": "Potassium bicarbonate (KHCO₃) + 0.5% cold-pressed Neem oil (Azadirachtin)",
+                "treatment_tier": "1st Line — Contact Fungicide (Disrupts Mildew Spores)",
+                "mixing_dosage": "Dissolve 4 g (1 tsp) Potassium Bicarbonate + 2 mL mild liquid horticultural soap per 1 L clean water.",
+                "application_schedule": "Spray upper and lower leaf surfaces thoroughly every 7 days in early morning or dusk.",
+                "pre_harvest_interval_phi": "0 days (food-safe organic contact fungicide; rinse before eating).",
+                "safety_precautions": "Never spray Neem oil or Sulfur within 14 days of each other or above 30°C (causes leaf burn).",
+            }
+            secondary_med = {
+                "name": "Wettable Micronized Sulfur / Bacillus subtilis Biofungicide",
+                "active_ingredient": "Micronized elemental sulfur (80% WP) or Bacillus subtilis QST 713",
+                "treatment_tier": "2nd Line — Preventative Spore Shield",
+                "mixing_dosage": "3–5 g micronized sulfur per 1 L water (do not apply on sulfur-sensitive cucurbits in high heat).",
+                "application_schedule": "Every 7–10 days during dry-day / humid-night mildew windows.",
+                "pre_harvest_interval_phi": "0–1 day.",
+                "safety_precautions": "Wear dust mask and eye protection when mixing wettable powder.",
+            }
+            nec_label = "Powdery Mildew Patch"
+            chl_label = "Mildew Leaf Yellowing"
+            headline = f"Action: Improve sunlight/airflow & spray Potassium Bicarbonate (4 g/L) on upper + lower {common_name} leaves."
+        elif is_pest:
+            primary_med = {
+                "name": "Insecticidal Potassium Salts of Fatty Acids + Cold-Pressed Neem Oil",
+                "active_ingredient": "Potassium salts of fatty acids (1–2%) + Azadirachtin (Neem)",
+                "treatment_tier": "1st Line — Soft-Bodied Pest Contact & Growth Regulator",
+                "mixing_dosage": "15–20 mL insecticidal soap (or 5 mL emulsified Neem oil + 2 mL mild soap) per 1 L soft water.",
+                "application_schedule": "Spray directly onto leaf undersides every 4–5 days for 3 cycles to break egg-to-nymph lifecycle.",
+                "pre_harvest_interval_phi": "0 days (wash harvested produce cleanly).",
+                "safety_precautions": "Spray at dusk after bees stop foraging; test on 2 leaves first to confirm zero phytotoxicity.",
+            }
+            secondary_med = {
+                "name": "Beneficial Predatory Mites / Ladybugs (Biological Biocontrol)",
+                "active_ingredient": "Phytoseiulus persimilis (for spider mites) or Hippodamia convergens / Chrysoperla (for aphids)",
+                "treatment_tier": "2nd Line — Living Biological Predator Release",
+                "mixing_dosage": "Release 5–10 predators per infested plant after rinsing leaves with clean water.",
+                "application_schedule": "Release at cool dusk; stop all soap/oil sprays once predators are released.",
+                "pre_harvest_interval_phi": "0 days (100% chemical-free).",
+                "safety_precautions": "Ensure greenhouse humidity is 55–70% so predatory mites thrive.",
+            }
+            nec_label = "Pest Feeding Damage"
+            chl_label = "Insect Stippling / Webbing"
+            headline = f"Action: Jet-wash leaf undersides with water & spray Insecticidal Soap / Neem Oil every 5 days."
+        elif is_nutrient:
+            primary_med = {
+                "name": "Targeted Foliar Micronutrient / Epsom Salt (MgSO₄) or Chelated Iron Feed",
+                "active_ingredient": "Magnesium Sulfate (Epsom salt) for lower-leaf chlorosis OR Chelated Fe-EDDHA / Balanced NPK",
+                "treatment_tier": "1st Line — Rapid Foliar & Root-Zone Nutrient Correction",
+                "mixing_dosage": "Dissolve 5 g (1 tsp) Epsom salt per 1 L water (or label rate chelated Iron/Cal-Mag); verify soil pH is 6.0–6.8.",
+                "application_schedule": "Apply foliar mist at dawn once weekly for 2 weeks + root-zone compost tea drench.",
+                "pre_harvest_interval_phi": "0 days (mineral plant nutrition).",
+                "safety_precautions": "Always test soil pH first — if pH is >7.5 or <5.2, roots cannot absorb nutrients even when fertilizer is added.",
+            }
+            secondary_med = {
+                "name": "Organic Compost Tea / Calcium-Magnesium Soil Amendment",
+                "active_ingredient": "Bio-available humic/fulvic acids + Calcium Nitrate / Dolomitic Lime (if acidic)",
+                "treatment_tier": "2nd Line — Long-Term Soil Fertility Restoration",
+                "mixing_dosage": "Top-dress 2–3 cm aged compost around root drip line and water deeply.",
+                "application_schedule": "Every 3–4 weeks during fruiting and rapid canopy growth.",
+                "pre_harvest_interval_phi": "0 days.",
+                "safety_precautions": "Avoid over-applying synthetic nitrogen salts which burn fine feeder roots.",
+            }
+            nec_label = "Nutrient Margin Scorch"
+            chl_label = "Chlorosis (Nutrient Deficiency)"
+            headline = f"Action: Check soil pH (6.0–6.8) & apply targeted Magnesium/Iron or balanced NPK foliar + root feed."
+        else:
+            # Default: Fungal Leaf Spot / Early Blight / Black Spot / Rice Blast
+            primary_med = {
+                "name": "Bacillus subtilis (Strain QST 713) Biological Fungicide",
+                "active_ingredient": "Bacillus subtilis QST 713 (beneficial lipopeptide-producing bacteria — e.g., Serenade)",
+                "treatment_tier": "1st Line — Organic Biological Fungicide (Safe for Bees & Edible Crops)",
+                "mixing_dosage": "Mix 10–15 mL liquid concentrate per 1 L clean non-chlorinated water (target pH 6.0–7.0).",
+                "application_schedule": "Spray thoroughly on both upper and lower leaf surfaces every 7–10 days at dawn or dusk until new foliage grows clean.",
+                "pre_harvest_interval_phi": "0 days (OMRI-certified organic; safe to harvest same day after rinsing produce).",
+                "safety_precautions": "Store concentrate cool; use mixed spray solution within 12 hours for peak live bacterial viability.",
+            }
+            secondary_med = {
+                "name": "OMRI Copper Octanoate or Potassium Bicarbonate Rotation",
+                "active_ingredient": "Copper octanoate (liquid copper soap) OR Potassium bicarbonate (4 g/L)",
+                "treatment_tier": "2nd Line — Protective Spore-Blocking Rotation (High Humidity / Rain)",
+                "mixing_dosage": "10–15 mL liquid copper octanoate (or 4 g potassium bicarbonate) per 1 L water.",
+                "application_schedule": "Alternate with Bacillus subtilis every 7–10 days when humidity stays >80% RH or after rain.",
+                "pre_harvest_interval_phi": "0–1 day per bottle label; wash fruit before consumption.",
+                "safety_precautions": "Wear gloves, do not spray in direct >30°C midday sun, and avoid spraying open blossoms while bees are active.",
+            }
+            base_cond = cond_name.split("(")[0].strip()
+            nec_label = base_cond if base_cond.lower().endswith(("spot", "spots", "lesion", "rot")) else f"{base_cond} Spot"
+            chl_label = "Yellow Chlorotic Halo"
+            headline = "Prune lower spotted leaves + Spray Bacillus subtilis or Copper bio-fungicide every 7 days."
+
+        steps = [
+            {
+                "step_number": 1,
+                "title": "Sterilize Pruning Tools & Prepare Protective Gear",
+                "visual_scene_id": "sterilize_tools",
+                "action_summary": "Before touching infected foliage, disinfect pruning blades so you do not spread spores or bacteria to healthy stems.",
+                "exact_instructions": [
+                    "Wipe pruning shears with 70% isopropyl alcohol (or dip in 1:9 household bleach solution for 10 seconds).",
+                    "Put on clean gardening gloves and keep a sealed plastic disposal bag beside the plant.",
+                ],
+                "tools_and_materials": ["Bypass pruning shears", "70% isopropyl alcohol", "Gloves & disposal bag"],
+                "avoid_mistake": "Never prune infected leaves when the plant is wet with morning dew or rain — wet hands spread spores rapidly.",
+            },
+            {
+                "step_number": 2,
+                "title": f"Remove Heavily Spotted Lower Leaves on {common_name}",
+                "visual_scene_id": "prune_infected_leaves",
+                "action_summary": "Cut off the oldest bottom leaves showing dark spots or yellow haloes (up to 15–20 cm above soil) to stop spore splash and improve airflow.",
+                "exact_instructions": [
+                    "Make a clean flush cut where the leaf petiole meets the main stem — do not rip stem bark.",
+                    "Place all cut infected leaves directly into the disposal bag (never into a home compost bin).",
+                    "Wipe shears with alcohol before moving to the next plant.",
+                ],
+                "tools_and_materials": ["Sterilized shears", "Sealed disposal bag"],
+                "avoid_mistake": "Never remove more than 30% of the plant's total green canopy at once, or the plant will suffer photosynthesis shock.",
+            },
+            {
+                "step_number": 3,
+                "title": f"Mix & Apply Medication: {primary_med['name']}",
+                "visual_scene_id": "mix_and_spray_underside",
+                "action_summary": f"Prepare {primary_med['mixing_dosage']} and coat BOTH the upper surface and the underside of leaves where spores germinate.",
+                "exact_instructions": [
+                    f"Mixing Ratio: {primary_med['mixing_dosage']}",
+                    "Spray in early morning (06:00–08:00) or dusk when wind is calm and temperatures are below 28°C.",
+                    "Tilt the sprayer nozzle upward at a 45° angle to thoroughly coat the leaf undersides (stomata) until just glistening — stop before runoff.",
+                    f"Schedule: {primary_med['application_schedule']}",
+                ],
+                "tools_and_materials": [primary_med["name"], "1 L hand pressure sprayer", "Measuring spoon/syringe", "Clean water"],
+                "avoid_mistake": "Do not spray only the top of the leaves or spray in blazing midday sun (causes leaf burn and rapid UV breakdown).",
+            },
+            {
+                "step_number": 4,
+                "title": "Switch to Soil-Level Drip Watering & 5 cm Mulch Barrier",
+                "visual_scene_id": "drip_mulch_root_care",
+                "action_summary": "Block soil-borne spores from splashing back onto lower leaves and stabilize canopy humidity (target VPD 0.8–1.25 kPa).",
+                "exact_instructions": [
+                    "Stop all overhead sprinklers — water strictly at soil level around the root zone in the morning.",
+                    "Spread a 5 cm (2 inch) layer of clean dry straw, shredded bark, or leaf mulch over bare soil, keeping 3 cm open around the stem collar.",
+                ],
+                "tools_and_materials": ["Drip line or watering spout", "Clean dry straw / bark mulch"],
+                "avoid_mistake": "Never pile mulch tightly touching the plant stem — trapped moisture at the stem collar causes crown rot.",
+            },
+            {
+                "step_number": 5,
+                "title": "Track Real Recovery on Days 3, 7 & 14 in FloraMind",
+                "visual_scene_id": "recovery_monitoring",
+                "action_summary": "Upload follow-up photos/videos in Studio 3 (Recovery Time-Lapse) to confirm lesions have stopped spreading and new green leaves are emerging.",
+                "exact_instructions": [
+                    "Take a follow-up photo of the same mid-canopy branch on Day 3, Day 7, and Day 14.",
+                    "Verify ALAP % stops rising and new apical growth stays spot-free (if lesions spread rapidly to stems, rotate to the 2nd-line treatment or contact local agricultural extension).",
+                ],
+                "tools_and_materials": ["FloraMind Studio 3 (Time-Lapse Comparator)"],
+                "avoid_mistake": "Remember: old already-browned spots will not turn green again — real recovery means ZERO new spots on upper leaves and vigorous new green shoots!",
+            },
+        ]
+
+        return {
+            "plain_disease_label": cond_name,
+            "cause_category": (
+                "Bacterial Infection"
+                if is_bacterial
+                else "Oomycete Water-Mold (High Contagion)"
+                if is_oomycete
+                else "Fungal Powdery Mildew"
+                if is_powdery
+                else "Arthropod Pest Infestation"
+                if is_pest
+                else "Abiotic Nutrient / Soil pH Stress"
+                if is_nutrient
+                else "Fungal Foliar Disease"
+            ),
+            "necrotic_box_label": nec_label,
+            "chlorotic_box_label": chl_label,
+            "immediate_action_headline": headline,
+            "medications": [primary_med, secondary_med],
+            "step_by_step_visual_process": steps,
         }
 
     def _build_universal_condition_plan(

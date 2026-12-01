@@ -230,6 +230,12 @@ def test_fastapi_endpoints_end_to_end():
     assert an_data["plant_identification"]["species_id"] == "solanum_lycopersicum"
     assert an_data["predictive_30d_forecast"]["is_simulated_forecast"] is True
     assert len(an_data["ipm_remediation_plan"]) >= 3
+    med_guide = an_data["medication_and_treatment_guide"]
+    assert med_guide["plain_disease_label"]
+    assert med_guide["necrotic_box_label"]
+    assert med_guide["immediate_action_headline"]
+    assert len(med_guide["medications"]) >= 2
+    assert len(med_guide["step_by_step_visual_process"]) >= 4
 
     # 4. Analyze with Base64 Uploaded Image & Open-World Plant Hint
     synth = synthesize_plant_leaf_sample(species_idx=2, disease_idx=2, severity=0.35, seed=77)
@@ -359,3 +365,8 @@ def test_fastapi_endpoints_end_to_end():
     assert len(v_json["video_tracking"]["tracked_keyframes"]) == v_json["video_tracking"]["frames_analyzed"]
     assert any(k["is_best_hero_frame"] for k in v_json["video_tracking"]["tracked_keyframes"])
     assert v_json["leaf_biometrics"]["overlay_base64_png"].startswith("data:image/png;base64,")
+    v_med = v_json["medication_and_treatment_guide"]
+    assert v_med["necrotic_box_label"]
+    assert v_med["chlorotic_box_label"]
+    assert len(v_med["medications"]) >= 2
+    assert len(v_med["step_by_step_visual_process"]) >= 4

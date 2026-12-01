@@ -535,7 +535,20 @@
     liveFpsCounter: 0,
     liveFpsLastTs: 0,
     liveCurrentFps: 0,
-    liveLabelContext: { species: "Tomato", scientific: "Solanum lycopersicum", condition: "Early Blight", confidence: "96.2%" },
+    liveLabelContext: {
+      species: "Tomato",
+      scientific: "Solanum lycopersicum",
+      condition: "Early Blight (Alternaria solani)",
+      causeCategory: "Fungal Foliar Disease",
+      necroticLabel: "Early Blight Spot",
+      chloroticLabel: "Yellow Chlorotic Halo",
+      immediateAction: "Prune lower spotted leaves + Spray Bacillus subtilis or Copper bio-fungicide every 7 days.",
+      confidence: "96.2%"
+    },
+    activeProcessSteps: [],
+    activeProcessStepIdx: 0,
+    processAnimTick: 0,
+    processAnimTimer: null,
     simMetricMode: "health", // 'health' or 'alap'
     lastSimResult: null,
     farmPlants: [],
@@ -900,13 +913,19 @@
     };
     document.getElementById("secBadgeRouting").textContent = modeLabels[infMode] || modeLabels.hybrid_cascade;
 
-    // Update live video/camera label context with latest TPU diagnosis
+    // Update live video/camera label context with latest understandable TPU diagnosis & symptom names
+    const medGuide = data.medication_and_treatment_guide || buildClientFallbackMedicationGuide(commonName, condName);
     state.liveLabelContext = {
       species: commonName,
       scientific: scientificName,
-      condition: condName,
+      condition: medGuide.plain_disease_label || condName,
+      causeCategory: medGuide.cause_category || "Plant Pathology Assessment",
+      necroticLabel: medGuide.necrotic_box_label || `${condName.split("(")[0].trim()} Spot`,
+      chloroticLabel: medGuide.chlorotic_box_label || "Yellowing / Chlorosis Halo",
+      immediateAction: medGuide.immediate_action_headline || "Prune affected leaves & apply targeted organic IPM spray.",
       confidence: `${specConf}%`
     };
+    renderMedicationAndVisualGuide(medGuide, commonName, condName);
 
     // Annotated Overlay Image (visible in Still mode; kept ready in background for Video/Camera toggle)
     const overlayImg = document.getElementById("annotatedOverlayImg");
@@ -1064,6 +1083,436 @@
 
     // Multi-Frame Video Tracking Strip (auto-shown for uploaded plant videos)
     renderVideoTrackingPanel(data.video_tracking || null);
+  }
+
+  // ============================================================================
+  // MEDICATION ACTION PLAN & INTERACTIVE STEP-BY-STEP VISUAL PROCESS GUIDE
+  // ============================================================================
+  function buildClientFallbackMedicationGuide(commonName, condName) {
+    return {
+      plain_disease_label: condName || "Foliar Leaf Spot",
+      cause_category: "Fungal / Environmental Leaf Stress",
+      necrotic_box_label: `${(condName || "Leaf Spot").split("(")[0].trim()} Spot`,
+      chlorotic_box_label: "Yellow Chlorotic Halo",
+      immediate_action_headline: `Prune lower affected leaves on ${commonName} & spray Bacillus subtilis (10–15 mL/L) every 7 days.`,
+      medications: [
+        {
+          name: "Bacillus subtilis (Strain QST 713) Biological Fungicide",
+          active_ingredient: "Beneficial Bacillus subtilis QST 713 bio-fungicide",
+          treatment_tier: "1st Line — Organic Biological Fungicide",
+          mixing_dosage: "Mix 10–15 mL concentrate per 1 L clean water (pH 6.0–7.0).",
+          application_schedule: "Spray upper and lower leaf surfaces every 7–10 days at dawn or dusk.",
+          pre_harvest_interval_phi: "0 days (OMRI organic; wash produce cleanly before eating).",
+          safety_precautions: "Use mixed spray within 12 hours; avoid spraying in hot >30°C midday sun."
+        },
+        {
+          name: "OMRI Copper Octanoate / Potassium Bicarbonate Rotation",
+          active_ingredient: "Liquid copper octanoate OR potassium bicarbonate (4 g/L)",
+          treatment_tier: "2nd Line — Protective Spore-Blocking Rotation",
+          mixing_dosage: "10–15 mL copper soap (or 4 g potassium bicarbonate) per 1 L water.",
+          application_schedule: "Rotate every 7–10 days during wet/humid (>80% RH) weather.",
+          pre_harvest_interval_phi: "0–1 day per bottle label.",
+          safety_precautions: "Wear gloves; avoid spraying open flowers during active bee pollination."
+        }
+      ],
+      step_by_step_visual_process: [
+        {
+          step_number: 1,
+          title: "Sterilize Pruning Shears & Put On Gloves",
+          visual_scene_id: "sterilize_tools",
+          action_summary: "Disinfect blades with 70% rubbing alcohol so you do not transfer spores to healthy branches.",
+          exact_instructions: [
+            "Wipe bypass shears with 70% isopropyl alcohol for 10 seconds.",
+            "Keep a sealed plastic disposal bag beside the plant."
+          ],
+          tools_and_materials: ["Bypass shears", "70% isopropyl alcohol", "Gloves"],
+          avoid_mistake: "Never prune wet leaves — water films carry spores across cuts."
+        },
+        {
+          step_number: 2,
+          title: `Prune Spotted Lower Leaves on ${commonName}`,
+          visual_scene_id: "prune_infected_leaves",
+          action_summary: "Remove heavily spotted bottom leaves (bottom 15–20 cm) to halt spore splash and open airflow.",
+          exact_instructions: [
+            "Cut cleanly at the stem junction without tearing bark.",
+            "Seal cut leaves in the disposal bag — never compost infected leaves."
+          ],
+          tools_and_materials: ["Sterilized shears", "Disposal bag"],
+          avoid_mistake: "Do not strip more than 30% of healthy green foliage at once."
+        },
+        {
+          step_number: 3,
+          title: "Mix & Spray Medication at 45° Upward Angle",
+          visual_scene_id: "mix_and_spray_underside",
+          action_summary: "Coat both the top and underside of leaves where fungal stomata infections occur.",
+          exact_instructions: [
+            "Mix 10–15 mL Bacillus subtilis per 1 L water.",
+            "Angle nozzle upward at 45° to coat leaf undersides at dawn or dusk."
+          ],
+          tools_and_materials: ["1 L hand sprayer", "Bacillus subtilis / Copper soap", "Measuring spoon"],
+          avoid_mistake: "Do not spray only the top surface or spray during blazing midday heat."
+        },
+        {
+          step_number: 4,
+          title: "Switch to Drip Watering & 5 cm Straw Mulch",
+          visual_scene_id: "drip_mulch_root_care",
+          action_summary: "Water strictly at soil level in the morning and lay a 5 cm organic mulch spore-barrier.",
+          exact_instructions: [
+            "Stop overhead sprinklers so foliage stays dry.",
+            "Lay 5 cm clean straw/bark mulch leaving 3 cm clearance around stem collar."
+          ],
+          tools_and_materials: ["Drip emitter / spout", "Clean straw or bark mulch"],
+          avoid_mistake: "Do not pile wet mulch tightly against the main stem."
+        },
+        {
+          step_number: 5,
+          title: "Verify 14-Day Recovery in Time-Lapse Studio",
+          visual_scene_id: "recovery_monitoring",
+          action_summary: "Scan the same mid-canopy branch on Days 3, 7, and 14 to verify zero upward lesion spread.",
+          exact_instructions: [
+            "Confirm new apical leaves grow spot-free.",
+            "Log follow-up scans in Studio 3 to measure falling ALAP % and rising ExG."
+          ],
+          tools_and_materials: ["FloraMind Studio 3 Time-Lapse"],
+          avoid_mistake: "Already-brown spots will not turn green again — judge recovery by clean new upper shoots."
+        }
+      ]
+    };
+  }
+
+  function drawStudio1ProcessDiagram(sceneId, stepObj, tick) {
+    const canvas = document.getElementById("studio1ProcessCanvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const w = canvas.width;
+    const h = canvas.height;
+    const pulse = Math.sin(tick * 0.14);
+
+    // Background grid
+    ctx.fillStyle = "#040e0a";
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.08)";
+    ctx.lineWidth = 1;
+    for (let x = 20; x < w; x += 28) {
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    }
+    for (let y = 20; y < h; y += 28) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    // Header strip
+    ctx.fillStyle = "rgba(10, 28, 21, 0.94)";
+    ctx.fillRect(0, 0, w, 34);
+    ctx.fillStyle = "#38bdf8";
+    ctx.font = "800 11px ui-monospace, monospace";
+    ctx.fillText(`VISUAL PROCESS STEP ${stepObj?.step_number || 1}`, 12, 21);
+    ctx.fillStyle = "#ecfdf5";
+    ctx.font = "700 11px Inter, system-ui, sans-serif";
+    ctx.fillText((stepObj?.title || "").slice(0, 38), 166, 21);
+
+    if (sceneId === "sterilize_tools") {
+      // Alcohol bottle
+      ctx.fillStyle = "#1e3a5f";
+      ctx.fillRect(58, 95, 68, 125);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(76, 75, 32, 20);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "800 12px monospace";
+      ctx.fillText("70%", 78, 148);
+      ctx.font = "700 10px sans-serif";
+      ctx.fillText("ALCOHOL", 69, 166);
+
+      // Pruning shears blades
+      ctx.save();
+      ctx.translate(290, 155);
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(-65, -26); ctx.lineTo(55, 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-65, 26); ctx.lineTo(55, -22); ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+
+      // Animated disinfection wipe motion
+      const wipeX = 235 + pulse * 36;
+      ctx.fillStyle = "rgba(56, 189, 248, 0.35)";
+      ctx.beginPath(); ctx.arc(wipeX, 150, 22, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.fillText("Wipe blades 10 sec BEFORE & BETWEEN cuts", 90, 260);
+    } else if (sceneId === "prune_infected_leaves") {
+      // Soil + plant stem
+      ctx.fillStyle = "#422c18";
+      ctx.fillRect(0, 232, w, 58);
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(155, 234); ctx.lineTo(155, 65); ctx.stroke();
+
+      // Healthy upper leaves
+      [85, 118].forEach((ly) => {
+        ctx.fillStyle = "#10b981";
+        ctx.beginPath(); ctx.ellipse(115, ly, 36, 14, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(195, ly, 36, 14, 0.25, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "700 10px sans-serif";
+      ctx.fillText("KEEP Healthy Upper Canopy", 248, 102);
+
+      // Spotted infected lower leaf
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath(); ctx.ellipse(208, 188, 44, 17, 0.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#7f1d1d";
+      ctx.beginPath(); ctx.arc(198, 185, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(220, 192, 6, 0, Math.PI * 2); ctx.fill();
+
+      // Animated dashed red cut line at stem junction
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(168, 165 + pulse * 4); ctx.lineTo(168, 212 + pulse * 4); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#f87171";
+      ctx.font = "800 11px monospace";
+      ctx.fillText("✂ CUT FLUSH HERE", 174, 162);
+
+      // Sealed disposal bag
+      ctx.fillStyle = "#1e293b";
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 2;
+      ctx.fillRect(326, 152, 92, 74);
+      ctx.strokeRect(326, 152, 92, 74);
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "700 10px sans-serif";
+      ctx.fillText("SEALED BAG", 340, 186);
+      ctx.fillText("(No Compost)", 338, 202);
+    } else if (sceneId === "mix_and_spray_underside") {
+      // Mixing ratio bottle on left
+      ctx.fillStyle = "#064e3b";
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 2;
+      ctx.fillRect(30, 105, 86, 120);
+      ctx.strokeRect(30, 105, 86, 120);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "800 11px monospace";
+      ctx.fillText("10-15 mL", 42, 152);
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "700 10px sans-serif";
+      ctx.fillText("per 1 L Water", 40, 170);
+      ctx.fillText("pH 6.0 - 7.0", 42, 188);
+
+      // Leaf tilted in upper right
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.ellipse(322, 118, 74, 24, -0.18, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "700 10px sans-serif";
+      ctx.fillText("Target Leaf UNDERSIDE (Stomata)", 242, 78);
+
+      // Sprayer nozzle angled upward at 45°
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(195, 232); ctx.lineTo(246, 186); ctx.stroke();
+
+      // Animated upward mist cone
+      for (let i = 0; i < 14; i++) {
+        const frac = ((tick * 0.04 + i * 0.17) % 1);
+        const mx = 250 + frac * 86 + Math.sin(i * 2.1) * 14 * frac;
+        const my = 182 - frac * 54 + Math.cos(i * 1.7) * 10 * frac;
+        ctx.fillStyle = `rgba(56, 189, 248, ${0.85 - frac * 0.65})`;
+        ctx.beginPath(); ctx.arc(mx, my, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = "#38bdf8";
+      ctx.font = "800 11px monospace";
+      ctx.fillText("45° UPWARD SPRAY · DAWN / DUSK", 168, 264);
+    } else if (sceneId === "drip_mulch_root_care") {
+      // Soil + 5cm Mulch layer + dry plant
+      ctx.fillStyle = "#3f2714";
+      ctx.fillRect(0, 224, w, 66);
+      ctx.fillStyle = "#a16207";
+      ctx.fillRect(20, 198, w - 40, 26);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "800 10.5px monospace";
+      ctx.fillText("5 cm ORGANIC STRAW / BARK MULCH (BLOCKS SPORE SPLASH)", 48, 215);
+
+      // Stem + dry canopy
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(230, 224); ctx.lineTo(230, 82); ctx.stroke();
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath(); ctx.ellipse(185, 118, 42, 16, -0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(275, 118, 42, 16, 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 11px sans-serif";
+      ctx.fillText("100% DRY FOLIAGE (No Overhead Spray)", 118, 66);
+
+      // Soil-level drip tube & animated water drop
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(40, 190); ctx.lineTo(185, 190); ctx.stroke();
+      const dropY = 194 + ((tick * 2.2) % 34);
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath(); ctx.arc(178, dropY, 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText("Morning Drip @ Root Zone", 30, 178);
+    } else if (sceneId === "repot_root_rescue") {
+      // Healthy white roots vs dark rotted root trim
+      ctx.strokeStyle = "#10b981";
+      ctx.lineWidth = 8;
+      ctx.beginPath(); ctx.moveTo(135, 65); ctx.lineTo(135, 138); ctx.stroke();
+      // Healthy white roots
+      ctx.strokeStyle = "#f8fafc";
+      ctx.lineWidth = 3;
+      [-28, -10, 12].forEach((dx) => {
+        ctx.beginPath(); ctx.moveTo(135, 138); ctx.quadraticCurveTo(135 + dx, 175, 135 + dx * 1.4, 210); ctx.stroke();
+      });
+      // Rotted dark root with red cut marker
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.moveTo(145, 140); ctx.lineTo(175, 224); ctx.stroke();
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(142, 178 + pulse * 3); ctx.lineTo(182, 178 + pulse * 3); ctx.stroke();
+      ctx.fillStyle = "#f87171";
+      ctx.font = "800 10px monospace";
+      ctx.fillText("✂ TRIM MUSHY BLACK ROOTS", 26, 250);
+
+      // Chunky bark/perlite pot on right
+      ctx.fillStyle = "#7c2d12";
+      ctx.beginPath();
+      ctx.moveTo(280, 125); ctx.lineTo(410, 125); ctx.lineTo(392, 232); ctx.lineTo(298, 232); ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = "#ecfdf5";
+      ctx.font = "700 10.5px sans-serif";
+      ctx.fillText("Airy Aroid Pot", 306, 162);
+      ctx.fillText("40% Bark · 30% Coir", 292, 180);
+      ctx.fillText("20% Perlite · Holes", 296, 198);
+    } else {
+      // Recovery Monitoring Timeline (Day 1 -> Day 7 -> Day 14)
+      const pts = [
+        { x: 78, y: 196, day: "Day 1", val: "Treat", col: "#f59e0b" },
+        { x: 228, y: 146, day: "Day 7", val: "Stabilized", col: "#38bdf8" },
+        { x: 378, y: 94, day: "Day 14", val: "Clean Shoots", col: "#10b981" }
+      ];
+      ctx.strokeStyle = "#34d399";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.lineTo(pts[2].x, pts[2].y);
+      ctx.stroke();
+
+      pts.forEach((pt, idx) => {
+        const rad = 11 + (idx === 2 ? Math.abs(pulse) * 4 : 0);
+        ctx.fillStyle = pt.col;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ecfdf5";
+        ctx.font = "800 11px monospace";
+        ctx.fillText(pt.day, pt.x - 18, pt.y + 28);
+        ctx.fillStyle = pt.col;
+        ctx.font = "700 10px sans-serif";
+        ctx.fillText(pt.val, pt.x - 24, pt.y - 18);
+      });
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "700 11px sans-serif";
+      ctx.fillText("Upload Day 3, 7 & 14 photos in Studio 3 to verify recovery!", 66, 266);
+    }
+  }
+
+  function renderActiveProcessStep(idx) {
+    const steps = state.activeProcessSteps || [];
+    if (!steps.length) return;
+    state.activeProcessStepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+    const step = steps[state.activeProcessStepIdx];
+
+    document.getElementById("processStepCounterBadge").textContent =
+      `Step ${state.activeProcessStepIdx + 1} of ${steps.length}`;
+    document.getElementById("procStepTitle").textContent = `Step ${step.step_number}: ${step.title}`;
+    document.getElementById("procStepSummary").textContent = step.action_summary || "";
+
+    const ul = document.getElementById("procExactInstructionsList");
+    ul.innerHTML = "";
+    (step.exact_instructions || []).forEach((line) => {
+      const li = document.createElement("li");
+      li.textContent = line;
+      ul.appendChild(li);
+    });
+
+    const chips = document.getElementById("procToolsChips");
+    chips.innerHTML = "";
+    (step.tools_and_materials || []).forEach((tool) => {
+      const sp = document.createElement("span");
+      sp.className = "mini-chip";
+      sp.textContent = tool;
+      chips.appendChild(sp);
+    });
+
+    document.getElementById("procAvoidMistakeBox").innerHTML =
+      `<strong>⚠️ Common Mistake to Avoid:</strong> ${step.avoid_mistake || "Always verify product label and avoid spraying in midday heat."}`;
+
+    document.querySelectorAll("#processStepPills .process-step-pill").forEach((pill, pIdx) => {
+      pill.classList.toggle("active", pIdx === state.activeProcessStepIdx);
+    });
+
+    drawStudio1ProcessDiagram(step.visual_scene_id, step, state.processAnimTick);
+  }
+
+  function renderMedicationAndVisualGuide(medGuide, commonName, condName) {
+    if (!medGuide) return;
+    document.getElementById("medImmediateActionHeadline").textContent =
+      medGuide.immediate_action_headline || `Step-by-step medication & recovery plan for ${commonName}.`;
+    document.getElementById("medCauseCategoryBadge").textContent =
+      medGuide.cause_category || "Plant Pathology";
+    document.getElementById("medPlainDiseaseBadge").textContent =
+      medGuide.plain_disease_label || condName;
+
+    // Render Medication Cards
+    const medGrid = document.getElementById("medicationCardsGrid");
+    medGrid.innerHTML = "";
+    (medGuide.medications || []).forEach((med, idx) => {
+      const card = document.createElement("div");
+      card.className = `med-protocol-card ${idx === 0 ? "is-primary" : ""}`;
+      card.innerHTML = `
+        <span class="med-tier-tag">${med.treatment_tier || (idx === 0 ? "1st Line Treatment" : "2nd Line Option")}</span>
+        <div class="med-name">💊 ${med.name}</div>
+        <div class="med-field"><strong>Active Agent:</strong> ${med.active_ingredient}</div>
+        <div class="med-field"><strong>⚖️ Mixing &amp; Dosage:</strong> ${med.mixing_dosage}</div>
+        <div class="med-field"><strong>🗓️ Schedule &amp; Timing:</strong> ${med.application_schedule}</div>
+        <div class="med-field"><strong>🥗 Pre-Harvest Interval (PHI):</strong> ${med.pre_harvest_interval_phi}</div>
+        <div class="med-field"><strong>🧤 Safety:</strong> ${med.safety_precautions}</div>
+      `;
+      medGrid.appendChild(card);
+    });
+
+    // Render Step-by-Step Visual Process Pills
+    const steps = medGuide.step_by_step_visual_process || [];
+    state.activeProcessSteps = steps;
+    state.activeProcessStepIdx = 0;
+
+    const pillsWrap = document.getElementById("processStepPills");
+    pillsWrap.innerHTML = "";
+    steps.forEach((st, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `process-step-pill ${idx === 0 ? "active" : ""}`;
+      btn.textContent = `${st.step_number}. ${st.title.slice(0, 32)}`;
+      btn.addEventListener("click", () => renderActiveProcessStep(idx));
+      pillsWrap.appendChild(btn);
+    });
+
+    renderActiveProcessStep(0);
+
+    if (!state.processAnimTimer) {
+      state.processAnimTimer = setInterval(() => {
+        state.processAnimTick++;
+        const curStep = state.activeProcessSteps[state.activeProcessStepIdx];
+        if (curStep) {
+          drawStudio1ProcessDiagram(curStep.visual_scene_id, curStep, state.processAnimTick);
+        }
+      }, 95);
+    }
   }
 
   // ============================================================================
@@ -1245,10 +1694,25 @@
 
     if (!state.liveOverlayEnabled || !metrics) return;
 
-    const topOffset = 34;
-    const drawH = Math.max(120, h - 74);
+    const topOffset = 60;
+    const bottomReserve = 52;
+    const drawH = Math.max(110, h - topOffset - bottomReserve);
+    const lblCtx = state.liveLabelContext || {};
+    const speciesTitle = lblCtx.species || "Plant Canopy";
+    const diseaseTitle = lblCtx.condition || "Visual Assessment";
+    const necBaseLabel = lblCtx.necroticLabel || "Leaf Lesion Spot";
+    const chlBaseLabel = lblCtx.chloroticLabel || "Yellow Chlorosis";
+    const immediateAct = String(lblCtx.immediateAction || "Inspect underside of leaves & follow Step-by-Step Guide below.").replace(/^action:\s*/i, "");
+    const riskWord =
+      metrics.severityTier === "SEVERE"
+        ? "HIGH RISK"
+        : metrics.severityTier === "MODERATE"
+        ? "MODERATE RISK"
+        : metrics.severityTier === "MILD"
+        ? "EARLY SIGN"
+        : "HEALTHY";
 
-    // 1. Tracked Canopy ROI Brackets
+    // 1. Tracked Plant Canopy ROI Brackets
     const cb = metrics.canopyBox;
     const cx = Math.round(cb.x * w);
     const cy = Math.round(topOffset + cb.y * drawH);
@@ -1256,23 +1720,26 @@
     const ch = Math.max(48, Math.round(cb.h * drawH));
     drawCornerBrackets(ctx, cx, cy, cw, ch, Math.min(18, cw * 0.2), "#10b981");
 
-    // Canopy ROI Tag
-    ctx.fillStyle = "rgba(4, 15, 11, 0.85)";
-    ctx.fillRect(cx, Math.max(topOffset + 2, cy - 20), Math.min(240, Math.max(155, cw)), 18);
-    ctx.fillStyle = "#34d399";
-    ctx.font = "700 10px ui-monospace, monospace";
-    ctx.fillText(
-      `CANOPY ROI · ExG ${metrics.exgIndex >= 0 ? "+" : ""}${metrics.exgIndex.toFixed(2)} · ${metrics.severityTier}`,
-      cx + 6,
-      Math.max(topOffset + 14, cy - 7)
-    );
+    // Plain-Language Canopy Status Pill
+    const canopyTag = `Plant: ${speciesTitle.slice(0, 22)} · Health ${metrics.healthScore}/100 (${riskWord})`;
+    ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+    const canopyPillW = Math.min(w - 16, Math.max(190, Math.ceil(ctx.measureText(canopyTag).width) + 16));
+    const canopyPillX = Math.max(8, Math.min(w - canopyPillW - 8, cx));
+    const canopyPillY = Math.max(topOffset + 3, cy - 22);
+    ctx.fillStyle = "rgba(4, 15, 11, 0.88)";
+    ctx.fillRect(canopyPillX, canopyPillY, canopyPillW, 19);
+    ctx.strokeStyle = "rgba(16, 185, 129, 0.65)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(canopyPillX, canopyPillY, canopyPillW, 19);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.fillText(canopyTag, canopyPillX + 7, canopyPillY + 13);
 
-    // 2. Real-Time Lesion & Chlorosis Detection Bounding Boxes + Level Labels
+    // 2. Real-Time Understandable Disease & Symptom Bounding Boxes
     metrics.lesionBoxes.forEach((box, i) => {
       const bx = Math.round(box.x * w);
       const by = Math.round(topOffset + box.y * drawH);
-      const bw = Math.max(26, Math.round(box.w * w));
-      const bh = Math.max(22, Math.round(box.h * drawH));
+      const bw = Math.max(28, Math.round(box.w * w));
+      const bh = Math.max(24, Math.round(box.h * drawH));
       const isNec = box.type === "necrotic";
       const strokeCol = isNec ? "#ef4444" : "#f59e0b";
       const fillCol = isNec ? "rgba(239, 68, 68, 0.22)" : "rgba(245, 158, 11, 0.20)";
@@ -1283,44 +1750,67 @@
       ctx.lineWidth = 2;
       ctx.strokeRect(bx, by, bw, bh);
 
-      const lbl = isNec ? `LESION #${i + 1}` : `CHLOROSIS`;
+      const lbl = isNec ? `${necBaseLabel} #${i + 1}` : chlBaseLabel;
+      ctx.font = "700 10px Inter, system-ui, sans-serif";
+      const lblW = Math.min(w - 12, Math.ceil(ctx.measureText(lbl).width) + 12);
+      const lblX = Math.max(6, Math.min(w - lblW - 6, bx));
+      const lblY = Math.max(topOffset + 2, by - 16);
       ctx.fillStyle = strokeCol;
-      ctx.fillRect(bx, Math.max(topOffset + 2, by - 14), lbl.length * 6.4 + 8, 14);
+      ctx.fillRect(lblX, lblY, lblW, 15);
       ctx.fillStyle = "#040d0a";
-      ctx.font = "800 9px ui-monospace, monospace";
-      ctx.fillText(lbl, bx + 4, Math.max(topOffset + 12, by - 4));
+      ctx.fillText(lbl, lblX + 5, lblY + 11);
     });
 
-    // 3. Top Live Detection & Tracking Levels Banner
-    ctx.fillStyle = "rgba(4, 13, 10, 0.86)";
-    ctx.fillRect(0, 0, w, 32);
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    // 3. Top Live Detection Banner — Plain Disease & Plant Identification
+    ctx.fillStyle = "rgba(4, 13, 10, 0.90)";
+    ctx.fillRect(0, 0, w, 34);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.40)";
     ctx.beginPath();
-    ctx.moveTo(0, 32);
-    ctx.lineTo(w, 32);
+    ctx.moveTo(0, 34);
+    ctx.lineTo(w, 34);
     ctx.stroke();
 
     const modeTag = state.viewportMode === "live_camera" ? "LIVE CAM" : "LIVE VIDEO";
-    const spLbl = `${state.liveLabelContext.species} · ${state.liveLabelContext.condition}`;
     ctx.fillStyle = state.viewportMode === "live_camera" ? "#fb7185" : "#38bdf8";
-    ctx.font = "800 10.5px ui-monospace, monospace";
-    ctx.fillText(`● ${modeTag}`, 10, 20);
+    ctx.font = "800 10px ui-monospace, monospace";
+    ctx.fillText(`● ${modeTag}`, 10, 21);
 
+    const spDiseaseBanner = `${speciesTitle} — ${diseaseTitle}`;
     ctx.fillStyle = "#ecfdf5";
     ctx.font = "700 11px Inter, system-ui, sans-serif";
-    ctx.fillText(spLbl.slice(0, 36), 92, 20);
+    ctx.fillText(spDiseaseBanner.slice(0, 44), 86, 21);
 
-    // Right-side Live Health / ALAP tracking level readout
+    // Right-side Live Affected Area & Risk Readout
     const lvlColor = metrics.alapPct >= 25 ? "#f87171" : metrics.alapPct >= 10 ? "#fbbf24" : "#34d399";
     ctx.fillStyle = lvlColor;
     ctx.textAlign = "right";
-    ctx.font = "800 10.5px ui-monospace, monospace";
-    ctx.fillText(`HEALTH ${metrics.healthScore}/100 · ALAP ${metrics.alapPct}% · ${metrics.severityTier}`, w - 10, 20);
+    ctx.font = "800 10px ui-monospace, monospace";
+    ctx.fillText(`Affected ${metrics.alapPct}% · ${riskWord}`, w - 10, 21);
     ctx.textAlign = "left";
+
+    // 4. On-Video Immediate Medication / Action Callout Strip (pinned cleanly below top HUD bar)
+    const actionBarY = 35;
+    ctx.fillStyle = "rgba(5, 22, 17, 0.90)";
+    ctx.fillRect(0, actionBarY, w, 22);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, actionBarY + 22);
+    ctx.lineTo(w, actionBarY + 22);
+    ctx.stroke();
+    ctx.fillStyle = "#bae6fd";
+    ctx.font = "700 10.5px Inter, system-ui, sans-serif";
+    const actionPrefix = `💊 Action: ${immediateAct}`;
+    const maxChars = Math.max(40, Math.floor((w - 22) / 6.0));
+    ctx.fillText(
+      actionPrefix.length > maxChars ? `${actionPrefix.slice(0, maxChars - 1)}…` : actionPrefix,
+      10,
+      actionBarY + 14.5
+    );
 
     const readoutEl = document.getElementById("liveVideoTimeFps");
     if (readoutEl) {
-      readoutEl.textContent = `${timeLabel} · ${metrics.lesionBoxes.length} ROIs · ${state.liveCurrentFps || 15} FPS`;
+      readoutEl.textContent = `${timeLabel} · ${metrics.lesionBoxes.length} Symptoms · ${state.liveCurrentFps || 15} FPS`;
     }
   }
 
@@ -3525,6 +4015,13 @@
     document.getElementById("analyzeForm").addEventListener("submit", (e) => {
       e.preventDefault();
       executePlantAnalysis(state.activePresetId);
+    });
+
+    document.getElementById("btnProcessPrev").addEventListener("click", () => {
+      renderActiveProcessStep(state.activeProcessStepIdx - 1);
+    });
+    document.getElementById("btnProcessNext").addEventListener("click", () => {
+      renderActiveProcessStep(state.activeProcessStepIdx + 1);
     });
 
     // Transfer from Studio 1 -> Studio 2

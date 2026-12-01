@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07120e" />
   <meta name="description" content="FloraMind TPU — Precision Botanical Intelligence, Universal Plant Pathology, Counterfactual Growth Simulation & Google Cloud TPU Observatory." />
   <title>FloraMind TPU — Universal Botanical Intelligence &amp; Cloud TPU Observatory</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2.2" onerror="this.onerror=null;this.href='styles.css?v=2.2';" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.3" onerror="this.onerror=null;this.href='styles.css?v=2.3';" />
 </head>
 <body>
   <!-- Background Ambient Botanical & TPU Telemetry Grid -->
@@ -464,6 +464,60 @@
             <div class="adjustments-strip">
               <strong>⚙️ Actionable Microclimate &amp; IoT Soil Adjustments:</strong>
               <ul class="compact-list" id="mcAdjustmentsList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flagship Medication Action & Step-by-Step Visual Process Guide -->
+      <div class="glass-card medication-guide-card" id="medicationVisualGuideCard">
+        <div class="card-title-row">
+          <div>
+            <h3>💊 Medication Action Plan &amp; Step-by-Step Visual Process Guide</h3>
+            <p class="card-sub" id="medImmediateActionHeadline">Action: Prune lower spotted leaves + Spray Bacillus subtilis or Copper bio-fungicide every 7 days.</p>
+          </div>
+          <div class="med-header-badges">
+            <span class="badge badge-amber" id="medCauseCategoryBadge">Fungal Foliar Disease</span>
+            <span class="badge badge-emerald" id="medPlainDiseaseBadge">Early Blight (Alternaria solani)</span>
+          </div>
+        </div>
+
+        <!-- Recommended Medications & Exact Mixing Dosages -->
+        <div class="medications-grid" id="medicationCardsGrid">
+          <!-- Populated dynamically with Primary & Secondary Medications -->
+        </div>
+
+        <!-- Interactive Step-by-Step Visual Process Walkthrough -->
+        <div class="visual-process-section">
+          <div class="visual-process-header">
+            <h4>📋 Step-by-Step Treatment Process &amp; Visual Guide</h4>
+            <div class="process-nav-btns">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnProcessPrev">◀ Prev Step</button>
+              <span class="badge badge-cyan" id="processStepCounterBadge">Step 1 of 5</span>
+              <button type="button" class="btn btn-primary btn-sm" id="btnProcessNext">Next Step ▶</button>
+            </div>
+          </div>
+
+          <div class="process-step-pills" id="processStepPills">
+            <!-- Clickable Step 1..5 pills -->
+          </div>
+
+          <div class="visual-process-grid">
+            <div class="visual-process-stage">
+              <canvas id="studio1ProcessCanvas" width="460" height="290" aria-label="Animated step-by-step plant treatment visual guide"></canvas>
+            </div>
+            <div class="visual-process-details" id="processStepDetailBox">
+              <h4 id="procStepTitle">Step 1: Sterilize Pruning Tools &amp; Prepare Protective Gear</h4>
+              <p id="procStepSummary" class="proc-summary"></p>
+              <div class="proc-block">
+                <strong>✅ Exact How-To Instructions:</strong>
+                <ul class="compact-list" id="procExactInstructionsList"></ul>
+              </div>
+              <div class="proc-block">
+                <strong>🧰 Tools &amp; Materials Needed:</strong>
+                <div class="mini-chips-row" id="procToolsChips"></div>
+              </div>
+              <div class="proc-mistake-box" id="procAvoidMistakeBox"></div>
             </div>
           </div>
         </div>
@@ -1371,6 +1425,6 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=2.2" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.2';document.body.appendChild(s);"></script>
+  <script src="/static/app.js?v=2.3" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.3';document.body.appendChild(s);"></script>
 </body>
 </html>

@@ -660,6 +660,7 @@ def _run_multimodal_pipeline_on_rgb(
         "predictive_30d_forecast": temporal_forecast,
         "cultivation_recommendations": rag_bundle["cultivation_guide"],
         "ipm_remediation_plan": rag_bundle["condition"].get("ipm_remediation_plan", []),
+        "medication_and_treatment_guide": rag_bundle.get("medication_and_treatment_guide", {}),
         "benefits_and_uses": rag_bundle["benefits_and_uses"],
         "educational_video_guides": rag_bundle["educational_video_guides"],
         "safety_and_epistemic_envelope": safety_envelope,
