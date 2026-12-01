@@ -7,6 +7,7 @@
 
 <p align="center">
   <a href="https://floramind-tpu-641464845391.us-central1.run.app"><img src="https://img.shields.io/badge/Live_Demo-Google_Cloud_Run-10b981?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Live Demo"/></a>
+  <a href="https://www.youtube.com/watch?v=xMjZTLuT0Kw"><img src="https://img.shields.io/badge/Video_Demo-Watch_on_YouTube-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube Video Demo"/></a>
   <a href="https://floramind-tpu-641464845391.us-central1.run.app/docs"><img src="https://img.shields.io/badge/API_Docs-FastAPI_Swagger-38bdf8?style=for-the-badge&logo=fastapi&logoColor=white" alt="Swagger Docs"/></a>
   <a href="https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html"><img src="https://img.shields.io/badge/Interactive-Working_Flow_Mindmap-10b981?style=for-the-badge" alt="Interactive Working-Flow Mindmap"/></a>
   <a href="https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html"><img src="https://img.shields.io/badge/Interactive-Radial_Mindmap-a78bfa?style=for-the-badge" alt="Interactive Radial Mindmap"/></a>
@@ -22,11 +23,11 @@
 | Resource | Link / Location |
 | :--- | :--- |
 | 🌐 **Live Production 6-Studio Web / PWA Demo** | **https://floramind-tpu-641464845391.us-central1.run.app** |
+| 🎬 **Live Video Demo (YouTube)** | **[▶ Watch FloraMind TPU Demo on YouTube](https://www.youtube.com/watch?v=xMjZTLuT0Kw)** · Script: [`docs/VIDEO_DEMO_SCRIPT.md`](docs/VIDEO_DEMO_SCRIPT.md) |
 | 📘 **Live Interactive OpenAPI / Swagger Docs** | **https://floramind-tpu-641464845391.us-central1.run.app/docs** |
 | 🌊 **Interactive Animated Working-Flow Mindmap** | **[Launch Live Working-Flow Mindmap (GitHub Pages)](https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html)** · [Cloud Run `/architecture`](https://floramind-tpu-641464845391.us-central1.run.app/architecture) · [`docs/architecture/floramind_tpu_solution_workflow_mindmap.html`](docs/architecture/floramind_tpu_solution_workflow_mindmap.html) |
 | 🏗️ **Solution Architecture & Working-Flow Doc** | [`docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md`](docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md) |
 | 🧠 **Interactive Radial Mindmap** | **[Launch Radial Mindmap (GitHub Pages)](https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html)** · Local: [`docs/floramind_tpu_interactive_mindmap.html`](docs/floramind_tpu_interactive_mindmap.html) |
-| 🎬 **3-Minute Sprint Video Demo Script** | [`docs/VIDEO_DEMO_SCRIPT.md`](docs/VIDEO_DEMO_SCRIPT.md) *(Embed your YouTube/Loom demo link below!)* |
 | ✍️ **Medium Technical Article & Engineering Story** | [`docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md`](docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md) |
 | 📚 **End-to-End Architecture & Dev Tutorial** | [`docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md`](docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md) |
 | ☁️ **Google Cloud TPU VM & Cloud Run Runbook** | [`docs/TPU_SPRINT_DEPLOYMENT_AND_SUBMISSION.md`](docs/TPU_SPRINT_DEPLOYMENT_AND_SUBMISSION.md) |
@@ -268,9 +269,20 @@ Executed natively on Spot Cloud TPU VM **`floramind-tpu-v6e`** (`v6e-1`, `v2-alp
 
 ## 5. Video Demo & Complete Tutorials
 
-- **🎬 3-Minute Sprint Video Demo:** Follow the timestamped production script in [`docs/VIDEO_DEMO_SCRIPT.md`](docs/VIDEO_DEMO_SCRIPT.md) *(replace this line with your uploaded YouTube / Loom demo URL once recorded)*.
-- **✍️ Medium Engineering Deep-Dive (Build Story + 6 Real TPU Challenges Solved):** [`docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md`](docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md)
+### 🎬 Watch the Live FloraMind TPU Demo on YouTube
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=xMjZTLuT0Kw">
+    <img src="https://img.youtube.com/vi/xMjZTLuT0Kw/hqdefault.jpg" alt="Watch FloraMind TPU Video Demo on YouTube" width="640" />
+  </a>
+  <br/>
+  <strong>▶ <a href="https://www.youtube.com/watch?v=xMjZTLuT0Kw">Watch FloraMind TPU Live Demo on YouTube (https://www.youtube.com/watch?v=xMjZTLuT0Kw)</a></strong>
+</p>
+
+- **🎬 Video Demo Script:** [`docs/VIDEO_DEMO_SCRIPT.md`](docs/VIDEO_DEMO_SCRIPT.md)
+- **✍️ Medium Engineering Deep-Dive (Build Story + 8 Real TPU & Production Challenges Solved):** [`docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md`](docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md)
 - **📚 Complete 8-Module Architecture & Development Tutorial:** [`docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md`](docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md)
+- **🏗️ Agentic Solution Architecture & Working-Flow Doc:** [`docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md`](docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md)
 - **☁️ Google Cloud TPU VM & Cloud Run Deployment Runbook:** [`docs/TPU_SPRINT_DEPLOYMENT_AND_SUBMISSION.md`](docs/TPU_SPRINT_DEPLOYMENT_AND_SUBMISSION.md)
 
 ---
