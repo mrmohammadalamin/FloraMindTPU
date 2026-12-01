@@ -521,6 +521,21 @@
     uploadedFileName: null,
     lastAnalysisResult: null,
     lastVideoTracking: null,
+    viewportMode: "still", // 'still' | 'uploaded_video' | 'live_camera'
+    liveOverlayEnabled: true,
+    liveVideoObjectUrl: null,
+    liveCameraStream: null,
+    liveRafId: null,
+    liveVideoCodecFallback: false,
+    liveFallbackPaused: false,
+    liveFallbackFrameIdx: 0,
+    liveFallbackLastTick: 0,
+    liveFallbackImages: [],
+    liveLastHudSyncMs: 0,
+    liveFpsCounter: 0,
+    liveFpsLastTs: 0,
+    liveCurrentFps: 0,
+    liveLabelContext: { species: "Tomato", scientific: "Solanum lycopersicum", condition: "Early Blight", confidence: "96.2%" },
     simMetricMode: "health", // 'health' or 'alap'
     lastSimResult: null,
     farmPlants: [],
@@ -885,17 +900,33 @@
     };
     document.getElementById("secBadgeRouting").textContent = modeLabels[infMode] || modeLabels.hybrid_cascade;
 
-    // Annotated Overlay Image
+    // Update live video/camera label context with latest TPU diagnosis
+    state.liveLabelContext = {
+      species: commonName,
+      scientific: scientificName,
+      condition: condName,
+      confidence: `${specConf}%`
+    };
+
+    // Annotated Overlay Image (visible in Still mode; kept ready in background for Video/Camera toggle)
     const overlayImg = document.getElementById("annotatedOverlayImg");
     const fallbackCanvas = document.getElementById("fallbackOverlayCanvas");
     const b64Overlay = bioObj.overlay_base64_png || data.overlay_base64_png;
     if (b64Overlay && b64Overlay.startsWith("data:image")) {
       overlayImg.src = b64Overlay;
-      overlayImg.classList.remove("hidden");
     } else {
       const generatedUrl = renderProceduralLeafOverlay(fallbackCanvas, presetFallbackKey, bioObj);
       overlayImg.src = generatedUrl;
+    }
+
+    if (state.viewportMode === "still") {
       overlayImg.classList.remove("hidden");
+      const stage = document.getElementById("liveVideoStage");
+      if (stage) stage.classList.add("hidden");
+    } else {
+      overlayImg.classList.add("hidden");
+      const stage = document.getElementById("liveVideoStage");
+      if (stage) stage.classList.remove("hidden");
     }
 
     // Quantitative Biometrics HUD
@@ -1035,6 +1066,489 @@
     renderVideoTrackingPanel(data.video_tracking || null);
   }
 
+  // ============================================================================
+  // REAL-TIME RUNNING VIDEO & LIVE CAMERA DETECTION OVERLAY ENGINE
+  // ============================================================================
+  const _liveSampleCanvas = document.createElement("canvas");
+  _liveSampleCanvas.width = 128;
+  _liveSampleCanvas.height = 96;
+  const _liveSampleCtx = _liveSampleCanvas.getContext("2d", { willReadFrequently: true });
+
+  function analyzeLiveFramePixels(sourceEl) {
+    const sw = _liveSampleCanvas.width;
+    const sh = _liveSampleCanvas.height;
+    try {
+      _liveSampleCtx.drawImage(sourceEl, 0, 0, sw, sh);
+    } catch (_) {
+      return null;
+    }
+    const imgData = _liveSampleCtx.getImageData(0, 0, sw, sh).data;
+
+    let leafPixels = 0;
+    let chloroticPixels = 0;
+    let necroticPixels = 0;
+    let sumExg = 0;
+    let sumVari = 0;
+    let sumGli = 0;
+
+    let minLx = sw, minLy = sh, maxLx = 0, maxLy = 0;
+
+    // 8x6 spatial grid to cluster live lesion & chlorosis bounding boxes cleanly
+    const gxCount = 8;
+    const gyCount = 6;
+    const cellW = sw / gxCount;
+    const cellH = sh / gyCount;
+    const necGrid = new Int16Array(gxCount * gyCount);
+    const chlGrid = new Int16Array(gxCount * gyCount);
+
+    for (let y = 0; y < sh; y++) {
+      for (let x = 0; x < sw; x++) {
+        const idx = (y * sw + x) * 4;
+        const r = imgData[idx];
+        const g = imgData[idx + 1];
+        const b = imgData[idx + 2];
+        const sum = r + g + b + 1;
+        const exg = (2 * g - r - b) / sum;
+        const vari = (g - r) / (g + r - b + 1);
+        const gli = (2 * g - r - b) / (2 * g + r + b + 1);
+
+        const isGreenLeaf = exg > 0.065 && g > 36 && g >= r * 0.92 && g >= b * 1.05;
+        const isChlorotic = r > 118 && g > 102 && b < 105 && r - b > 35 && g - b > 25 && Math.abs(r - g) < 52;
+        const isNecrotic = r > 48 && r < 185 && r > g * 1.09 && g > b * 1.04 && (r - b) > 18;
+
+        if (isGreenLeaf || isChlorotic || isNecrotic) {
+          leafPixels++;
+          if (x < minLx) minLx = x;
+          if (y < minLy) minLy = y;
+          if (x > maxLx) maxLx = x;
+          if (y > maxLy) maxLy = y;
+          sumExg += exg;
+          sumVari += vari;
+          sumGli += gli;
+
+          const gx = Math.min(gxCount - 1, Math.floor(x / cellW));
+          const gy = Math.min(gyCount - 1, Math.floor(y / cellH));
+          if (isNecrotic) {
+            necroticPixels++;
+            necGrid[gy * gxCount + gx]++;
+          } else if (isChlorotic) {
+            chloroticPixels++;
+            chlGrid[gy * gxCount + gx]++;
+          }
+        }
+      }
+    }
+
+    const totalPixels = sw * sh;
+    const leafCoveragePct = (leafPixels / totalPixels) * 100;
+    const denom = Math.max(1, leafPixels);
+    const necPct = (necroticPixels / denom) * 100;
+    const chlPct = (chloroticPixels / denom) * 100;
+    const alapPct = Math.min(95, necPct + chlPct);
+    const exgAvg = sumExg / denom;
+    const variAvg = sumVari / denom;
+    const gliAvg = sumGli / denom;
+    const healthScore = Math.max(8, Math.min(99, 96 - alapPct * 1.18 + Math.max(0, exgAvg) * 14));
+
+    const canopyBox =
+      leafPixels > 80 && maxLx > minLx && maxLy > minLy
+        ? { x: minLx / sw, y: minLy / sh, w: (maxLx - minLx) / sw, h: (maxLy - minLy) / sh }
+        : { x: 0.14, y: 0.14, w: 0.72, h: 0.72 };
+
+    // Extract top lesion & chlorosis bounding boxes from grid
+    const lesionBoxes = [];
+    for (let gy = 0; gy < gyCount; gy++) {
+      for (let gx = 0; gx < gxCount; gx++) {
+        const nCnt = necGrid[gy * gxCount + gx];
+        const cCnt = chlGrid[gy * gxCount + gx];
+        if (nCnt >= 10) {
+          lesionBoxes.push({
+            type: "necrotic",
+            score: nCnt,
+            x: (gx * cellW) / sw,
+            y: (gy * cellH) / sh,
+            w: cellW / sw,
+            h: cellH / sh
+          });
+        } else if (cCnt >= 14) {
+          lesionBoxes.push({
+            type: "chlorotic",
+            score: cCnt,
+            x: (gx * cellW) / sw,
+            y: (gy * cellH) / sh,
+            w: cellW / sw,
+            h: cellH / sh
+          });
+        }
+      }
+    }
+    lesionBoxes.sort((a, b) => b.score - a.score);
+
+    return {
+      leafDetected: leafPixels > 70,
+      leafCoveragePct: +leafCoveragePct.toFixed(1),
+      healthScore: +healthScore.toFixed(1),
+      alapPct: +alapPct.toFixed(1),
+      necPct: +necPct.toFixed(1),
+      chlPct: +chlPct.toFixed(1),
+      exgIndex: +exgAvg.toFixed(3),
+      variIndex: +variAvg.toFixed(3),
+      gliIndex: +gliAvg.toFixed(3),
+      severityTier: alapPct >= 25 ? "SEVERE" : alapPct >= 10 ? "MODERATE" : alapPct >= 3.5 ? "MILD" : "HEALTHY",
+      canopyBox,
+      lesionBoxes: lesionBoxes.slice(0, 5)
+    };
+  }
+
+  function drawCornerBrackets(ctx, x, y, w, h, len, color) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    // Top-left
+    ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y);
+    // Top-right
+    ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len);
+    // Bottom-left
+    ctx.moveTo(x, y + h - len); ctx.lineTo(x, y + h); ctx.lineTo(x + len, y + h);
+    // Bottom-right
+    ctx.moveTo(x + w - len, y + h); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w, y + h - len);
+    ctx.stroke();
+  }
+
+  function drawLiveDetectionOverlay(canvasEl, metrics, timeLabel, extraDrawSource = null) {
+    const stage = document.getElementById("liveVideoStage");
+    if (!stage) return;
+    const rect = stage.getBoundingClientRect();
+    const w = Math.max(320, Math.round(rect.width || 480));
+    const h = Math.max(260, Math.round(rect.height || 340));
+    if (canvasEl.width !== w || canvasEl.height !== h) {
+      canvasEl.width = w;
+      canvasEl.height = h;
+    }
+
+    const ctx = canvasEl.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+
+    // If running in OpenCV keyframe stream fallback mode, paint the live frame first
+    if (extraDrawSource) {
+      const iw = extraDrawSource.naturalWidth || extraDrawSource.width || 320;
+      const ih = extraDrawSource.naturalHeight || extraDrawSource.height || 240;
+      const scale = Math.min(w / iw, (h - 36) / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = (w - dw) * 0.5;
+      const dy = (h - 36 - dh) * 0.5;
+      ctx.fillStyle = "#030a07";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(extraDrawSource, dx, dy, dw, dh);
+    }
+
+    if (!state.liveOverlayEnabled || !metrics) return;
+
+    const topOffset = 34;
+    const drawH = Math.max(120, h - 74);
+
+    // 1. Tracked Canopy ROI Brackets
+    const cb = metrics.canopyBox;
+    const cx = Math.round(cb.x * w);
+    const cy = Math.round(topOffset + cb.y * drawH);
+    const cw = Math.max(48, Math.round(cb.w * w));
+    const ch = Math.max(48, Math.round(cb.h * drawH));
+    drawCornerBrackets(ctx, cx, cy, cw, ch, Math.min(18, cw * 0.2), "#10b981");
+
+    // Canopy ROI Tag
+    ctx.fillStyle = "rgba(4, 15, 11, 0.85)";
+    ctx.fillRect(cx, Math.max(topOffset + 2, cy - 20), Math.min(240, Math.max(155, cw)), 18);
+    ctx.fillStyle = "#34d399";
+    ctx.font = "700 10px ui-monospace, monospace";
+    ctx.fillText(
+      `CANOPY ROI · ExG ${metrics.exgIndex >= 0 ? "+" : ""}${metrics.exgIndex.toFixed(2)} · ${metrics.severityTier}`,
+      cx + 6,
+      Math.max(topOffset + 14, cy - 7)
+    );
+
+    // 2. Real-Time Lesion & Chlorosis Detection Bounding Boxes + Level Labels
+    metrics.lesionBoxes.forEach((box, i) => {
+      const bx = Math.round(box.x * w);
+      const by = Math.round(topOffset + box.y * drawH);
+      const bw = Math.max(26, Math.round(box.w * w));
+      const bh = Math.max(22, Math.round(box.h * drawH));
+      const isNec = box.type === "necrotic";
+      const strokeCol = isNec ? "#ef4444" : "#f59e0b";
+      const fillCol = isNec ? "rgba(239, 68, 68, 0.22)" : "rgba(245, 158, 11, 0.20)";
+
+      ctx.fillStyle = fillCol;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(bx, by, bw, bh);
+
+      const lbl = isNec ? `LESION #${i + 1}` : `CHLOROSIS`;
+      ctx.fillStyle = strokeCol;
+      ctx.fillRect(bx, Math.max(topOffset + 2, by - 14), lbl.length * 6.4 + 8, 14);
+      ctx.fillStyle = "#040d0a";
+      ctx.font = "800 9px ui-monospace, monospace";
+      ctx.fillText(lbl, bx + 4, Math.max(topOffset + 12, by - 4));
+    });
+
+    // 3. Top Live Detection & Tracking Levels Banner
+    ctx.fillStyle = "rgba(4, 13, 10, 0.86)";
+    ctx.fillRect(0, 0, w, 32);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+    ctx.beginPath();
+    ctx.moveTo(0, 32);
+    ctx.lineTo(w, 32);
+    ctx.stroke();
+
+    const modeTag = state.viewportMode === "live_camera" ? "LIVE CAM" : "LIVE VIDEO";
+    const spLbl = `${state.liveLabelContext.species} · ${state.liveLabelContext.condition}`;
+    ctx.fillStyle = state.viewportMode === "live_camera" ? "#fb7185" : "#38bdf8";
+    ctx.font = "800 10.5px ui-monospace, monospace";
+    ctx.fillText(`● ${modeTag}`, 10, 20);
+
+    ctx.fillStyle = "#ecfdf5";
+    ctx.font = "700 11px Inter, system-ui, sans-serif";
+    ctx.fillText(spLbl.slice(0, 36), 92, 20);
+
+    // Right-side Live Health / ALAP tracking level readout
+    const lvlColor = metrics.alapPct >= 25 ? "#f87171" : metrics.alapPct >= 10 ? "#fbbf24" : "#34d399";
+    ctx.fillStyle = lvlColor;
+    ctx.textAlign = "right";
+    ctx.font = "800 10.5px ui-monospace, monospace";
+    ctx.fillText(`HEALTH ${metrics.healthScore}/100 · ALAP ${metrics.alapPct}% · ${metrics.severityTier}`, w - 10, 20);
+    ctx.textAlign = "left";
+
+    const readoutEl = document.getElementById("liveVideoTimeFps");
+    if (readoutEl) {
+      readoutEl.textContent = `${timeLabel} · ${metrics.lesionBoxes.length} ROIs · ${state.liveCurrentFps || 15} FPS`;
+    }
+  }
+
+  function liveVideoLoop(now) {
+    if (state.viewportMode === "still") return;
+
+    state.liveFpsCounter++;
+    if (now - state.liveFpsLastTs >= 900) {
+      state.liveCurrentFps = Math.max(1, Math.round((state.liveFpsCounter * 1000) / Math.max(1, now - state.liveFpsLastTs)));
+      state.liveFpsCounter = 0;
+      state.liveFpsLastTs = now;
+    }
+
+    const videoEl = document.getElementById("livePlantVideo");
+    const overlayCanvas = document.getElementById("liveVideoOverlayCanvas");
+
+    if (state.liveVideoCodecFallback && state.liveFallbackImages.length > 0) {
+      // Animated looping OpenCV-decoded video playback fallback (for mp4v / HEVC .mov / AVI)
+      if (!state.liveFallbackPaused && now - state.liveFallbackLastTick >= 480) {
+        state.liveFallbackFrameIdx = (state.liveFallbackFrameIdx + 1) % state.liveFallbackImages.length;
+        state.liveFallbackLastTick = now;
+      }
+      const frameObj = state.liveFallbackImages[state.liveFallbackFrameIdx];
+      if (frameObj && frameObj.img.complete && frameObj.img.naturalWidth > 0) {
+        const liveMetrics = analyzeLiveFramePixels(frameObj.img);
+        drawLiveDetectionOverlay(
+          overlayCanvas,
+          liveMetrics,
+          `t=${Number(frameObj.timestamp).toFixed(2)}s (Running Clip)`,
+          frameObj.img
+        );
+      }
+    } else if (videoEl && videoEl.readyState >= 2 && videoEl.videoWidth > 0) {
+      const liveMetrics = analyzeLiveFramePixels(videoEl);
+      const tLabel =
+        state.viewportMode === "live_camera"
+          ? "LIVE STREAM"
+          : `${(videoEl.currentTime || 0).toFixed(1)}s / ${(Number.isFinite(videoEl.duration) ? videoEl.duration : 0).toFixed(1)}s`;
+      drawLiveDetectionOverlay(overlayCanvas, liveMetrics, tLabel, null);
+
+      // Smoothly update the 5-metric HUD live during Direct Camera mode
+      if (state.viewportMode === "live_camera" && liveMetrics && now - state.liveLastHudSyncMs > 450) {
+        state.liveLastHudSyncMs = now;
+        document.getElementById("bioHealthScore").innerHTML = `${liveMetrics.healthScore.toFixed(1)}<small>/100</small>`;
+        document.getElementById("bioSeverityTier").textContent = `LIVE: ${liveMetrics.severityTier}`;
+        document.getElementById("bioAlapPct").textContent = `${liveMetrics.alapPct.toFixed(1)}%`;
+        document.getElementById("bioLesionSplit").textContent = `Nec ${liveMetrics.necPct.toFixed(1)}% · Chl ${liveMetrics.chlPct.toFixed(1)}%`;
+        document.getElementById("bioExgIndex").textContent = `${liveMetrics.exgIndex >= 0 ? "+" : ""}${liveMetrics.exgIndex.toFixed(3)}`;
+        document.getElementById("bioVariIndex").textContent = `${liveMetrics.variIndex >= 0 ? "+" : ""}${liveMetrics.variIndex.toFixed(3)}`;
+        document.getElementById("bioGliIndex").textContent = `${liveMetrics.gliIndex >= 0 ? "+" : ""}${liveMetrics.gliIndex.toFixed(3)}`;
+      }
+    }
+
+    state.liveRafId = requestAnimationFrame(liveVideoLoop);
+  }
+
+  function stopLiveVideoAndCamera(preserveUploadedVideoFile = false) {
+    if (state.liveRafId) {
+      cancelAnimationFrame(state.liveRafId);
+      state.liveRafId = null;
+    }
+    if (state.liveCameraStream) {
+      state.liveCameraStream.getTracks().forEach((tr) => tr.stop());
+      state.liveCameraStream = null;
+    }
+    const videoEl = document.getElementById("livePlantVideo");
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.srcObject = null;
+      videoEl.removeAttribute("src");
+      videoEl.load();
+      videoEl.style.display = "block";
+    }
+    if (state.liveVideoObjectUrl) {
+      URL.revokeObjectURL(state.liveVideoObjectUrl);
+      state.liveVideoObjectUrl = null;
+    }
+    state.liveVideoCodecFallback = false;
+    state.liveFallbackImages = [];
+    state.viewportMode = "still";
+    if (!preserveUploadedVideoFile) {
+      state.uploadedVideoFile = null;
+    }
+
+    const stage = document.getElementById("liveVideoStage");
+    const overlayImg = document.getElementById("annotatedOverlayImg");
+    if (stage) stage.classList.add("hidden");
+    if (overlayImg) overlayImg.classList.remove("hidden");
+
+    const btnStartCam = document.getElementById("btnStartLiveCamera");
+    const btnSnap = document.getElementById("btnCameraSnapshotAnalyze");
+    const btnStop = document.getElementById("btnStopLiveCamera");
+    if (btnStartCam) btnStartCam.classList.remove("hidden");
+    if (btnSnap) btnSnap.classList.add("hidden");
+    if (btnStop) btnStop.classList.add("hidden");
+  }
+
+  function activateKeyframeStreamFallback(trackingReport) {
+    const frames = trackingReport?.tracked_keyframes || [];
+    if (!frames.length) return;
+    state.liveVideoCodecFallback = true;
+    state.liveFallbackFrameIdx = 0;
+    state.liveFallbackLastTick = performance.now();
+    state.liveFallbackImages = frames.map((kf) => {
+      const im = new Image();
+      im.src = kf.thumbnail_base64_png || "";
+      return { img: im, timestamp: kf.timestamp_sec || 0 };
+    });
+    const videoEl = document.getElementById("livePlantVideo");
+    if (videoEl) {
+      videoEl.style.display = "none";
+    }
+    const pill = document.getElementById("liveVideoModePill");
+    if (pill) {
+      pill.textContent = "● RUNNING VIDEO DETECTION (OPENCV STREAM)";
+      pill.classList.remove("is-camera");
+    }
+  }
+
+  function startUploadedVideoDetectionStage(file, trackingReport = null) {
+    stopLiveVideoAndCamera(true);
+    state.viewportMode = "uploaded_video";
+    state.uploadedVideoFile = file;
+    state.liveOverlayEnabled = true;
+
+    const stage = document.getElementById("liveVideoStage");
+    const overlayImg = document.getElementById("annotatedOverlayImg");
+    const videoEl = document.getElementById("livePlantVideo");
+    const pill = document.getElementById("liveVideoModePill");
+    const playBtn = document.getElementById("btnLiveVideoPlayPause");
+    const stillToggle = document.getElementById("btnLiveVideoStillToggle");
+
+    if (overlayImg) overlayImg.classList.add("hidden");
+    if (stage) stage.classList.remove("hidden");
+    if (pill) {
+      pill.textContent = "● LIVE VIDEO DETECTION";
+      pill.classList.remove("is-camera");
+    }
+    if (playBtn) playBtn.textContent = "⏸ Pause";
+    if (stillToggle) stillToggle.textContent = "🖼️ Still Frame";
+
+    state.liveVideoObjectUrl = URL.createObjectURL(file);
+    videoEl.style.display = "block";
+    videoEl.muted = true;
+    videoEl.loop = true;
+    videoEl.playsInline = true;
+    videoEl.onerror = () => {
+      // Browser cannot natively decode this codec (e.g., mp4v/HEVC/AVI) -> switch seamlessly to OpenCV running frame loop
+      if (state.lastVideoTracking || trackingReport) {
+        activateKeyframeStreamFallback(state.lastVideoTracking || trackingReport);
+      }
+    };
+    videoEl.onloadeddata = () => {
+      videoEl.play().catch(() => {});
+    };
+    videoEl.src = state.liveVideoObjectUrl;
+    videoEl.load();
+    videoEl.play().catch(() => {
+      if (state.lastVideoTracking || trackingReport) {
+        activateKeyframeStreamFallback(state.lastVideoTracking || trackingReport);
+      }
+    });
+
+    state.liveFpsLastTs = performance.now();
+    state.liveRafId = requestAnimationFrame(liveVideoLoop);
+  }
+
+  async function startLiveCameraDetection() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      showToast("Live camera API is unavailable in this browser context. Please upload a plant video or photo instead.");
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: false
+      });
+      stopLiveVideoAndCamera(false);
+      state.liveCameraStream = stream;
+      state.viewportMode = "live_camera";
+      state.liveOverlayEnabled = true;
+
+      const stage = document.getElementById("liveVideoStage");
+      const overlayImg = document.getElementById("annotatedOverlayImg");
+      const videoEl = document.getElementById("livePlantVideo");
+      const pill = document.getElementById("liveVideoModePill");
+
+      if (overlayImg) overlayImg.classList.add("hidden");
+      if (stage) stage.classList.remove("hidden");
+      if (pill) {
+        pill.textContent = "● LIVE CAMERA DETECTION";
+        pill.classList.add("is-camera");
+      }
+
+      document.getElementById("btnStartLiveCamera").classList.add("hidden");
+      document.getElementById("btnCameraSnapshotAnalyze").classList.remove("hidden");
+      document.getElementById("btnStopLiveCamera").classList.remove("hidden");
+      document.getElementById("activePresetLabel").textContent = "📹 Live Camera Feed";
+
+      videoEl.style.display = "block";
+      videoEl.srcObject = stream;
+      videoEl.muted = true;
+      videoEl.playsInline = true;
+      await videoEl.play();
+
+      state.liveFpsLastTs = performance.now();
+      state.liveRafId = requestAnimationFrame(liveVideoLoop);
+      showToast("Live camera plant & lesion tracking started! Point camera at foliage.");
+    } catch (err) {
+      showToast(`Camera access denied or unavailable: ${err.message || err}`);
+    }
+  }
+
+  async function snapshotCameraAndAnalyze() {
+    const videoEl = document.getElementById("livePlantVideo");
+    if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
+      showToast("Camera stream is still initializing — please wait a second.");
+      return;
+    }
+    const c = document.createElement("canvas");
+    c.width = Math.min(640, videoEl.videoWidth);
+    c.height = Math.min(480, videoEl.videoHeight);
+    c.getContext("2d").drawImage(videoEl, 0, 0, c.width, c.height);
+    state.uploadedImageBase64 = c.toDataURL("image/png");
+    showToast("📸 Captured live camera frame — running full Cloud TPU & RAG diagnosis...");
+    await executePlantAnalysis(state.activePresetId, null, true);
+  }
+
   function renderVideoTrackingPanel(videoTracking) {
     const panel = document.getElementById("videoTrackingPanel");
     if (!panel) return;
@@ -1078,10 +1592,9 @@
       card.addEventListener("click", () => {
         if (!kf.thumbnail_base64_png) return;
         state.uploadedImageBase64 = kf.thumbnail_base64_png;
-        state.uploadedVideoFile = null;
         document.getElementById("uploadedFileName").textContent =
           `Video Keyframe #${kf.keyframe_number} (t=${Number(kf.timestamp_sec).toFixed(2)}s)`;
-        executePlantAnalysis(state.activePresetId, videoTracking);
+        executePlantAnalysis(state.activePresetId, videoTracking, true);
       });
       grid.appendChild(card);
     });
@@ -1178,7 +1691,9 @@
     document.getElementById("uploadedFileName").textContent = `⏳ Analyzing Video: ${file.name}...`;
     document.getElementById("uploadPreviewBar").classList.remove("hidden");
     document.getElementById("activePresetLabel").textContent = `Video: ${file.name.slice(0, 26)}`;
-    showToast(`Decoding & tracking plant video: ${file.name}`);
+    // Start live running video preview + real-time detection overlay immediately!
+    startUploadedVideoDetectionStage(file, null);
+    showToast(`Playing & tracking plant video live: ${file.name}`);
 
     const formData = new FormData();
     formData.append("file", file, file.name);
@@ -1212,8 +1727,13 @@
       const kfCount = apiRes.video_tracking?.frames_analyzed || 1;
       document.getElementById("uploadedFileName").textContent = `🎬 Tracked Video: ${file.name} (${kfCount} keyframes)`;
       renderScannerResult(apiRes, activePreset);
+      // If browser couldn't natively play codec (e.g. mp4v/HEVC), immediately run OpenCV keyframe live stream!
+      const vEl = document.getElementById("livePlantVideo");
+      if (state.viewportMode === "uploaded_video" && vEl && (vEl.error || vEl.readyState < 2)) {
+        activateKeyframeStreamFallback(apiRes.video_tracking);
+      }
       const spName = apiRes.plant_identification?.common_names?.[0] || "Plant Video";
-      showToast(`Video tracking complete (${kfCount} keyframes): ${spName}`);
+      showToast(`Live video tracking active (${kfCount} keyframes): ${spName}`);
     } catch (serverErr) {
       // Fallback: extract keyframes in browser <video> + <canvas> and send to /api/v1/analyze
       try {
@@ -1254,8 +1774,8 @@
     }
   }
 
-  async function executePlantAnalysis(presetKey, preserveVideoTracking = null) {
-    if (state.uploadedVideoFile && !preserveVideoTracking) {
+  async function executePlantAnalysis(presetKey, preserveVideoTracking = null, keepLiveStage = false) {
+    if (state.uploadedVideoFile && !preserveVideoTracking && !keepLiveStage) {
       return executeVideoAnalysis(state.uploadedVideoFile);
     }
     const activePreset = presetKey || state.activePresetId || "tomato_early_blight";
@@ -2847,7 +3367,8 @@
       return;
     }
 
-    state.uploadedVideoFile = null;
+    // Still image uploaded -> stop any running video/camera & show crisp annotated still preview
+    stopLiveVideoAndCamera(false);
     state.lastVideoTracking = null;
     const reader = new FileReader();
     reader.onload = (ev) => {
@@ -2876,9 +3397,9 @@
     document.querySelectorAll("#scannerPresetButtons .preset-chip").forEach((chip) => {
       chip.addEventListener("click", () => {
         const presetId = chip.getAttribute("data-preset");
+        stopLiveVideoAndCamera(false);
         state.activePresetId = presetId;
         state.uploadedImageBase64 = null;
-        state.uploadedVideoFile = null;
         state.lastVideoTracking = null;
         document.getElementById("uploadPreviewBar").classList.add("hidden");
         document.querySelectorAll("#scannerPresetButtons .preset-chip").forEach((c) => c.classList.remove("active"));
@@ -2942,14 +3463,63 @@
     });
     document.getElementById("btnClearUpload").addEventListener("click", (e) => {
       e.stopPropagation();
+      stopLiveVideoAndCamera(false);
       state.uploadedImageBase64 = null;
-      state.uploadedVideoFile = null;
       state.lastVideoTracking = null;
       fileInput.value = "";
       document.getElementById("uploadPreviewBar").classList.add("hidden");
       const vPanel = document.getElementById("videoTrackingPanel");
       if (vPanel) vPanel.classList.add("hidden");
       executePlantAnalysis(state.activePresetId);
+    });
+
+    // Live Camera & Running Video Detection Controls
+    document.getElementById("btnStartLiveCamera").addEventListener("click", () => {
+      startLiveCameraDetection();
+    });
+    document.getElementById("btnStopLiveCamera").addEventListener("click", () => {
+      stopLiveVideoAndCamera(false);
+      document.getElementById("activePresetLabel").textContent = `Preset: ${state.activePresetId}`;
+      showToast("Live camera stopped — returned to still image preview.");
+    });
+    document.getElementById("btnCameraSnapshotAnalyze").addEventListener("click", () => {
+      snapshotCameraAndAnalyze();
+    });
+    document.getElementById("btnLiveVideoPlayPause").addEventListener("click", (e) => {
+      const v = document.getElementById("livePlantVideo");
+      if (state.liveVideoCodecFallback) {
+        state.liveFallbackPaused = !state.liveFallbackPaused;
+        e.target.textContent = state.liveFallbackPaused ? "▶ Play" : "⏸ Pause";
+        return;
+      }
+      if (!v) return;
+      if (v.paused) {
+        v.play().catch(() => {});
+        e.target.textContent = "⏸ Pause";
+      } else {
+        v.pause();
+        e.target.textContent = "▶ Play";
+      }
+    });
+    document.getElementById("btnLiveVideoOverlayToggle").addEventListener("click", (e) => {
+      state.liveOverlayEnabled = !state.liveOverlayEnabled;
+      e.target.classList.toggle("active", state.liveOverlayEnabled);
+      e.target.textContent = state.liveOverlayEnabled ? "🎯 Overlay: ON" : "🎯 Overlay: OFF";
+    });
+    document.getElementById("btnLiveVideoStillToggle").addEventListener("click", (e) => {
+      const stage = document.getElementById("liveVideoStage");
+      const overlayImg = document.getElementById("annotatedOverlayImg");
+      if (!stage || !overlayImg) return;
+      const showingStill = !overlayImg.classList.contains("hidden");
+      if (showingStill) {
+        overlayImg.classList.add("hidden");
+        stage.classList.remove("hidden");
+        e.target.textContent = "🖼️ Still Frame";
+      } else {
+        overlayImg.classList.remove("hidden");
+        stage.classList.add("hidden");
+        showToast("Showing annotated hero still frame. Click any video keyframe or re-upload to resume live video.");
+      }
     });
 
     document.getElementById("analyzeForm").addEventListener("submit", (e) => {

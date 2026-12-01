@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07120e" />
   <meta name="description" content="FloraMind TPU — Precision Botanical Intelligence, Universal Plant Pathology, Counterfactual Growth Simulation & Google Cloud TPU Observatory." />
   <title>FloraMind TPU — Universal Botanical Intelligence &amp; Cloud TPU Observatory</title>
-  <link rel="stylesheet" href="/static/styles.css?v=2.1" onerror="this.onerror=null;this.href='styles.css?v=2.1';" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.2" onerror="this.onerror=null;this.href='styles.css?v=2.2';" />
 </head>
 <body>
   <!-- Background Ambient Botanical & TPU Telemetry Grid -->
@@ -202,6 +202,13 @@
             </div>
           </div>
 
+          <!-- Direct Live Camera Video Detection Controls -->
+          <div class="live-camera-action-bar">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnStartLiveCamera">📹 Start Live Camera Detection</button>
+            <button type="button" class="btn btn-primary btn-sm hidden" id="btnCameraSnapshotAnalyze">📸 Snapshot &amp; Full TPU Scan</button>
+            <button type="button" class="btn btn-danger-outline btn-sm hidden" id="btnStopLiveCamera">⏹ Stop Camera</button>
+          </div>
+
           <!-- Universal Any-Plant Name Input -->
           <div class="form-group">
             <label for="userSpeciesHint">🌍 Universal Any-Plant Name Hint <span class="label-optional">(Optional — works on 350,000+ species)</span></label>
@@ -299,10 +306,27 @@
             <span class="sec-pill sec-pill-cyan" id="secBadgeRouting">⚡ Hybrid Edge→Cloud TPU</span>
           </div>
 
-          <!-- Annotated Image Viewport -->
+          <!-- Annotated Still Image / Live Running Video & Camera Detection Viewport -->
           <div class="vision-viewport" id="visionViewport">
+            <!-- Mode A: Still Image Preview with Detection Marks & Tracking Levels -->
             <img id="annotatedOverlayImg" alt="Annotated plant leaf with necrotic and chlorotic lesion segmentation overlay and bounding boxes" src="" />
             <canvas id="fallbackOverlayCanvas" width="420" height="360" class="hidden"></canvas>
+
+            <!-- Mode B: Running Video / Live Camera Preview with Real-Time Detection & Labeling Overlay -->
+            <div class="live-video-stage hidden" id="liveVideoStage">
+              <video id="livePlantVideo" playsinline muted loop autoplay></video>
+              <canvas id="liveVideoOverlayCanvas"></canvas>
+              <div class="live-video-hud-bar" id="liveVideoControlsBar">
+                <span class="live-mode-pill" id="liveVideoModePill">● LIVE VIDEO TRACKING</span>
+                <div class="live-video-btn-group">
+                  <button type="button" class="live-ctrl-btn" id="btnLiveVideoPlayPause">⏸ Pause</button>
+                  <button type="button" class="live-ctrl-btn active" id="btnLiveVideoOverlayToggle">🎯 Overlay: ON</button>
+                  <button type="button" class="live-ctrl-btn" id="btnLiveVideoStillToggle">🖼️ Still Frame</button>
+                </div>
+                <span class="live-fps-readout" id="liveVideoTimeFps">0.0s · Live CV</span>
+              </div>
+            </div>
+
             <div class="viewport-legend">
               <span class="legend-item"><i class="swatch swatch-emerald"></i> Lamina Contour</span>
               <span class="legend-item"><i class="swatch swatch-amber"></i> Chlorotic Halo</span>
@@ -1347,6 +1371,6 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=2.1" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.1';document.body.appendChild(s);"></script>
+  <script src="/static/app.js?v=2.2" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.2';document.body.appendChild(s);"></script>
 </body>
 </html>
