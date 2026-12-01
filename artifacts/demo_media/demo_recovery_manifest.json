@@ -1,0 +1,77 @@
+{
+  "tomato_early_blight_recovery": {
+    "sequence_id": "tomato_early_blight_recovery",
+    "title": "Tomato (Solanum lycopersicum) \u2014 Early Blight Recovery Journey",
+    "species_id": "solanum_lycopersicum",
+    "condition_id": "tomato_early_blight",
+    "days": [
+      1,
+      3,
+      7,
+      14
+    ],
+    "frame_paths": [
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_day1.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_day3.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_day7.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_day14.png"
+    ],
+    "timelapse_gif_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_timelapse.gif",
+    "filmstrip_png_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\tomato_early_blight_recovery_filmstrip.png",
+    "recovery_status": "recovering_strongly",
+    "delta_alap_pct": -33.61,
+    "delta_exg_index": 0.4811,
+    "delta_health_score": 43.8,
+    "calibration_accuracy_pct": 90.8
+  },
+  "pepper_bacterial_spot_recovery": {
+    "sequence_id": "pepper_bacterial_spot_recovery",
+    "title": "Chilli Pepper (Capsicum annuum) \u2014 Bacterial Leaf Spot Recovery Journey",
+    "species_id": "capsicum_annuum",
+    "condition_id": "pepper_bacterial_spot",
+    "days": [
+      1,
+      4,
+      8,
+      14
+    ],
+    "frame_paths": [
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_day1.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_day4.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_day8.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_day14.png"
+    ],
+    "timelapse_gif_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_timelapse.gif",
+    "filmstrip_png_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\pepper_bacterial_spot_recovery_filmstrip.png",
+    "recovery_status": "recovering_strongly",
+    "delta_alap_pct": -27.93,
+    "delta_exg_index": 0.4165,
+    "delta_health_score": 38.0,
+    "calibration_accuracy_pct": 91.3
+  },
+  "monstera_chlorosis_recovery": {
+    "sequence_id": "monstera_chlorosis_recovery",
+    "title": "Monstera (Monstera deliciosa) \u2014 Overwatering Chlorosis & Root Recovery",
+    "species_id": "monstera_deliciosa",
+    "condition_id": "root_crown_soft_rot",
+    "days": [
+      1,
+      7,
+      14,
+      21
+    ],
+    "frame_paths": [
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_day1.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_day7.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_day14.png",
+      "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_day21.png"
+    ],
+    "timelapse_gif_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_timelapse.gif",
+    "filmstrip_png_path": "C:\\Users\\mrmoh\\Desktop\\tpu builder sprint nov\\FloraMindTPU\\artifacts\\demo_media\\monstera_chlorosis_recovery_filmstrip.png",
+    "recovery_status": "recovering_strongly",
+    "delta_alap_pct": -15.29,
+    "delta_exg_index": 0.3403,
+    "delta_health_score": 18.9,
+    "calibration_accuracy_pct": 94.8
+  }
+}

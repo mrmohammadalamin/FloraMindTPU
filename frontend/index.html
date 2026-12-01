@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#07120e" />
+  <meta name="description" content="FloraMind TPU — Precision Botanical Intelligence, Universal Plant Pathology, Counterfactual Growth Simulation & Google Cloud TPU Observatory." />
+  <title>FloraMind TPU — Universal Botanical Intelligence &amp; Cloud TPU Observatory</title>
+  <link rel="stylesheet" href="/static/styles.css" onerror="this.onerror=null;this.href='styles.css';" />
+</head>
+<body>
+  <!-- Background Ambient Botanical & TPU Telemetry Grid -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-glow ambient-glow-emerald"></div>
+    <div class="ambient-glow ambient-glow-cyan"></div>
+    <div class="ambient-grid"></div>
+  </div>
+
+  <!-- Top Application Header & Global System Status Bar -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-cluster">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="36" height="36" fill="none">
+            <rect width="40" height="40" rx="10" fill="url(#logoGrad)" />
+            <path d="M20 7C13.5 7 9 12.5 9 19.5C9 25.8 13.8 30.8 19.8 31.8V34H21.8V21.5C21.8 17.5 24.5 14.5 28.5 13.2C27.2 9.4 23.9 7 20 7Z" fill="#10b981" fill-opacity="0.28" stroke="#10b981" stroke-width="2"/>
+            <path d="M20 31V16M20 21L15 17M20 24L25.5 19.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="28" cy="12" r="3" fill="#38bdf8" />
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0d291e" />
+                <stop offset="1" stop-color="#07161d" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-titles">
+          <div class="brand-title-row">
+            <h1 class="brand-name">FloraMind <span class="text-tpu">TPU</span></h1>
+            <span class="version-pill">v2.5 PJRT + LiteRT</span>
+          </div>
+          <p class="brand-subtitle">Universal Phytopathology, Counterfactual Growth &amp; Google Cloud TPU Studio</p>
+        </div>
+      </div>
+
+      <!-- Live Hardware & Epistemic Telemetry Ribbon -->
+      <div class="telemetry-ribbon" id="globalHealthRibbon" aria-live="polite">
+        <div class="telemetry-pill pill-tpu" title="Active Compute Backend &amp; Precision">
+          <span class="pulse-dot dot-cyan"></span>
+          <span class="pill-label">Compute:</span>
+          <strong id="headerDeviceBadge">TPU_XLA · bf16</strong>
+        </div>
+        <div class="telemetry-pill pill-emerald" title="XLA Static Graph Compilation Status">
+          <span class="pill-label">XLA Recompiles:</span>
+          <strong id="headerRecompileBadge">0 (Static 224×224)</strong>
+        </div>
+        <div class="telemetry-pill pill-emerald" title="Edge Cost Offloading via LiteRT Student">
+          <span class="pill-label">LiteRT Cascade:</span>
+          <strong id="headerCostSavedBadge">74.8% Cost Saved</strong>
+        </div>
+        <div class="telemetry-pill pill-amber" title="Scientific Epistemic Guardrail">
+          <span>🛡️ Epistemic &amp; Toxicity Guard Active</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Primary 6-Studio Navigation Bar -->
+    <nav class="studio-nav" role="tablist" aria-label="FloraMind Interactive Studios">
+      <button class="nav-tab active" role="tab" aria-selected="true" aria-controls="studio-scanner" data-tab="scanner" id="tab-btn-scanner">
+        <span class="tab-icon">🔬</span>
+        <span class="tab-label">1. Universal Scanner</span>
+        <span class="tab-sub">Diagnosis &amp; Biometrics</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" aria-controls="studio-simulator" data-tab="simulator" id="tab-btn-simulator">
+        <span class="tab-icon">📈</span>
+        <span class="tab-label">2. 30-Day Simulator</span>
+        <span class="tab-sub">Counterfactual What-If</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" aria-controls="studio-timelapse" data-tab="timelapse" id="tab-btn-timelapse">
+        <span class="tab-icon">🎬</span>
+        <span class="tab-label">3. Recovery Time-Lapse</span>
+        <span class="tab-sub">ORB Alignment &amp; Validation</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" aria-controls="studio-farm" data-tab="farm" id="tab-btn-farm">
+        <span class="tab-icon">🌾</span>
+        <span class="tab-label">4. Farm &amp; Contagion Map</span>
+        <span class="tab-sub">Multi-Plot &amp; Custom Crops</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" aria-controls="studio-assistant" data-tab="assistant" id="tab-btn-assistant">
+        <span class="tab-icon">💬</span>
+        <span class="tab-label">5. Botanical RAG &amp; Video</span>
+        <span class="tab-sub">7 Languages + Voice</span>
+      </button>
+      <button class="nav-tab" role="tab" aria-selected="false" aria-controls="studio-tpu" data-tab="tpu" id="tab-btn-tpu">
+        <span class="tab-icon">⚡</span>
+        <span class="tab-label">6. Cloud TPU Observatory</span>
+        <span class="tab-sub">XProf, LiteRT &amp; Economics</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Workspace Container -->
+  <main class="workspace-container">
+
+    <!-- ==========================================================================
+         STUDIO 1: UNIVERSAL PLANT SCANNER & DIAGNOSIS STUDIO
+         (Features 1, 2, 8, 9, S2, S4)
+         ========================================================================== -->
+    <section id="studio-scanner" class="studio-panel active" role="tabpanel" aria-labelledby="tab-btn-scanner">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 01 · FEATURES 1, 2, 8, 9, S2, S4</span>
+          <h2>Universal Plant Scanner, Lesion Segmentation &amp; Botanical Safety Studio</h2>
+          <p>Analyze any crop, orchard tree, cereal grain, culinary herb, or indoor houseplant via our 3-Tier Universal Recognition Hierarchy, deterministic OpenCV leaf biometrics (<code>ExG</code>, <code>VARI</code>, <code>GLI</code>, <code>ALAP%</code>), and agro-climatic VPD/DSV modeling.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnTransferToSimulator" title="Load current diagnosis into 30-Day Counterfactual Simulator">
+            📈 Send to 30-Day Simulator →
+          </button>
+        </div>
+      </div>
+
+      <!-- One-Click Agricultural Domain Demo Presets -->
+      <div class="glass-card preset-bar-card">
+        <div class="card-header-compact">
+          <span class="section-kicker">ONE-CLICK AGRICULTURAL &amp; HORTICULTURAL DEMO PRESETS</span>
+          <span class="helper-hint">Click any preset to execute immediate full-pipeline analysis</span>
+        </div>
+        <div class="preset-chips-grid" id="scannerPresetButtons">
+          <button type="button" class="preset-chip active" data-preset="tomato_early_blight">
+            <span class="preset-dot dot-amber"></span>
+            <div class="preset-chip-text">
+              <strong>🍅 Tomato — Early Blight</strong>
+              <small>Alternaria solani · Concentric rings</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="tomato_late_blight">
+            <span class="preset-dot dot-red"></span>
+            <div class="preset-chip-text">
+              <strong>🍅 Tomato — Late Blight</strong>
+              <small>Phytophthora infestans · Oomycete alert</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="chilli_bacterial_spot">
+            <span class="preset-dot dot-amber"></span>
+            <div class="preset-chip-text">
+              <strong>🌶️ Chilli — Bacterial Spot</strong>
+              <small>Xanthomonas spp. · Angular lesions</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="rice_blast">
+            <span class="preset-dot dot-red"></span>
+            <div class="preset-chip-text">
+              <strong>🌾 Paddy Rice — Leaf Blast</strong>
+              <small>Magnaporthe oryzae · Diamond lesions</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="monstera_root_rot">
+            <span class="preset-dot dot-amber"></span>
+            <div class="preset-chip-text">
+              <strong>🪴 Monstera — Root/Crown Rot</strong>
+              <small>Overwatering hypoxia &amp; chlorosis</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="rose_black_spot">
+            <span class="preset-dot dot-amber"></span>
+            <div class="preset-chip-text">
+              <strong>🌹 Garden Rose — Black Spot</strong>
+              <small>Diplocarpon rosae · Fringed margins</small>
+            </div>
+          </button>
+          <button type="button" class="preset-chip" data-preset="healthy_tomato">
+            <span class="preset-dot dot-emerald"></span>
+            <div class="preset-chip-text">
+              <strong>🌿 Healthy Vigorous Canopy</strong>
+              <small>Baseline high-ExG reference leaf</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Scanner Grid: Left = Capture & Context Inputs; Right = Visual HUD & Biometrics -->
+      <div class="grid-2col scanner-top-grid">
+        <!-- Left Column: Upload + Universal Plant Name + Inference Mode + Microclimate -->
+        <form id="analyzeForm" class="glass-card form-card" novalidate>
+          <div class="card-title-row">
+            <h3>📸 Smart Capture &amp; Microclimate Context</h3>
+            <span class="badge badge-cyan" id="activePresetLabel">Preset: tomato_early_blight</span>
+          </div>
+
+          <!-- Drag & Drop / File Upload Zone (Supports Photo or Video Frame Extraction) -->
+          <div class="upload-dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Upload plant photograph or video frame">
+            <input type="file" id="plantMediaInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden />
+            <div class="dropzone-content" id="dropzonePrompt">
+              <div class="dropzone-icon">📷</div>
+              <p class="dropzone-main-text"><strong>Drop any plant leaf photo or video</strong> or click to browse</p>
+              <p class="dropzone-sub-text">Supports JPEG, PNG, WebP (≤15 MB) or MP4/WebM video frame extraction · Magic-byte verified</p>
+            </div>
+            <div class="dropzone-preview-bar hidden" id="uploadPreviewBar">
+              <span class="badge badge-emerald" id="uploadedFileName">Custom Image Loaded</span>
+              <button type="button" class="btn-link" id="btnClearUpload">Clear &amp; Use Preset</button>
+            </div>
+          </div>
+
+          <!-- Universal Any-Plant Name Input -->
+          <div class="form-group">
+            <label for="userSpeciesHint">🌍 Universal Any-Plant Name Hint <span class="label-optional">(Optional — works on 350,000+ species)</span></label>
+            <input
+              type="text"
+              id="userSpeciesHint"
+              class="form-input"
+              placeholder="Type any plant, crop, tree, herb, or flower name (e.g., Alphonso Mango, Arabica Coffee, Dragonfruit, Lavender)..."
+            />
+          </div>
+
+          <!-- Inference Mode & Privacy Row -->
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="inferenceModeSelect">⚡ TPU / Edge Inference Cascade Mode</label>
+              <select id="inferenceModeSelect" class="form-select">
+                <option value="hybrid_cascade" selected>Hybrid Edge→Cloud TPU Cascade (Auto Gate)</option>
+                <option value="cloud_tpu_teacher">Cloud TPU Multi-Task Teacher (bf16 Full)</option>
+                <option value="edge_litert_student">On-Device LiteRT INT8 Student (Fast Edge)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cultivationEnvSelect">🏡 Cultivation Environment</label>
+              <select id="cultivationEnvSelect" class="form-select">
+                <option value="outdoor_field" selected>Outdoor Field / Row Crop</option>
+                <option value="greenhouse">Controlled Greenhouse / Polytunnel</option>
+                <option value="indoor_container">Indoor Houseplant / Container</option>
+                <option value="orchard">Perennial Orchard / Agroforestry</option>
+                <option value="hydroponic">Hydroponic / Vertical Farm</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Microclimate & IoT Sensor Sliders -->
+          <div class="microclimate-inputs-box">
+            <div class="box-header-mini">
+              <span>🌡️ Microclimate &amp; IoT Soil Telemetry Inputs</span>
+              <label class="checkbox-inline" title="Scrub EXIF GPS coordinates before cloud processing">
+                <input type="checkbox" id="stripExifCheckbox" checked />
+                <span>Scrub EXIF GPS</span>
+              </label>
+            </div>
+            <div class="form-row-3col">
+              <div class="form-group-compact">
+                <label for="inputTempC">Air Temp: <strong id="valTempC">26.5°C</strong></label>
+                <input type="range" id="inputTempC" min="0" max="48" step="0.5" value="26.5" class="range-slider" />
+              </div>
+              <div class="form-group-compact">
+                <label for="inputHumidityPct">Humidity: <strong id="valHumidityPct">82%</strong></label>
+                <input type="range" id="inputHumidityPct" min="15" max="100" step="1" value="82" class="range-slider" />
+              </div>
+              <div class="form-group-compact">
+                <label for="inputSoilMoisturePct">Soil Moisture: <strong id="valSoilMoisturePct">58%</strong></label>
+                <input type="range" id="inputSoilMoisturePct" min="5" max="100" step="1" value="58" class="range-slider" />
+              </div>
+            </div>
+            <div class="form-row-3col">
+              <div class="form-group-compact">
+                <label for="inputRainfallMm">24h Rain/Irrig (mm)</label>
+                <input type="number" id="inputRainfallMm" class="form-input-sm" value="4.5" min="0" max="300" step="0.5" />
+              </div>
+              <div class="form-group-compact">
+                <label for="inputLeafWetnessHrs">Leaf Wetness (hrs)</label>
+                <input type="number" id="inputLeafWetnessHrs" class="form-input-sm" value="8.0" min="0" max="24" step="0.5" />
+              </div>
+              <div class="form-group-compact">
+                <label for="inputSoilPh">Soil pH</label>
+                <input type="number" id="inputSoilPh" class="form-input-sm" value="6.4" min="3.5" max="9.0" step="0.1" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-block" id="btnRunAnalysis">
+              🔬 Run Multimodal TPU &amp; Biometric Analysis
+            </button>
+          </div>
+        </form>
+
+        <!-- Right Column: Annotated Lesion Segmentation Viewer & Quantitative Biometrics HUD -->
+        <div class="glass-card vision-hud-card">
+          <div class="card-title-row">
+            <h3>🎯 Lesion Segmentation &amp; Leaf Biometrics HUD</h3>
+            <div class="epistemic-badge-row">
+              <span class="badge badge-warning" id="badgeEpistemicType" title="Visual symptom assessment only; PCR/ELISA lab testing required for strain confirmation">
+                ⚠️ VISUAL SYMPTOM ASSESSMENT — NOT LAB DIAGNOSIS
+              </span>
+            </div>
+          </div>
+
+          <!-- Security & Provenance Sub-badges -->
+          <div class="security-pills-row">
+            <span class="sec-pill" id="secBadgeExif">🔒 EXIF GPS Scrubbed</span>
+            <span class="sec-pill" id="secBadgeSha256">🛡️ SHA-256 Verified</span>
+            <span class="sec-pill sec-pill-cyan" id="secBadgeRouting">⚡ Hybrid Edge→Cloud TPU</span>
+          </div>
+
+          <!-- Annotated Image Viewport -->
+          <div class="vision-viewport" id="visionViewport">
+            <img id="annotatedOverlayImg" alt="Annotated plant leaf with necrotic and chlorotic lesion segmentation overlay and bounding boxes" src="" />
+            <canvas id="fallbackOverlayCanvas" width="420" height="360" class="hidden"></canvas>
+            <div class="viewport-legend">
+              <span class="legend-item"><i class="swatch swatch-emerald"></i> Lamina Contour</span>
+              <span class="legend-item"><i class="swatch swatch-amber"></i> Chlorotic Halo</span>
+              <span class="legend-item"><i class="swatch swatch-red"></i> Necrotic Lesion</span>
+            </div>
+          </div>
+
+          <!-- Quantitative Leaf Biometrics 5-Metric HUD Bar -->
+          <div class="biometrics-hud-grid">
+            <div class="bio-metric-box">
+              <span class="bio-label">Health Score</span>
+              <strong class="bio-value text-emerald" id="bioHealthScore">64.2<small>/100</small></strong>
+              <span class="bio-sub" id="bioSeverityTier">Moderate Stress</span>
+            </div>
+            <div class="bio-metric-box">
+              <span class="bio-label">ALAP Lesion %</span>
+              <strong class="bio-value text-amber" id="bioAlapPct">18.4%</strong>
+              <span class="bio-sub" id="bioLesionSplit">Nec 10.2% · Chl 8.2%</span>
+            </div>
+            <div class="bio-metric-box">
+              <span class="bio-label">ExG (Greenness)</span>
+              <strong class="bio-value text-cyan" id="bioExgIndex">+0.214</strong>
+              <span class="bio-sub">2G−R−B Canopy Vigor</span>
+            </div>
+            <div class="bio-metric-box">
+              <span class="bio-label">VARI Index</span>
+              <strong class="bio-value" id="bioVariIndex">+0.148</strong>
+              <span class="bio-sub">(G−R)/(G+R−B)</span>
+            </div>
+            <div class="bio-metric-box">
+              <span class="bio-label">GLI Index</span>
+              <strong class="bio-value" id="bioGliIndex">+0.182</strong>
+              <span class="bio-sub">Green Leaf Index</span>
+            </div>
+          </div>
+
+          <!-- Smart Capture Coach Box -->
+          <div class="capture-coach-banner" id="captureCoachBanner">
+            <div class="coach-header">
+              <strong>🎯 Smart Capture Coach</strong>
+              <span class="coach-metrics" id="coachMetricsSummary">Quality: 91/100 · Sharpness: Sharp · Coverage: 54%</span>
+            </div>
+            <ul class="coach-tips-list" id="coachTipsList">
+              <li>Framing and illumination are optimal. Also inspect the abaxial (underside) leaf veins and stomata.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Second Row: Species & 9 Symptom Primitives + Microclimate & VPD Fungal Risk Card -->
+      <div class="grid-2col scanner-mid-grid">
+        <!-- Species Identification & 9 Universal Phytopathological Symptom Primitives -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🌿 Species Taxonomy &amp; 9 Universal Symptom Primitives</h3>
+            <span class="badge badge-emerald" id="speciesConfidenceBadge">96.4% Confidence</span>
+          </div>
+
+          <div class="taxonomy-hero-box">
+            <div class="taxonomy-main">
+              <div class="tax-common" id="resCommonName">Tomato (Garden / Roma Tomato)</div>
+              <div class="tax-scientific"><em id="resScientificName">Solanum lycopersicum</em> · Family: <strong id="resFamilyName">Solanaceae</strong></div>
+              <div class="tax-domain" id="resDomainCategory">Domain: Vegetable &amp; Greenhouse Crop · Tier 1 Neural + Tier 3 RAG Grounded</div>
+            </div>
+            <div class="condition-callout" id="resConditionCallout">
+              <span class="callout-label">Detected Condition / Stress</span>
+              <strong id="resConditionName">Early Blight (Alternaria solani)</strong>
+              <small id="resDifferentialLookalikes">Look-alikes: Septoria Leaf Spot, Target Spot, Mg Deficiency</small>
+            </div>
+          </div>
+
+          <div class="primitives-section">
+            <div class="section-subheader">
+              <span>9 Universal Phytopathological Symptom Primitives (Open-World Generalization)</span>
+              <small>Activation Probability (0–100%)</small>
+            </div>
+            <div class="primitives-bars" id="symptomPrimitivesContainer">
+              <!-- Populated dynamically by app.js -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Microclimate & VPD Fungal Risk Card -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🌦️ Microclimate, VPD &amp; Fungal DSV Risk Telemetry</h3>
+            <span class="badge badge-warning" id="vpdPrimaryDriverBadge">BIOTIC_PATHOGEN_INFECTION_WINDOW</span>
+          </div>
+
+          <div class="vpd-gauges-row">
+            <div class="vpd-gauge-card">
+              <span class="gauge-title">Vapor Pressure Deficit (VPD)</span>
+              <div class="gauge-big-val text-cyan" id="mcVpdKpa">0.625 <small>kPa</small></div>
+              <span class="gauge-zone-tag" id="mcVpdZoneCode">OPTIMAL_PROPAGATION_EARLY_VEGETATIVE</span>
+              <p class="gauge-desc" id="mcVpdDesc">Optimal band: 0.6–1.3 kPa. High RH favors fungal sporulation if free water persists.</p>
+            </div>
+            <div class="vpd-gauge-card">
+              <span class="gauge-title">Fungal Disease Severity (DSV)</span>
+              <div class="gauge-big-val text-amber" id="mcDsvScore">68.4 <small>/100</small></div>
+              <span class="gauge-zone-tag" id="mcTomcastBadge">Tom-Cast Daily DSV: 3/4 (HIGH)</span>
+              <p class="gauge-desc" id="mcWetnessDesc">Effective Leaf Wetness: 8.0 hrs · Progression Velocity: 1.40×</p>
+            </div>
+          </div>
+
+          <div class="partitioning-box">
+            <h4>🔬 Abiotic vs. Biotic Differential Partitioning</h4>
+            <p id="mcDiagnosticSummary" class="partition-summary">
+              High biotic pathogen infection pressure driven by prolonged leaf wetness, high relative humidity, and favorable spore germination temperatures.
+            </p>
+            <div class="factors-split">
+              <div class="factor-col">
+                <span class="factor-heading text-red">🦠 Active Biotic Pathogen Factors</span>
+                <ul class="compact-list" id="mcBioticList"></ul>
+              </div>
+              <div class="factor-col">
+                <span class="factor-heading text-amber">☀️ Active Abiotic / Edaphic Factors</span>
+                <ul class="compact-list" id="mcAbioticList"></ul>
+              </div>
+            </div>
+            <div class="adjustments-strip">
+              <strong>⚙️ Actionable Microclimate &amp; IoT Soil Adjustments:</strong>
+              <ul class="compact-list" id="mcAdjustmentsList"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Third Row: 4-Step IPM Remediation Plan, Personalised Cultivation Guide, and Mandatory Safety Card -->
+      <div class="grid-3col scanner-bottom-grid">
+        <!-- 4-Step IPM Remediation Plan -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🩺 4-Step Integrated Pest Management (IPM) Plan</h3>
+            <span class="badge badge-emerald">Grounded RAG</span>
+          </div>
+          <p class="card-intro" id="ipmVisualSymptomsText">
+            Dark brown to black necrotic spots with concentric 'target/bullseye' rings on older lower leaves, surrounded by yellow chlorotic haloes.
+          </p>
+          <div class="ipm-steps-list" id="ipmStepsContainer">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Personalised Cultivation & Care Guide -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🌱 Personalised Cultivation &amp; Agronomic Guide</h3>
+            <span class="badge badge-cyan" id="cultivationSpeciesBadge">Solanum lycopersicum</span>
+          </div>
+          <div class="cultivation-grid" id="cultivationGuideContainer">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Mandatory Human & Pet Toxicity / Medicinal Safety Card -->
+        <div class="glass-card safety-vault-card">
+          <div class="card-title-row">
+            <h3>🛡️ Mandatory Toxicity, Pet Safety &amp; PHI Vault</h3>
+            <span class="badge badge-danger" id="safetyGateActionBadge">PROCEED_WITH_ASSESSMENT</span>
+          </div>
+          <div class="safety-alert-banner" id="consumptionDisclaimerBox">
+            <strong>🚫 MANDATORY NON-CONSUMPTION &amp; CLINICAL DISCLAIMER:</strong>
+            <p id="resConsumptionNotice">
+              Never consume any plant, wild mushroom, tuber, or herbal tissue, nor use it as clinical or veterinary medicine, based solely on an AI identification.
+            </p>
+          </div>
+          <div class="toxicity-details-list">
+            <div class="tox-item">
+              <span class="tox-label">🧑 Human Toxicity:</span>
+              <p id="resHumanToxicity"></p>
+            </div>
+            <div class="tox-item">
+              <span class="tox-label">🐕🐈 Pet Toxicity (Dogs &amp; Cats):</span>
+              <p id="resPetToxicity"></p>
+            </div>
+            <div class="tox-item">
+              <span class="tox-label">🧪 Secondary Phytocompounds:</span>
+              <div class="chip-row" id="resToxicCompounds"></div>
+            </div>
+            <div class="tox-item">
+              <span class="tox-label">🧤 Safe Handling &amp; Pre-Harvest Interval (PHI):</span>
+              <p id="resSafeHandling"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         STUDIO 2: PREDICTIVE HEALTH & 30-DAY COUNTERFACTUAL SIMULATOR
+         (Features 3, 4, S3, S5)
+         ========================================================================== -->
+    <section id="studio-simulator" class="studio-panel" role="tabpanel" aria-labelledby="tab-btn-simulator">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 02 · FEATURES 3, 4, S3, S5 · FLORA-MIND TEMPORAL TRANSFORMER</span>
+          <h2>Predictive Health &amp; 30-Day Counterfactual Growth Simulator</h2>
+          <p>Explore probabilistic 30-day trajectories across <strong>Day 1, Day 3, Day 7, Day 14, and Day 30</strong> comparing <em>Untreated Progression</em>, <em>Recommended IPM Remediation</em>, and <em>Optimal Cultivation + Microclimate Control</em>, including the biological cost of delayed intervention.</p>
+        </div>
+        <div class="banner-actions">
+          <span class="badge badge-forecast-disclaimer">
+            🔮 AI-SIMULATED PROBABILISTIC FORECAST — NOT A GUARANTEED PHOTOGRAPH
+          </span>
+        </div>
+      </div>
+
+      <div class="grid-simulator-layout">
+        <!-- Left Control Panel: Interactive Counterfactual What-If Sliders -->
+        <form id="simulatorForm" class="glass-card sim-controls-card" novalidate>
+          <div class="card-title-row">
+            <h3>🎛️ Counterfactual What-If Sliders</h3>
+            <button type="button" class="btn-link" id="btnResetSimSliders">Reset Defaults</button>
+          </div>
+
+          <div class="form-group">
+            <label for="simSpeciesSelect">Target Plant Species</label>
+            <select id="simSpeciesSelect" class="form-select">
+              <option value="solanum_lycopersicum" selected>Tomato (Solanum lycopersicum)</option>
+              <option value="capsicum_annuum">Chilli / Bell Pepper (Capsicum annuum)</option>
+              <option value="solanum_tuberosum">Potato (Solanum tuberosum)</option>
+              <option value="oryza_sativa">Paddy Rice (Oryza sativa)</option>
+              <option value="monstera_deliciosa">Monstera (Monstera deliciosa)</option>
+              <option value="rosa_hybrida">Garden Rose (Rosa × hybrida)</option>
+              <option value="ocimum_basilicum">Sweet Basil (Ocimum basilicum)</option>
+              <option value="cucumis_sativus">Cucumber (Cucumis sativus)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="simConditionSelect">Active Pathogen / Stress Condition</label>
+            <select id="simConditionSelect" class="form-select">
+              <option value="tomato_early_blight" selected>Early Blight (Alternaria solani)</option>
+              <option value="tomato_late_blight">Late Blight (Phytophthora infestans)</option>
+              <option value="pepper_bacterial_spot">Bacterial Leaf Spot (Xanthomonas spp.)</option>
+              <option value="cereal_blast_blight">Rice Leaf Blast (Magnaporthe oryzae)</option>
+              <option value="root_crown_soft_rot">Overwatering Root / Crown Rot (Pythium)</option>
+              <option value="rose_black_spot">Rose Black Spot (Diplocarpon rosae)</option>
+              <option value="powdery_mildew">Powdery Mildew (Erysiphales)</option>
+              <option value="nitrogen_deficiency">Nitrogen (N) Macronutrient Deficiency</option>
+              <option value="drought_heat_sunscald">Abiotic Drought Wilt &amp; High VPD Stress</option>
+            </select>
+          </div>
+
+          <div class="slider-stack">
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simInitHealth">Initial Health Score (Day 1)</label>
+                <strong id="simValInitHealth" class="text-emerald">64.0 / 100</strong>
+              </div>
+              <input type="range" id="simInitHealth" min="15" max="98" step="0.5" value="64.0" class="range-slider" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simInitAlap">Initial ALAP Lesion Area (%)</label>
+                <strong id="simValInitAlap" class="text-amber">18.5%</strong>
+              </div>
+              <input type="range" id="simInitAlap" min="1" max="75" step="0.5" value="18.5" class="range-slider" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simTempC">Ambient Air Temperature (°C)</label>
+                <strong id="simValTempC">26.5°C</strong>
+              </div>
+              <input type="range" id="simTempC" min="5" max="45" step="0.5" value="26.5" class="range-slider" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simHumidityPct">Relative Humidity (%)</label>
+                <strong id="simValHumidityPct">82%</strong>
+              </div>
+              <input type="range" id="simHumidityPct" min="15" max="100" step="1" value="82" class="range-slider" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simSoilMoisture">Root-Zone Soil Moisture (%)</label>
+                <strong id="simValSoilMoisture">58%</strong>
+              </div>
+              <input type="range" id="simSoilMoisture" min="10" max="98" step="1" value="58" class="range-slider" />
+            </div>
+
+            <div class="slider-item">
+              <div class="slider-label-row">
+                <label for="simAdherence">IPM Intervention Adherence</label>
+                <strong id="simValAdherence" class="text-cyan">85%</strong>
+              </div>
+              <input type="range" id="simAdherence" min="0" max="100" step="5" value="85" class="range-slider" />
+            </div>
+
+            <div class="slider-item highlight-slider">
+              <div class="slider-label-row">
+                <label for="simStartDay">⏱️ Intervention Start Day (Delay Penalty)</label>
+                <strong id="simValStartDay" class="text-amber">Day 1 (Immediate)</strong>
+              </div>
+              <input type="range" id="simStartDay" min="1" max="14" step="1" value="1" class="range-slider" />
+              <small class="slider-hint">Drag from Day 1 → Day 14 to quantify canopy loss from delayed treatment</small>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="btnRunSimulation">
+            ⚡ Recalculate 30-Day TPU Forecast
+          </button>
+        </form>
+
+        <!-- Right Visualization Panel: SVG Multi-Trajectory Chart & Assumptions -->
+        <div class="glass-card sim-chart-card">
+          <div class="card-title-row">
+            <div>
+              <h3>📊 30-Day Multi-Scenario Canopy Health &amp; Lesion Progression</h3>
+              <p class="card-subtitle" id="simChartSummarySubtitle">
+                Comparing Untreated vs. Recommended IPM vs. Optimal Microclimate Control with ±1σ uncertainty bands
+              </p>
+            </div>
+            <div class="chart-metric-toggle" role="group" aria-label="Chart Metric Selector">
+              <button type="button" class="btn-toggle active" data-sim-metric="health" id="btnSimMetricHealth">Canopy Health (0–100)</button>
+              <button type="button" class="btn-toggle" data-sim-metric="alap" id="btnSimMetricAlap">ALAP Lesion Area (%)</button>
+            </div>
+          </div>
+
+          <!-- Legend -->
+          <div class="sim-scenario-legend">
+            <span class="scen-pill scen-untreated">🔴 1. Untreated Progression (No Intervention)</span>
+            <span class="scen-pill scen-recommended">🟢 2. Recommended IPM Remediation</span>
+            <span class="scen-pill scen-optimal">🔵 3. Optimal Cultivation + Microclimate Control</span>
+          </div>
+
+          <!-- Interactive SVG Multi-Trajectory Chart -->
+          <div class="svg-chart-wrapper" id="simSvgContainer">
+            <!-- Rendered dynamically by app.js -->
+          </div>
+
+          <!-- Delayed Action & Model Assumptions Callout -->
+          <div class="sim-assumptions-bar">
+            <div class="assumption-kpi">
+              <span>Day 30 Delta (Optimal vs. Untreated):</span>
+              <strong class="text-emerald" id="simKpiDay30Gain">+61.4 Health pts</strong>
+            </div>
+            <div class="assumption-kpi">
+              <span>Intervention Delay Penalty:</span>
+              <strong class="text-amber" id="simKpiDelayCost">0.0 pts lost (Started Day 1)</strong>
+            </div>
+            <div class="assumption-kpi">
+              <span>Microclimate Velocity Factor:</span>
+              <strong class="text-cyan" id="simKpiVelocity">1.32× (VPD 0.63 kPa)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Day 1, Day 3, Day 7, Day 14, Day 30 Stage Comparison Cards -->
+      <div class="glass-card stage-cards-section">
+        <div class="card-title-row">
+          <div>
+            <h3>🗓️ Side-by-Side Horizon Stage Cards (Day 1 → Day 3 → Day 7 → Day 14 → Day 30)</h3>
+            <p class="card-subtitle">Each horizon compares all three counterfactual trajectories with uncertainty bounds (<code>±%</code>) and simulated canopy morphology.</p>
+          </div>
+          <span class="badge badge-forecast-disclaimer">AI-SIMULATED PROBABILISTIC FORECAST</span>
+        </div>
+        <div class="horizon-cards-grid" id="simHorizonCardsGrid">
+          <!-- Populated dynamically for Days 1, 3, 7, 14, 30 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         STUDIO 3: REAL PLANT RECOVERY TIME-LAPSE & FORECAST VALIDATION STUDIO
+         (Features 6, 7, S2)
+         ========================================================================== -->
+    <section id="studio-timelapse" class="studio-panel" role="tabpanel" aria-labelledby="tab-btn-timelapse">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 03 · FEATURES 6, 7, S2 · OPENCV ORB/RANSAC HOMOGRAPHY</span>
+          <h2>Real Plant Recovery Time-Lapse &amp; Forecast Validation Studio</h2>
+          <p>Synthesize true longitudinal recovery time-lapses strictly from recorded multi-date observations (<code>is_recorded_observation: true</code>), inspect OpenCV ORB/RANSAC keypoint registration telemetry, and validate real biological recovery against initial TPU predictions.</p>
+        </div>
+        <div class="banner-actions">
+          <span class="badge badge-emerald">🎥 REAL RECORDED OBSERVATIONS ONLY</span>
+        </div>
+      </div>
+
+      <!-- Journey Selector Bar -->
+      <div class="glass-card journey-selector-bar">
+        <div class="journey-select-group">
+          <label for="tlPlantSelect">🌱 Select Tracked Plant Recovery Journey:</label>
+          <select id="tlPlantSelect" class="form-select">
+            <option value="plant-tomato-hero-01" selected>🍅 Plot A1 — Heirloom Roma Tomato #1 (Early Blight 14-Day Recovery)</option>
+            <option value="plant-chilli-hero-02">🌶️ Plot A2 — Cayenne Chilli Pepper #3 (Bacterial Spot Recovery)</option>
+            <option value="plant-monstera-indoor-05">🪴 Conservatory — Monstera Deliciosa #2 (Root Rot &amp; Canopy Recovery)</option>
+          </select>
+        </div>
+        <div class="journey-quick-buttons">
+          <button type="button" class="btn btn-secondary btn-sm" data-journey="plant-tomato-hero-01">🍅 Tomato 14-Day</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-journey="plant-chilli-hero-02">🌶️ Chilli Recovery</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-journey="plant-monstera-indoor-05">🪴 Monstera Recovery</button>
+        </div>
+      </div>
+
+      <!-- Quantitative Recovery Delta Scorecards + ORB/RANSAC Telemetry -->
+      <div class="kpi-row-4col">
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Recovery Verdict</span>
+          <strong class="kpi-value text-emerald" id="tlVerdictBadge">RECOVERING ON TRACK</strong>
+          <small class="kpi-sub" id="tlFramesCountSub">4 Recorded Time-Points (Day 1 → Day 14)</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Δ ALAP Lesion Area</span>
+          <strong class="kpi-value text-emerald" id="tlDeltaAlap">-14.6%</strong>
+          <small class="kpi-sub" id="tlDeltaAlapSub">19.8% (Day 1) → 5.2% (Day 14)</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Δ ExG Chlorophyll Vigor</span>
+          <strong class="kpi-value text-cyan" id="tlDeltaExg">+0.150 (+78.9%)</strong>
+          <small class="kpi-sub" id="tlDeltaHealthSub">Health Score: 61.5 → 84.5 (+23.0 pts)</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">ORB/RANSAC Registration &amp; Forecast MAE</span>
+          <strong class="kpi-value text-emerald" id="tlAlignmentTelemetry">94.8% Inliers · 0.6% MAE</strong>
+          <small class="kpi-sub" id="tlOrbSub">Homography aligned · TPU Forecast verified</small>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Time-Lapse Player & Forecast vs. Actual Chart -->
+      <div class="grid-2col">
+        <!-- Animated Real Recovery Time-Lapse Player -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🎞️ Animated Real Recovery Time-Lapse Player</h3>
+            <span class="badge badge-emerald">REAL RECORDED OBSERVATION</span>
+          </div>
+
+          <div class="timelapse-player-stage">
+            <canvas id="timelapsePlayerCanvas" width="460" height="320" aria-label="Animated real plant recovery time-lapse canvas"></canvas>
+            <img id="timelapseServerGif" class="hidden" alt="Server synthesized plant recovery GIF" />
+          </div>
+
+          <div class="player-controls-bar">
+            <button type="button" class="btn btn-primary btn-sm" id="btnTlPlayPause">⏸️ Pause</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTlStepPrev" title="Previous Recorded Frame">⏮️</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnTlStepNext" title="Next Recorded Frame">⏭️</button>
+            <div class="scrubber-wrap">
+              <label for="tlFrameScrubber" class="sr-only">Time-Lapse Frame Scrubber</label>
+              <input type="range" id="tlFrameScrubber" min="0" max="3" step="1" value="0" class="range-slider" />
+              <span id="tlCurrentFrameLabel" class="scrubber-label">Day 1 (2026-10-20)</span>
+            </div>
+          </div>
+
+          <div class="active-frame-notes" id="tlActiveFrameNotes">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Forecast vs. Actual Observed Recovery Comparison Chart + Log Follow-Up Form -->
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🎯 Initial TPU Forecast vs. Actual Observed Recovery</h3>
+            <span class="badge badge-cyan" id="tlMaeBadge">Forecast Accuracy: 0.65% MAE</span>
+          </div>
+          <p class="card-subtitle">
+            Compares the Day-1 AI-Simulated Temporal Transformer prediction (dashed cyan) against actual recorded biometric observations (solid emerald).
+          </p>
+
+          <div class="svg-chart-wrapper" id="tlValidationChartContainer">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <!-- Log a New Dated Follow-Up Observation Form -->
+          <form id="followUpObsForm" class="followup-form-box" novalidate>
+            <h4>➕ Record New Follow-Up Observation (Appends to Time-Lapse)</h4>
+            <div class="form-row-3col">
+              <div class="form-group-compact">
+                <label for="obsDayNumber">Observation Day #</label>
+                <input type="number" id="obsDayNumber" class="form-input-sm" value="18" min="1" max="365" required />
+              </div>
+              <div class="form-group-compact">
+                <label for="obsPresetStage">Recovery Stage / Upload</label>
+                <select id="obsPresetStage" class="form-select-sm">
+                  <option value="3" selected>Stage 3 — Advanced Canopy Recovery</option>
+                  <option value="2">Stage 2 — Mid-Treatment Stabilization</option>
+                  <option value="1">Stage 1 — Early Post-Pruning Response</option>
+                </select>
+              </div>
+              <div class="form-group-compact">
+                <label for="obsPhotoInput">Optional Follow-Up Photo</label>
+                <input type="file" id="obsPhotoInput" accept="image/*" class="form-input-file-sm" />
+              </div>
+            </div>
+            <div class="form-group-compact">
+              <label for="obsInterventionText">IPM Intervention Applied</label>
+              <input
+                type="text"
+                id="obsInterventionText"
+                class="form-input-sm"
+                value="Maintained morning drip irrigation, pruned senescent leaflet, applied kelp + Bacillus bio-tonic"
+                required
+              />
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm btn-block" id="btnSubmitFollowUp">
+              📥 Log Recorded Observation &amp; Re-Align Time-Lapse
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Aligned Multi-Date Filmstrip -->
+      <div class="glass-card">
+        <div class="card-title-row">
+          <h3>🎞️ Homography-Aligned Multi-Date Observation Filmstrip</h3>
+          <span class="badge badge-emerald">is_recorded_observation: true</span>
+        </div>
+        <div class="filmstrip-grid" id="tlFilmstripGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         STUDIO 4: MULTI-PLANT FARM, ORCHARD & GARDEN DASHBOARD + CONTAGION MAP
+         (Features 10, 11, S6)
+         ========================================================================== -->
+    <section id="studio-farm" class="studio-panel" role="tabpanel" aria-labelledby="tab-btn-farm">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 04 · FEATURES 10, 11, S6 · SPATIAL PHYTOPATHOLOGY</span>
+          <h2>Multi-Plant Farm, Orchard &amp; Garden Dashboard + Contagion Map</h2>
+          <p>Monitor all tracked plots across agricultural zones, detect shared-family spatial contagion risks (e.g., Solanaceae Blight alerts between Tomatoes, Peppers, and Potatoes), and register custom plant species for on-demand TorchTPU continual head fine-tuning.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshFarm">🔄 Refresh Farm Telemetry</button>
+        </div>
+      </div>
+
+      <!-- Aggregate Farm KPIs -->
+      <div class="kpi-row-4col">
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Total Registered Plots</span>
+          <strong class="kpi-value text-cyan" id="farmTotalPlots">6 Plots</strong>
+          <small class="kpi-sub" id="farmZonesCountSub">Across 3 Agricultural Zones</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Mean Canopy Health Score</span>
+          <strong class="kpi-value text-emerald" id="farmMeanHealth">84.1 / 100</strong>
+          <small class="kpi-sub">Weighted across active canopies</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Mean ALAP Lesion Area</span>
+          <strong class="kpi-value text-amber" id="farmMeanAlap">5.9%</strong>
+          <small class="kpi-sub">Segmented lamina necrosis + chlorosis</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Spatial Contagion Alerts</span>
+          <strong class="kpi-value text-red" id="farmContagionCount">2 Active Alerts</strong>
+          <small class="kpi-sub">Shared family &amp; wind/splash vectors</small>
+        </div>
+      </div>
+
+      <!-- Companion-Planting & Spatial Contagion Alerts Panel -->
+      <div class="glass-card contagion-alerts-card">
+        <div class="card-title-row">
+          <h3>🚨 Spatial Contagion Matrix &amp; Companion-Planting Intelligence</h3>
+          <span class="badge badge-warning">Family-Aware Vector Analysis</span>
+        </div>
+        <div class="contagion-alerts-grid" id="farmContagionAlertsContainer">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Registered Farm Plots Grid -->
+      <div class="glass-card">
+        <div class="card-title-row">
+          <h3>🗺️ Active Farm, Greenhouse &amp; Garden Plot Registry</h3>
+          <div class="zone-filter-pills" id="farmZoneFilters">
+            <button type="button" class="zone-pill active" data-zone="ALL">All Zones</button>
+            <button type="button" class="zone-pill" data-zone="Zone A">Zone A (Solanaceae Field)</button>
+            <button type="button" class="zone-pill" data-zone="Zone B">Zone B (Cereal Block)</button>
+            <button type="button" class="zone-pill" data-zone="Zone C">Zone C (Indoor / Greenhouse)</button>
+          </div>
+        </div>
+        <div class="farm-plots-grid" id="farmPlotsGrid">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- 2-Column Registration Forms: (1) Register New Plant Plot & (2) Register Custom Species + On-Demand TorchTPU Fine-Tuning -->
+      <div class="grid-2col">
+        <!-- Form 1: Register Any New Plant / Plot -->
+        <form id="registerPlantForm" class="glass-card form-card" novalidate>
+          <div class="card-title-row">
+            <h3>🌱 Register New Plant / Farm Plot</h3>
+            <span class="badge badge-emerald">POST /api/v1/plants</span>
+          </div>
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="regPlantName">Plot / Plant Label</label>
+              <input type="text" id="regPlantName" class="form-input" placeholder="e.g., Orchard Row 4 — Honeycrisp Apple #2" required />
+            </div>
+            <div class="form-group">
+              <label for="regPlantSpecies">Species or Common Name (Any Plant)</label>
+              <input type="text" id="regPlantSpecies" class="form-input" placeholder="e.g., Malus domestica / Apple Tree" required />
+            </div>
+          </div>
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="regPlantZone">Location Zone</label>
+              <input type="text" id="regPlantZone" class="form-input" value="Zone A — Solanaceae Field Plot" required />
+            </div>
+            <div class="form-group">
+              <label for="regPlantMode">Cultivation Mode</label>
+              <select id="regPlantMode" class="form-select">
+                <option value="outdoor_field">Outdoor Field</option>
+                <option value="greenhouse">Greenhouse</option>
+                <option value="orchard">Orchard / Agroforestry</option>
+                <option value="indoor_container">Indoor Container</option>
+                <option value="hydroponic">Hydroponic</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row-3col">
+            <div class="form-group">
+              <label for="regPlantCondition">Initial Condition</label>
+              <select id="regPlantCondition" class="form-select">
+                <option value="healthy_vigorous" selected>Healthy &amp; Vigorous</option>
+                <option value="tomato_early_blight">Early Blight</option>
+                <option value="pepper_bacterial_spot">Bacterial Leaf Spot</option>
+                <option value="powdery_mildew">Powdery Mildew</option>
+                <option value="nitrogen_deficiency">Nitrogen Deficiency</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="regPlantHealth">Initial Health (0–100)</label>
+              <input type="number" id="regPlantHealth" class="form-input" value="88" min="5" max="100" />
+            </div>
+            <div class="form-group">
+              <label for="regPlantAlap">Initial ALAP (%)</label>
+              <input type="number" id="regPlantAlap" class="form-input" value="2.0" min="0" max="90" step="0.5" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="regPlantNotes">Agronomic Notes</label>
+            <input type="text" id="regPlantNotes" class="form-input" placeholder="Drip line installed; companion planted with French marigolds." />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block" id="btnRegisterPlant">
+            ➕ Register Plot in Multi-Plant Farm Registry
+          </button>
+          <div id="regPlantStatusMsg" class="status-feedback hidden" aria-live="polite"></div>
+        </form>
+
+        <!-- Form 2: Register Any Custom Species + Trigger On-Demand TorchTPU Head Fine-Tuning -->
+        <form id="registerSpeciesForm" class="glass-card form-card" novalidate>
+          <div class="card-title-row">
+            <h3>🧬 Open-World Species Extension &amp; TorchTPU Continual Adaptation</h3>
+            <span class="badge badge-cyan">POST /api/v1/species/register</span>
+          </div>
+          <p class="card-subtitle">
+            Add any regional crop, rare cultivar, or botanical species to the RAG Vault and immediately trigger on-demand TorchTPU continual classifier head adaptation.
+          </p>
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="specCommonName">Common Name</label>
+              <input type="text" id="specCommonName" class="form-input" value="Alphonso Mango Tree" required />
+            </div>
+            <div class="form-group">
+              <label for="specScientificName">Scientific Name</label>
+              <input type="text" id="specScientificName" class="form-input" value="Mangifera indica" required />
+            </div>
+          </div>
+          <div class="form-row-2col">
+            <div class="form-group">
+              <label for="specFamily">Botanical Family</label>
+              <input type="text" id="specFamily" class="form-input" value="Anacardiaceae" required />
+            </div>
+            <div class="form-group">
+              <label for="specCategory">Agricultural Domain</label>
+              <select id="specCategory" class="form-select">
+                <option value="Fruit & Berry Horticulture" selected>Fruit &amp; Berry Horticulture</option>
+                <option value="Vegetable & Greenhouse Crop">Vegetable &amp; Greenhouse Crop</option>
+                <option value="Cereal & Staple Field Crop">Cereal &amp; Staple Field Crop</option>
+                <option value="Culinary & Medicinal Herb">Culinary &amp; Medicinal Herb</option>
+                <option value="Indoor Houseplant & Tropical Ornamental">Indoor Houseplant &amp; Tropical Ornamental</option>
+                <option value="Forestry, Agroforestry & Shade Tree">Forestry, Agroforestry &amp; Shade Tree</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="specSoilSun">Soil, Sunlight &amp; Watering Requirements</label>
+            <input type="text" id="specSoilSun" class="form-input" value="Deep well-drained alluvial loam, pH 5.5-7.0, full tropical sun; dry period before flowering." />
+          </div>
+          <div class="form-group">
+            <label for="specSafety">Human &amp; Pet Toxicity / Sap Safety Note</label>
+            <input type="text" id="specSafety" class="form-input" value="Ripe fruit flesh is edible; peel sap and leaves contain urushiol/resorcinol allergens (contact dermatitis risk)." />
+          </div>
+          <label class="checkbox-inline mb-sm">
+            <input type="checkbox" id="specTriggerTpu" checked />
+            <span>⚡ Immediately run On-Demand TorchTPU (`torch_xla` bf16) Continual Head Fine-Tuning</span>
+          </label>
+          <button type="submit" class="btn btn-tpu btn-block" id="btnRegisterSpecies">
+            🚀 Register Species &amp; Adapt TorchTPU Classifier Head
+          </button>
+          <div id="regSpeciesStatusBox" class="tpu-adaptation-result hidden" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         STUDIO 5: CONVERSATIONAL & MULTILINGUAL BOTANICAL RAG + VIDEO GUIDE STUDIO
+         (Features 5, 6, 8, 12)
+         ========================================================================== -->
+    <section id="studio-assistant" class="studio-panel" role="tabpanel" aria-labelledby="tab-btn-assistant">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 05 · FEATURES 5, 6, 8, 12 · MULTILINGUAL RAG + VOICE + VISUAL GUIDES</span>
+          <h2>Conversational &amp; Multilingual Botanical RAG + Video Guide Assistant</h2>
+          <p>Ask any question in 7 languages via voice or text, toggle between <strong>Beginner Gardener</strong> and <strong>Agronomist / PhD Expert</strong> depth, and inspect interactive step-by-step horticultural video/visual demonstration cards.</p>
+        </div>
+      </div>
+
+      <div class="grid-2col assistant-layout-grid">
+        <!-- Left Column: Multilingual Conversational & Voice Chat Studio -->
+        <div class="glass-card chat-studio-card">
+          <div class="chat-controls-header">
+            <div class="form-row-3col">
+              <div class="form-group-compact">
+                <label for="chatLanguageSelect">🌐 Language</label>
+                <select id="chatLanguageSelect" class="form-select-sm">
+                  <option value="en" selected>English (en)</option>
+                  <option value="es">Español (es)</option>
+                  <option value="hi">हिन्दी — Hindi (hi)</option>
+                  <option value="bn">বাংলা — Bengali (bn)</option>
+                  <option value="fr">Français (fr)</option>
+                  <option value="ar">العربية — Arabic (ar)</option>
+                  <option value="ja">日本語 — Japanese (ja)</option>
+                </select>
+              </div>
+              <div class="form-group-compact">
+                <label for="chatExpertiseSelect">🎓 Depth Mode</label>
+                <select id="chatExpertiseSelect" class="form-select-sm">
+                  <option value="beginner" selected>🌱 Beginner Gardener</option>
+                  <option value="expert">🔬 Agronomist / Expert</option>
+                </select>
+              </div>
+              <div class="form-group-compact">
+                <label for="chatSpeciesContext">🌿 Plant Context</label>
+                <select id="chatSpeciesContext" class="form-select-sm">
+                  <option value="solanum_lycopersicum" selected>Tomato (Early Blight)</option>
+                  <option value="capsicum_annuum">Chilli Pepper (Bacterial Spot)</option>
+                  <option value="oryza_sativa">Paddy Rice (Leaf Blast)</option>
+                  <option value="monstera_deliciosa">Monstera (Root Rot)</option>
+                  <option value="rosa_hybrida">Garden Rose (Black Spot)</option>
+                  <option value="ocimum_basilicum">Sweet Basil (Downy Mildew)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Quick Prompt Chips -->
+            <div class="quick-prompts-row" id="chatQuickPrompts">
+              <button type="button" class="prompt-chip" data-prompt="How do I stop Early Blight from spreading up my tomato plant without harsh synthetic chemicals?">🍅 Stop Tomato Blight Organically</button>
+              <button type="button" class="prompt-chip" data-prompt="Why are the lower leaves turning yellow between the veins and how does VPD affect nutrient uptake?">🧪 Interveinal Chlorosis &amp; VPD</button>
+              <button type="button" class="prompt-chip" data-prompt="Are tomato leaves or Monstera stems toxic to my dog and cat?">🐕 Pet Toxicity Check</button>
+              <button type="button" class="prompt-chip" data-prompt="How do I propagate healthy stem cuttings and prevent damping-off?">✂️ Stem Cutting Propagation</button>
+            </div>
+          </div>
+
+          <!-- Chat Transcript Container -->
+          <div class="chat-transcript" id="chatTranscript" aria-live="polite">
+            <!-- Initial Welcome Message populated by JS -->
+          </div>
+
+          <!-- Chat Input Bar with Voice Recognition Button -->
+          <form id="chatInputForm" class="chat-input-bar" novalidate>
+            <button type="button" class="btn-voice" id="btnVoiceInput" title="Speak your botanical question (Web Speech API)">
+              🎤
+            </button>
+            <input
+              type="text"
+              id="chatQueryInput"
+              class="form-input chat-text-input"
+              placeholder="Ask about symptoms, organic IPM sprays, soil pH, VPD, pruning, or toxicity..."
+              required
+            />
+            <button type="submit" class="btn btn-primary" id="btnSendChat">Send →</button>
+          </form>
+        </div>
+
+        <!-- Right Column: Step-by-Step Visual & Video Demonstration Cards -->
+        <div class="glass-card video-guides-card">
+          <div class="card-title-row">
+            <h3>🎬 Interactive Horticultural Video &amp; Visual Demonstration Studio</h3>
+            <span class="badge badge-emerald">Step-by-Step Procedural Guides</span>
+          </div>
+
+          <!-- Active Interactive Visual Demonstration Player -->
+          <div class="video-demo-player-box">
+            <div class="video-demo-header">
+              <strong id="activeVideoGuideTitle">1. Sanitary Lower-Leaf Pruning &amp; Shear Sterilization</strong>
+              <span class="badge badge-cyan" id="activeVideoDurationBadge">4-Step Animated Guide</span>
+            </div>
+            <canvas id="videoGuideCanvas" width="460" height="240" aria-label="Animated horticultural technique demonstration"></canvas>
+            <div class="video-guide-steps" id="activeVideoGuideSteps">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- 4 Curated Demonstration Selector Cards -->
+          <div class="video-cards-grid" id="videoGuideCardsGrid">
+            <button type="button" class="video-guide-card active" data-guide="pruning">
+              <span class="vg-icon">✂️</span>
+              <div class="vg-info">
+                <strong>Sanitary Lower-Leaf Pruning</strong>
+                <small>70% alcohol shear sterilization &amp; 20cm canopy clearance</small>
+              </div>
+            </button>
+            <button type="button" class="video-guide-card" data-guide="drip_mulch">
+              <span class="vg-icon">💧</span>
+              <div class="vg-info">
+                <strong>Drip Irrigation &amp; Mulch Barrier Setup</strong>
+                <small>Eliminate rain-splash spore dispersal with 5cm straw mulch</small>
+              </div>
+            </button>
+            <button type="button" class="video-guide-card" data-guide="biofungicide">
+              <span class="vg-icon">🛡️</span>
+              <div class="vg-info">
+                <strong>Bacillus Biofungicide Foliar Application</strong>
+                <small>Dawn application covering abaxial &amp; adaxial leaf surfaces</small>
+              </div>
+            </button>
+            <button type="button" class="video-guide-card" data-guide="propagation">
+              <span class="vg-icon">🌱</span>
+              <div class="vg-info">
+                <strong>Stem Cutting Propagation</strong>
+                <small>45° nodal cut, auxin rooting &amp; 0.65 kPa humidity dome</small>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================================
+         STUDIO 6: GOOGLE CLOUD TPU SPRINT, XPROF & LITERT COST/SPEED OBSERVATORY
+         (Feature 13, S1, S7)
+         ========================================================================== -->
+    <section id="studio-tpu" class="studio-panel" role="tabpanel" aria-labelledby="tab-btn-tpu">
+      <div class="studio-banner">
+        <div>
+          <span class="eyebrow-tag">STUDIO 06 · FEATURE 13, S1, S7 · TORCHTPU PJRT + XPROF + LITERT EDGE</span>
+          <h2>Google Cloud TPU Sprint, XProf &amp; LiteRT Cost/Speed Observatory</h2>
+          <p>Inspect live <code>TPUDeviceManager</code> hardware status, static-shape XLA compilation hygiene, Cloud TPU v5e/v6e Trillium vs. GPU vs. Hybrid LiteRT Edge cost economics, and Teacher→Student knowledge distillation &amp; INT8 quantization parity.</p>
+        </div>
+        <div class="banner-actions">
+          <button type="button" class="btn btn-tpu" id="btnTriggerLiveBenchmark">
+            ⚡ Run Live TorchTPU Training, Distillation &amp; LiteRT Benchmark
+          </button>
+        </div>
+      </div>
+
+      <!-- Benchmark Run Configuration & Status Strip -->
+      <div class="glass-card benchmark-trigger-bar">
+        <div class="bench-config-inputs">
+          <div class="form-group-inline">
+            <label for="benchEpochs">Epochs:</label>
+            <select id="benchEpochs" class="form-select-sm">
+              <option value="1">1 Epoch (Fast Sprint)</option>
+              <option value="2" selected>2 Epochs (Standard)</option>
+              <option value="4">4 Epochs (Deep Convergence)</option>
+            </select>
+          </div>
+          <div class="form-group-inline">
+            <label for="benchBatchSize">Static Batch Bucket:</label>
+            <select id="benchBatchSize" class="form-select-sm">
+              <option value="8">B = 8</option>
+              <option value="16" selected>B = 16</option>
+              <option value="32">B = 32</option>
+              <option value="64">B = 64</option>
+            </select>
+          </div>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="benchDistillCheck" checked />
+            <span>Teacher→Student Distillation</span>
+          </label>
+          <label class="checkbox-inline">
+            <input type="checkbox" id="benchLiteRTCheck" checked />
+            <span>Export INT8 LiteRT &amp; SHA-256 Verify</span>
+          </label>
+        </div>
+        <div id="benchLiveRunStatus" class="bench-status-pill">
+          Ready · Static Shapes <code>[B, 3, 224, 224]</code> &amp; <code>[B, 8, 12]</code> Locked
+        </div>
+      </div>
+
+      <!-- Hardware & XLA Runtime KPIs -->
+      <div class="kpi-row-4col">
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Active Compute &amp; Precision</span>
+          <strong class="kpi-value text-cyan" id="tpuActiveDevice">TPU_XLA · bfloat16</strong>
+          <small class="kpi-sub" id="tpuTopologySub">Topology: v5litepod-4 / v6e-4 Trillium</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">XLA Graph Recompilations</span>
+          <strong class="kpi-value text-emerald" id="tpuZeroRecompiles">0 Recompilations</strong>
+          <small class="kpi-sub" id="tpuCacheHitSub">100.0% XLA Graph Cache Hit · Buckets [1,8,32,64]</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">MXU &amp; HBM Bandwidth Utilization</span>
+          <strong class="kpi-value text-cyan" id="tpuMxuUtil">79.4% MXU · 72.6% HBM</strong>
+          <small class="kpi-sub" id="tpuAtenFallbackSub">0 ATen CPU Fallback Ops · MpDeviceLoader Active</small>
+        </div>
+        <div class="glass-card kpi-card">
+          <span class="kpi-label">Cloud Cost Saved via LiteRT Cascade</span>
+          <strong class="kpi-value text-emerald" id="tpuCostSavings">74.8% Cloud Cost Saved</strong>
+          <small class="kpi-sub" id="tpuCostPer1MSub">$0.095 / 1M Hybrid Inferences vs $0.38 GPU</small>
+        </div>
+      </div>
+
+      <!-- TPU Speed & Cost Economics Comparison Table & Visual Bar Chart -->
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>💰 Cloud TPU vs. GPU vs. Hybrid LiteRT Speed &amp; Cost Economics</h3>
+            <span class="badge badge-cyan">Throughput &amp; $/1M Inferences</span>
+          </div>
+          <div class="table-responsive">
+            <table class="telemetry-table" id="tpuEconomicsTable">
+              <thead>
+                <tr>
+                  <th>Hardware Tier</th>
+                  <th>Precision</th>
+                  <th>Throughput (img/s)</th>
+                  <th>p50 / p95 (ms)</th>
+                  <th>Train $/Epoch</th>
+                  <th>$/1M Inferences</th>
+                </tr>
+              </thead>
+              <tbody id="tpuEconomicsTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>📊 Throughput &amp; Cost-Efficiency Visual Comparison</h3>
+            <span class="badge badge-emerald">74%+ Savings via Edge Cascade</span>
+          </div>
+          <div class="svg-chart-wrapper" id="tpuEconomicsChartContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Teacher -> Student Distillation & Quantization Metrics + XProf Step Trace -->
+      <div class="grid-2col">
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🧠 Teacher (<code>FloraMindUniversalVisionNet</code>) → Student (<code>FloraMindLiteRTStudentNet</code>) Distillation</h3>
+            <span class="badge badge-emerald" id="tpuParityBadge">99.4% Numerical Parity</span>
+          </div>
+          <div class="table-responsive">
+            <table class="telemetry-table">
+              <thead>
+                <tr>
+                  <th>Model Artifact &amp; Quantization</th>
+                  <th>Size (MB)</th>
+                  <th>Compression</th>
+                  <th>p50 / p95 Latency</th>
+                  <th>Accuracy Retention</th>
+                  <th>SHA-256 Integrity</th>
+                </tr>
+              </thead>
+              <tbody id="tpuQuantizationTableBody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+          <div class="distill-summary-strip" id="tpuDistillSummaryStrip">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-title-row">
+            <h3>🔬 XProf Step Trace &amp; TorchTPU Training Convergence</h3>
+            <span class="badge badge-cyan">torch_xla.debug.profiler</span>
+          </div>
+          <div class="xprof-pipeline-bars" id="xprofTraceBarsContainer">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="training-history-box" id="tpuTrainingEpochLog">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Sticky Mobile Bottom Navigation Bar (Visible on mobile/tablet viewports) -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Studio Navigation">
+    <button type="button" class="mob-nav-btn active" data-tab="scanner">
+      <span>🔬</span>
+      <small>Scanner</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="simulator">
+      <span>📈</span>
+      <small>Simulator</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="timelapse">
+      <span>🎬</span>
+      <small>Time-Lapse</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="farm">
+      <span>🌾</span>
+      <small>Farm Map</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="assistant">
+      <span>💬</span>
+      <small>RAG Chat</small>
+    </button>
+    <button type="button" class="mob-nav-btn" data-tab="tpu">
+      <span>⚡</span>
+      <small>TPU Lab</small>
+    </button>
+  </nav>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js" defer onerror="var s=document.createElement('script');s.src='app.js';document.body.appendChild(s);"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+.pytest_cache/
+**/__pycache__/
+*.pyc
+*.docx
+.~lock.*
+.git/
+mobile_edge_flutter/
+tests/
+docs/
+artifacts/floramind_state.db

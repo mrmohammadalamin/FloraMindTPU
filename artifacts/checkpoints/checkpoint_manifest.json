@@ -1,0 +1,139 @@
+{
+  "project": "FloraMind TPU",
+  "teacher": {
+    "exists": true,
+    "verified": true,
+    "path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_teacher_vision.pt",
+    "sha256": "e193b4c31ee3ca04842214fa32d07dafe11d08adfa466237171de017e9b36eab",
+    "size_bytes": 7938491,
+    "size_mb": 7.571
+  },
+  "student": {
+    "exists": true,
+    "verified": true,
+    "path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_student_distilled.pt",
+    "sha256": "b1a9743c2e00822d05467d750a91dc3764fb18f9d74d5707c2e4c0a9a64a9eaa",
+    "size_bytes": 847507,
+    "size_mb": 0.808
+  },
+  "temporal": {
+    "exists": true,
+    "verified": true,
+    "path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_temporal_forecaster.pt",
+    "sha256": "ba895e51a8a52da12f9fe7d0274cb68ec27062e90a522e77a6c6e35939f95557",
+    "size_bytes": 853137,
+    "size_mb": 0.814
+  },
+  "summary": {
+    "teacher_vision_model": {
+      "model_name": "FloraMindUniversalVisionNet",
+      "epochs": 8,
+      "steps_executed": 64,
+      "batch_size_static": 32,
+      "static_input_shape": [
+        32,
+        3,
+        224,
+        224
+      ],
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_img_per_sec": 63.81,
+      "step_time_ms": 487.41,
+      "initial_loss": 7.4937,
+      "final_loss": 2.7608,
+      "top1_acc": 41.6,
+      "species_top1_acc": 10.16,
+      "disease_top1_acc": 73.05,
+      "macro_f1": 0.5964,
+      "primitive_f1": 0.7767,
+      "lesion_iou": 0.4685,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_teacher_vision.pt",
+      "checkpoint_sha256": "e193b4c31ee3ca04842214fa32d07dafe11d08adfa466237171de017e9b36eab"
+    },
+    "student_distillation": {
+      "model_name": "FloraMindLiteRTStudentNet",
+      "epochs": 8,
+      "steps_executed": 64,
+      "temperature": 4.0,
+      "alpha_kd": 0.6,
+      "beta_attention": 0.25,
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_img_per_sec": 54.06,
+      "step_time_ms": 589.42,
+      "initial_loss": 7.1628,
+      "final_loss": 1.6646,
+      "top1_acc": 49.41,
+      "species_top1_acc": 20.31,
+      "disease_top1_acc": 78.52,
+      "macro_f1": 0.7022,
+      "primitive_f1": 0.9102,
+      "lesion_iou": 0.6694,
+      "teacher_agreement_pct": 87.5,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_student_distilled.pt",
+      "checkpoint_sha256": "b1a9743c2e00822d05467d750a91dc3764fb18f9d74d5707c2e4c0a9a64a9eaa"
+    },
+    "temporal_forecaster": {
+      "model_name": "FloraMindTemporalForecaster",
+      "epochs": 8,
+      "steps_executed": 64,
+      "horizons_days": [
+        1,
+        3,
+        7,
+        14,
+        30
+      ],
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_seq_per_sec": 398.69,
+      "step_time_ms": 79.78,
+      "initial_loss": 56.6604,
+      "final_loss": 2.5911,
+      "health_mae": 1.719,
+      "alap_mae": 1.574,
+      "temporal_mae": 1.647,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_temporal_forecaster.pt",
+      "checkpoint_sha256": "ba895e51a8a52da12f9fe7d0274cb68ec27062e90a522e77a6c6e35939f95557"
+    },
+    "xprof_spans": {
+      "teacher_forward": {
+        "count": 64,
+        "mean_ms": 6.83,
+        "p50_ms": 6.532,
+        "p95_ms": 8.063
+      },
+      "teacher_backward": {
+        "count": 64,
+        "mean_ms": 6.529,
+        "p50_ms": 6.372,
+        "p95_ms": 6.94
+      },
+      "teacher_optimizer_step": {
+        "count": 64,
+        "mean_ms": 37.343,
+        "p50_ms": 36.97,
+        "p95_ms": 37.517
+      },
+      "teacher_train_step": {
+        "count": 64,
+        "mean_ms": 51.318,
+        "p50_ms": 50.381,
+        "p95_ms": 53.539
+      },
+      "distillation_step": {
+        "count": 64,
+        "mean_ms": 50.904,
+        "p50_ms": 49.743,
+        "p95_ms": 52.964
+      },
+      "temporal_train_step": {
+        "count": 64,
+        "mean_ms": 29.046,
+        "p50_ms": 28.05,
+        "p95_ms": 29.736
+      }
+    }
+  }
+}

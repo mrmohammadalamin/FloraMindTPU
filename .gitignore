@@ -1,0 +1,21 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Local SQLite runtime state & temporary lock files
+artifacts/floramind_state.db
+artifacts/custom_species_registry.json
+.~lock.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Optional private secrets
+.env
+*.pem
+*.key

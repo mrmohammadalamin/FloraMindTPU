@@ -1,0 +1,34 @@
+project:
+  name: "floramind-tpu"
+  version: "1.0.0"
+  sprint_track: "Open Track - Native PyTorch on Google Cloud TPU"
+
+tpu_runtime:
+  pjrt_device: "TPU"
+  precision: "bfloat16"
+  static_image_size: [224, 224]
+  static_sequence_length: 8
+  batch_size_per_core: 64
+  drop_last_batch: true
+  xprof_port: 9012
+
+vision_multitask_model:
+  teacher_backbone: "vit_b_16"
+  student_backbone: "mobilenet_v3_large"
+  num_species_classes: 25
+  num_disease_stress_classes: 18
+  lesion_segmentation_resolution: [56, 56]
+  distillation_temperature: 4.0
+  distillation_alpha: 0.6
+  attention_transfer_beta: 0.2
+
+temporal_progression_model:
+  architecture: "TemporalTransformer"
+  d_model: 128
+  nhead: 4
+  num_layers: 3
+  forecast_horizons_days: [1, 3, 7, 14, 30]
+  scenarios:
+    - "untreated"
+    - "recommended_remediation"
+    - "optimal_cultivation"

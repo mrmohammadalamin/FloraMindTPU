@@ -1,0 +1,535 @@
+{
+  "version": "2.0.0-universal",
+  "coverage_scope": "Universal Plant, Crop, Orchard, Field Farming, Greenhouse Horticulture & Home Gardening Intelligence",
+  "universal_symptom_primitives": [
+    {
+      "primitive_id": "necrotic_concentric_rings",
+      "name": "Concentric Target / Bullseye Necrotic Lesions",
+      "visual_signature": "Dark brown/black spots with visible concentric target-like rings and yellow chlorotic halo.",
+      "likely_etiology": "Fungal Alternaria spp. (Early Blight / Target Spot)",
+      "universal_first_aid": "Prune affected lower foliage with sterilized shears, stop overhead watering, apply organic mulch, and treat with Bacillus subtilis or copper octanoate."
+    },
+    {
+      "primitive_id": "water_soaked_blight_lesions",
+      "name": "Water-Soaked Irregular Canopy/Stem Lesions",
+      "visual_signature": "Rapidly expanding pale-green to dark-brown water-soaked patches with whitish underside sporulation in humid air.",
+      "likely_etiology": "Oomycete Phytophthora / Downy Mildew",
+      "universal_first_aid": "Isolate plant immediately to prevent windborne sporangia spread, increase airflow, reduce RH < 75%, and apply protectant fungicide."
+    },
+    {
+      "primitive_id": "angular_bacterial_spots",
+      "name": "Angular Vein-Bounded Water-Soaked Spots",
+      "visual_signature": "Small dark spots bounded by leaf veins with yellow haloes and potential shot-hole centers.",
+      "likely_etiology": "Bacterial Leaf Spot (Xanthomonas / Pseudomonas spp.)",
+      "universal_first_aid": "Avoid touching wet foliage, switch to drip irrigation, remove fallen leaf litter, and use copper + bio-bactericide spray."
+    },
+    {
+      "primitive_id": "white_powdery_mycelia",
+      "name": "Superficial White Talc-Like Powdery Coating",
+      "visual_signature": "White-to-gray powdery fungal patches on upper and lower leaf surfaces without requiring free water.",
+      "likely_etiology": "Powdery Mildew (Erysiphales)",
+      "universal_first_aid": "Improve sunlight and canopy spacing, remove heavily coated leaves, and spray potassium bicarbonate, sulfur, or neem oil."
+    },
+    {
+      "primitive_id": "orange_brown_rust_pustules",
+      "name": "Raised Orange, Yellow, or Reddish-Brown Pustules",
+      "visual_signature": "Spore-releasing raised pustules primarily on leaf undersides or cereal stems.",
+      "likely_etiology": "Fungal Rust (Puccinia / Uromyces spp.)",
+      "universal_first_aid": "Remove infected debris, avoid night wetting, rotate crops, and apply biological or sulfur/triazole rust control."
+    },
+    {
+      "primitive_id": "interveinal_chlorosis",
+      "name": "Yellowing Leaf Lamina with Green Veins (Interveinal Chlorosis)",
+      "visual_signature": "Symmetrical yellowing between veins while veins remain distinct green (older leaves = Mg/K; younger leaves = Fe/Zn/Mn).",
+      "likely_etiology": "Abiotic Micronutrient / Macronutrient Deficiency or Soil pH Lockout",
+      "universal_first_aid": "Test soil pH (target 6.0-6.8 for most crops); apply foliar Epsom salt (MgSO4) for older-leaf chlorosis or chelated iron (Fe-EDDHA) for new-growth chlorosis."
+    },
+    {
+      "primitive_id": "uniform_lower_leaf_yellowing",
+      "name": "Uniform Pale Green / Yellowing Starting on Older Lower Leaves",
+      "visual_signature": "Mobile nitrogen translocation causing uniform chlorosis of older leaves and stunted vegetative growth.",
+      "likely_etiology": "Nitrogen (N) Deficiency or Root Hypoxia from Overwatering",
+      "universal_first_aid": "Check soil drainage first; feed with balanced bio-available nitrogen (compost tea, fish emulsion, or balanced NPK)."
+    },
+    {
+      "primitive_id": "stippling_webbing_pest_damage",
+      "name": "Fine Yellow Stippling, Honeydew, or Silky Underside Webbing",
+      "visual_signature": "Tiny chlorotic pinpricks, sticky honeydew/sooty mold, or visible aphids, whiteflies, thrips, or spider mites.",
+      "likely_etiology": "Piercing-Sucking Arthropod Pests (Tetranychidae / Aphididae / Aleyrodidae)",
+      "universal_first_aid": "Wash leaf undersides with a strong water jet, apply insecticidal potassium salts of fatty acids or cold-pressed neem oil, and release predatory mites/ladybugs."
+    },
+    {
+      "primitive_id": "turgor_loss_abiotic_wilt",
+      "name": "Canopy Drooping, Leaf Rolling & Marginal Scorch",
+      "visual_signature": "Loss of leaf turgor pressure, inward leaf curling, and dry crispy brown leaf margins.",
+      "likely_etiology": "Drought / High Vapor Pressure Deficit (VPD) Heat Stress or Root Rot",
+      "universal_first_aid": "Inspect root zone moisture at 5-10 cm depth; deep-water at dawn, add 30-50% shade cloth during extreme heatwaves, and mulch root zone."
+    }
+  ],
+  "hero_species": [
+    {
+      "species_id": "solanum_lycopersicum",
+      "scientific_name": "Solanum lycopersicum",
+      "common_names": ["Tomato", "Garden Tomato", "Cherry Tomato", "Roma Tomato"],
+      "family": "Solanaceae",
+      "agricultural_category": "Vegetable & Greenhouse Crop",
+      "morphological_markers": {
+        "leaves": "Odd-pinnate compound leaves with 5-9 coarsely toothed leaflets, covered in glandular trichomes with characteristic aroma.",
+        "flowers": "Bright yellow, star-shaped 5-petalled cymose clusters.",
+        "fruits": "Fleshy berry maturing from green to red/yellow/purple."
+      },
+      "cultivation": {
+        "soil": "Well-drained loamy soil rich in organic matter, pH 6.0-6.8.",
+        "sunlight": "Full sun (6-8+ hours direct daily sunlight, DLI 20-30 mol/m2/day).",
+        "temperature_c": { "optimal_day": [21, 27], "optimal_night": [15, 20], "frost_sensitive": true },
+        "watering": "Deep, consistent base/drip watering (2.5-5 cm/week); strictly avoid wetting foliage to prevent fungal blight.",
+        "fertilisation": "Balanced NPK at planting; shift to lower-nitrogen, higher-potassium/calcium during flowering and fruit set to prevent blossom-end rot.",
+        "pruning_and_support": "Stake or trellis indeterminate varieties; prune lower leaves touching soil and remove suckers for airflow.",
+        "planting_and_propagation": "Start seeds indoors 6-8 weeks before last frost at 24°C; transplant deep to encourage adventitious stem roots."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Rich in lycopene, vitamin C, potassium, folate, and vitamin K (ripe fruit only).",
+        "ecological": "Supports bumblebee buzz-pollination; companion plant with sweet basil, marigolds, and alliums.",
+        "medicinal_evidence": "Dietary lycopene studied for antioxidant cardiovascular support (clinical nutritional evidence; not a substitute for medical therapy)."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Ripe fruit is edible. Leaves, stems, and unripe green foliage contain glycoalkaloids (tomatine and solanine) and MUST NOT be consumed.",
+        "pet_toxicity_dogs_cats": "Toxic to dogs and cats if leaves, stems, or green unripe fruit are ingested (causes GI distress, lethargy, dilated pupils — ASPCA reference).",
+        "allergies_and_handling": "Leaf trichomes may cause mild contact dermatitis in sensitive individuals; wash hands after pruning."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "tomato_early_blight",
+          "name": "Early Blight (Alternaria solani)",
+          "visual_symptoms": "Dark brown to black necrotic spots with concentric 'target/bullseye' rings on older lower leaves, surrounded by yellow chlorotic haloes.",
+          "differential_lookalikes": ["Septoria Leaf Spot", "Target Spot (Corynespora)", "Nitrogen/Magnesium Deficiency"],
+          "favorable_microclimate": "Warm temperatures (24-29°C) with high humidity (>80% RH) or alternating wet/dry leaf surfaces.",
+          "ipm_remediation_plan": [
+            "Step 1 (Sanitation & Pruning): Immediately prune and dispose of affected lower leaves (do not compost); sterilize shears with 70% isopropyl alcohol between cuts.",
+            "Step 2 (Watering & Mulch): Switch exclusively to soil-level drip/base watering in the morning; apply 5 cm organic mulch to block soil-splash of Alternaria spores.",
+            "Step 3 (Biological/Organic Treatment): Apply Bacillus subtilis (QST 713) biofungicide or OMRI-listed copper octanoate / potassium bicarbonate spray every 7-10 days if weather remains humid.",
+            "Step 4 (Monitoring): Photograph the same marked upper/mid canopy leaves on Day 3, Day 7, and Day 14 to verify zero upward lesion spread."
+          ]
+        },
+        {
+          "condition_id": "tomato_late_blight",
+          "name": "Late Blight (Phytophthora infestans)",
+          "visual_symptoms": "Large, irregular water-soaked pale-green to dark-brown lesions on leaves and stems; white cottony sporulation on leaf undersides in high humidity.",
+          "differential_lookalikes": ["Early Blight", "Botrytis Gray Mold", "Frost/Sunscald Damage"],
+          "favorable_microclimate": "Cool, wet conditions (15-22°C) with prolonged leaf wetness (>10 hours) and RH > 90%.",
+          "ipm_remediation_plan": [
+            "Step 1 (Containment Alert): Isolate affected plant immediately — Phytophthora infestans spreads rapidly via windborne sporangia to nearby tomatoes and potatoes.",
+            "Step 2 (Canopy Airflow & Moisture Control): Stop all overhead misting; reduce greenhouse humidity below 75% RH.",
+            "Step 3 (Protectant Intervention): Apply preventative copper-based fungicide or consult local agricultural extension immediately if stem lesions expand."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "capsicum_annuum",
+      "scientific_name": "Capsicum annuum",
+      "common_names": ["Chilli Pepper", "Hot Pepper", "Bell Pepper", "Cayenne", "Jalapeno"],
+      "family": "Solanaceae",
+      "agricultural_category": "Vegetable & Spice Crop",
+      "morphological_markers": {
+        "leaves": "Smooth, glossy, ovate to lanceolate simple leaves arranged alternately.",
+        "flowers": "Small white or greenish-white radially symmetrical flowers borne singly at nodes.",
+        "fruits": "Hollow pod-like berry containing capsaicinoids in placental tissue."
+      },
+      "cultivation": {
+        "soil": "Warm, well-aerated sandy-loam, pH 6.0-6.8.",
+        "sunlight": "Full sun (6-8+ hours).",
+        "temperature_c": { "optimal_day": [24, 30], "optimal_night": [18, 22], "frost_sensitive": true },
+        "watering": "Moderate, even soil moisture; avoid waterlogging which triggers Phytophthora root rot.",
+        "fertilisation": "Moderate nitrogen early; supplement calcium and magnesium during fruiting.",
+        "pruning_and_support": "Pinch early crown flower on young transplants to encourage stronger root and branch architecture.",
+        "planting_and_propagation": "Sow indoors 8-10 weeks prior to warm season; requires soil temp 25-30°C for germination."
+      },
+      "benefits_and_uses": {
+        "nutritional": "High in vitamin C, vitamin A precursors (beta-carotene), vitamin B6, and capsaicinoids.",
+        "ecological": "Natural deterrent to mammalian browsers; flowers attract beneficial syrphid flies.",
+        "medicinal_evidence": "Topical capsaicin is clinically documented for neuropathic pain relief (FDA-approved topical preparations only)."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Fruits are edible for humans (pungent varieties cause intense mucosal/ocular burning from capsaicin). Foliage contains solanaceous alkaloids and should not be eaten.",
+        "pet_toxicity_dogs_cats": "Capsaicin and foliage alkaloids cause severe gastrointestinal irritation in dogs and cats.",
+        "allergies_and_handling": "Wear gloves when handling hot chilli pods or damaged fruits; avoid touching eyes."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "pepper_bacterial_spot",
+          "name": "Bacterial Leaf Spot (Xanthomonas spp.)",
+          "visual_symptoms": "Small, water-soaked angular spots on leaves that turn dark brown/black with yellow haloes; severely affected leaves yellow and drop prematurely.",
+          "differential_lookalikes": ["Cercospora Frogeye Leaf Spot", "Calcium/Magnesium Deficiency", "Thrips/Mite Feeding Stippling"],
+          "favorable_microclimate": "Warm, rainy or overhead-irrigated conditions (24-30°C) with wind-driven splash.",
+          "ipm_remediation_plan": [
+            "Step 1 (Dry Foliage Protocol): Never handle or prune plants when leaves are wet; eliminate overhead watering.",
+            "Step 2 (Sanitation): Remove fallen leaf debris and apply mulch barrier over bare soil.",
+            "Step 3 (Bactericidal Protection): Apply copper + biological antagonist (Bacillus amyloliquefaciens) according to extension guidelines.",
+            "Step 4 (Recovery Tracking): Capture follow-up photos of new apical growth on Days 3, 7, and 14."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "solanum_tuberosum",
+      "scientific_name": "Solanum tuberosum",
+      "common_names": ["Potato", "Irish Potato", "Russet Potato"],
+      "family": "Solanaceae",
+      "agricultural_category": "Root & Tuber Field Crop",
+      "morphological_markers": {
+        "leaves": "Pinnately compound leaves with oval leaflets and smaller secondary folioles.",
+        "flowers": "White, pink, purple, or blue 5-lobed corollas with bright yellow anther cones.",
+        "fruits": "Inedible toxic small green berries (true potato seed balls); edible underground stem tubers."
+      },
+      "cultivation": {
+        "soil": "Loose, acidic well-drained sandy loam (pH 5.2-6.4 to suppress common scab).",
+        "sunlight": "Full sun (6-8+ hours).",
+        "temperature_c": { "optimal_day": [16, 22], "optimal_night": [10, 15], "frost_sensitive": true },
+        "watering": "Consistent moisture during tuber initiation and bulking (2.5-4 cm/week).",
+        "fertilisation": "High potassium and phosphorus; avoid excess fresh manure.",
+        "pruning_and_support": "Hill soil around stems every 2-3 weeks to protect developing tubers from sunlight greening.",
+        "planting_and_propagation": "Vegetatively propagated from certified disease-free seed tuber pieces with 2-3 eyes."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Major global staple providing complex carbohydrates, potassium, vitamin C, and vitamin B6.",
+        "ecological": "Dense canopy suppresses mid-season weeds; rotate on a 3-4 year cycle with legumes/grains.",
+        "medicinal_evidence": "Resistant starch in cooled cooked potatoes supports gut microbiome butyrate production."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "WARNING: Green-skinned tubers, sprouts, leaves, stems, and above-ground berries contain high levels of toxic solanine and chaconine — NEVER consume green tubers or foliage.",
+        "pet_toxicity_dogs_cats": "Raw potatoes, green skin, sprouts, and foliage are toxic to dogs and cats.",
+        "allergies_and_handling": "Discard any tubers showing greening or bitter taste."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "potato_late_blight",
+          "name": "Potato Late Blight (Phytophthora infestans)",
+          "visual_symptoms": "Dark water-soaked blotches at leaf tips/margins with pale green borders and white fungal ring on undersides.",
+          "differential_lookalikes": ["Early Blight", "Botrytis", "Ozone/Herbicide Burn"],
+          "favorable_microclimate": "Cool damp weather (12-21°C, RH > 90%).",
+          "ipm_remediation_plan": [
+            "Step 1 (Hilling & Canopy Management): Ensure tubers are deeply hilled so sporangia do not wash down onto tubers.",
+            "Step 2 (Foliage Destruction if Severe): Remove infected haulms 2 weeks before harvest so tubers do not rot in storage.",
+            "Step 3 (Fungicide Program): Apply targeted oomycete protectants based on local DSV blight forecast."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "oryza_sativa",
+      "scientific_name": "Oryza sativa",
+      "common_names": ["Rice", "Paddy Rice", "Asian Rice"],
+      "family": "Poaceae",
+      "agricultural_category": "Cereal & Staple Field Crop",
+      "morphological_markers": {
+        "leaves": "Long, linear, flat grass blades with distinct membranous ligule and hairy auricles at collar.",
+        "flowers": "Terminal panicle of single-flowered spikelets.",
+        "fruits": "Caryopsis (grain) enclosed in lemma and palea hull."
+      },
+      "cultivation": {
+        "soil": "Clay-loam or silty-clay with high water retention, pH 5.5-7.0.",
+        "sunlight": "Full sun (high solar radiation critical during reproductive and grain-filling stages).",
+        "temperature_c": { "optimal_day": [25, 33], "optimal_night": [20, 25], "frost_sensitive": true },
+        "watering": "Alternate Wetting and Drying (AWD) or shallow 2-5 cm flooded paddy management to save water and reduce methane.",
+        "fertilisation": "Split Nitrogen applications (basal, active tillering, panicle initiation) guided by Leaf Color Chart (LCC); supplement Silicon and Zinc.",
+        "pruning_and_support": "Maintain proper hill spacing (20x20 cm) to prevent lodging and sheath blight.",
+        "planting_and_propagation": "Direct-seeded or transplanted 21-day seedlings."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Primary caloric staple for over half the global population; whole-grain brown rice supplies B vitamins, magnesium, and selenium.",
+        "ecological": "Flooded paddies act as artificial wetlands supporting amphibians and waterfowl.",
+        "medicinal_evidence": "Oral rehydration rice-water solutions clinically documented for fluid/electrolyte replenishment."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Grain is edible when cooked. Paddy soils with historic contamination can accumulate inorganic arsenic — AWD irrigation and rinsing reduce grain arsenic.",
+        "pet_toxicity_dogs_cats": "Cooked plain rice is non-toxic and safe for pets.",
+        "allergies_and_handling": "Silica hairs on hulls can irritate skin and respiratory tract during threshing; wear dust protection."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "rice_blast",
+          "name": "Rice Blast (Magnaporthe oryzae)",
+          "visual_symptoms": "Diamond- or spindle-shaped lesions with gray/white centers and dark brown/reddish borders on leaves; can rot neck node ('neck blast').",
+          "differential_lookalikes": ["Brown Spot (Bipolaris oryzae)", "Bacterial Leaf Blight", "Potassium Deficiency"],
+          "favorable_microclimate": "High humidity (>89% RH), prolonged dew (>10 hrs), cool nights, and excessive nitrogen fertilization.",
+          "ipm_remediation_plan": [
+            "Step 1 (Nitrogen Moderation): Immediately halt excess top-dressed urea/nitrogen which makes leaf cuticles susceptible.",
+            "Step 2 (Silicon & Water Management): Maintain consistent shallow water (avoid drought stress which spikes blast susceptibility) and apply silicate soil amendment.",
+            "Step 3 (Bio/Fungicide Intervention): Apply Pseudomonas fluorescens or tricyclazole/azoxystrobin at booting stage if neck blast risk is high."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "zea_mays",
+      "scientific_name": "Zea mays",
+      "common_names": ["Maize", "Corn", "Sweet Corn", "Field Corn"],
+      "family": "Poaceae",
+      "agricultural_category": "Cereal & Row Field Crop",
+      "morphological_markers": {
+        "leaves": "Broad,arching linear-lanceolate leaves with wavy margins alternating along a stout solid culm.",
+        "flowers": "Monoecious: terminal staminate tassel and axillary pistillate ear with long silks.",
+        "fruits": "Kernels (caryopses) arranged in rows along a woody cob."
+      },
+      "cultivation": {
+        "soil": "Deep, fertile, well-drained loam, pH 6.0-7.0.",
+        "sunlight": "Full sun (C4 photosynthesis thrives under high irradiance).",
+        "temperature_c": { "optimal_day": [24, 32], "optimal_night": [16, 22], "frost_sensitive": true },
+        "watering": "Critical moisture window during tasseling, silking, and pollination (3-5 cm/week).",
+        "fertilisation": "High nitrogen demand (side-dress at V6-V8 knee-high stage) plus phosphorus and zinc.",
+        "pruning_and_support": "Plant in blocks of at least 4 rows (not a single row) to ensure wind pollination.",
+        "planting_and_propagation": "Direct seed 4-5 cm deep when soil temperature exceeds 13°C."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Rich in lutein, zeaxanthin, dietary fiber, magnesium, and B vitamins.",
+        "ecological": "Structural anchor in 'Three Sisters' polyculture alongside climbing beans (nitrogen fixer) and squash (living mulch).",
+        "medicinal_evidence": "Carotenoids (lutein/zeaxanthin) support macular eye health in nutritional studies."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Kernels are edible. Moldy ears infected with Aspergillus or Fusarium can contain aflatoxins/fumonisins and must never be eaten.",
+        "pet_toxicity_dogs_cats": "Plain cooked kernels are safe; NEVER let dogs chew whole corn cobs (severe intestinal obstruction hazard).",
+        "allergies_and_handling": "Tassel pollen may trigger seasonal grass pollen allergies."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "maize_northern_leaf_blight",
+          "name": "Northern Corn Leaf Blight (Exserohilum turcicum)",
+          "visual_symptoms": "Long (3-15 cm), elliptical, cigar-shaped grayish-green to tan lesions on lower leaves moving upward.",
+          "differential_lookalikes": ["Gray Leaf Spot", "Common Rust", "Stewart's Bacterial Wilt"],
+          "favorable_microclimate": "Moderate temperatures (18-27°C) with heavy dew or rain.",
+          "ipm_remediation_plan": [
+            "Step 1 (Residue & Crop Rotation): Rotate away from maize for 1-2 years and manage infected surface stover.",
+            "Step 2 (Canopy Monitoring): Scout from V8 through tasseling; if lesions reach ear leaf before dent stage, apply foliar treatment.",
+            "Step 3 (Resistant Hybrids): Select Ht-gene resistant cultivars in subsequent seasons."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "fragaria_ananassa",
+      "scientific_name": "Fragaria × ananassa",
+      "common_names": ["Strawberry", "Garden Strawberry"],
+      "family": "Rosaceae",
+      "agricultural_category": "Fruit & Berry Horticulture",
+      "morphological_markers": {
+        "leaves": "Trifoliate compound leaves with serrated margins arising from a compressed crown; spreads via stolons (runners).",
+        "flowers": "White 5-petalled flowers with numerous yellow stamens and central green receptacle.",
+        "fruits": "Red fleshy accessory fruit studded with surface achenes."
+      },
+      "cultivation": {
+        "soil": "Rich, sandy-loam raised beds with high organic matter, pH 5.5-6.5.",
+        "sunlight": "Full sun (6-10 hours).",
+        "temperature_c": { "optimal_day": [18, 25], "optimal_night": [10, 15], "frost_sensitive": false },
+        "watering": "Drip irrigation under straw or plastic mulch to keep berries off damp soil.",
+        "fertilisation": "Balanced feeding in spring and post-harvest renovation; avoid excessive spring nitrogen which softens berries and invites Botrytis.",
+        "pruning_and_support": "Pinch excess runners when focusing on fruit size; mulch with clean wheat straw.",
+        "planting_and_propagation": "Plant bare-root crowns or runner plugs with the crown midpoint exactly at soil level."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Exceptionally high in vitamin C, anthocyanins, ellagic acid, manganese, and folate.",
+        "ecological": "Early-season nectar and pollen resource for native bees.",
+        "medicinal_evidence": "Polyphenols and anthocyanins studied for vascular endothelial and glycemic health."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Edible fruit. Can trigger oral allergy syndrome or histamine reaction in strawberry-allergic individuals.",
+        "pet_toxicity_dogs_cats": "Non-toxic to dogs and cats in small fresh amounts.",
+        "allergies_and_handling": "Wash berries thoroughly prior to eating."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "strawberry_leaf_scorch",
+          "name": "Strawberry Leaf Scorch / Common Leaf Spot (Diplocarpon / Mycosphaerella)",
+          "visual_symptoms": "Numerous irregular purple-to-reddish blotches on upper leaf surfaces that coalesce, causing leaf margins to curl and dry.",
+          "differential_lookalikes": ["Angular Leaf Spot", "Phomopsis Leaf Blight", "Potassium/Salt Scorch"],
+          "favorable_microclimate": "Cool-to-warm wet spring weather with splashing rain.",
+          "ipm_remediation_plan": [
+            "Step 1 (Sanitation & Straw Mulch): Remove infected older outer leaves and maintain clean dry straw mulch under canopy.",
+            "Step 2 (Drip Conversion): Eliminate overhead sprinkler irrigation.",
+            "Step 3 (Biofungicide): Apply Bacillus amyloliquefaciens or potassium bicarbonate during wet bloom/fruiting windows."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "ocimum_basilicum",
+      "scientific_name": "Ocimum basilicum",
+      "common_names": ["Sweet Basil", "Genovese Basil", "Culinary Basil"],
+      "family": "Lamiaceae",
+      "agricultural_category": "Culinary & Medicinal Herb",
+      "morphological_markers": {
+        "leaves": "Opposite, glossy, ovate slightly cupped green leaves on square stems with strong clove-anise essential oil scent.",
+        "flowers": "White labiate whorls on terminal racemes.",
+        "fruits": "Four small mucilaginous black nutlets."
+      },
+      "cultivation": {
+        "soil": "Moist, fertile, well-drained potting or garden soil, pH 6.0-7.0.",
+        "sunlight": "Full sun to bright indoor grow light (6-8 hours).",
+        "temperature_c": { "optimal_day": [21, 30], "optimal_night": [15, 21], "frost_sensitive": true },
+        "watering": "Keep soil evenly moist; water at base in morning.",
+        "fertilisation": "Light organic nitrogen-rich liquid feed every 3-4 weeks for leafy harvest.",
+        "pruning_and_support": "Pinch apical stem tips right above a node pair every 2 weeks and remove flower buds to double branching and prevent bitter leaves.",
+        "planting_and_propagation": "Sow seeds 0.5 cm deep or root 10 cm stem cuttings in water within 7-10 days."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Rich in vitamin K, beta-carotene, eugenol, linalool, and rosmarinic acid.",
+        "ecological": "Repels thrips and hornflies near tomatoes; flowers support honeybees and solitary wasps.",
+        "medicinal_evidence": "Essential oils (eugenol/linalool) show in-vitro antimicrobial and mild digestive carminative properties."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Safe culinary herb. Concentrated estragole essential oil should not be ingested medicinally during pregnancy.",
+        "pet_toxicity_dogs_cats": "Non-toxic to dogs and cats (ASPCA verified).",
+        "allergies_and_handling": "Safe to handle."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "basil_downy_mildew",
+          "name": "Basil Downy Mildew (Peronospora belbahrii)",
+          "visual_symptoms": "Interveinal yellowing bounded by major veins on upper leaf surface (resembling nutrient deficiency) with purplish-gray fuzzy sporangia on leaf underside.",
+          "differential_lookalikes": ["Nitrogen/Iron Deficiency", "Fusarium Wilt", "Chilling Injury (<10°C)"],
+          "favorable_microclimate": "High humidity (>85% RH), poor air circulation, and wet leaves at night.",
+          "ipm_remediation_plan": [
+            "Step 1 (Underside Inspection): Flip yellowed leaves to confirm gray-purple underside fuzz vs. simple nitrogen deficiency.",
+            "Step 2 (Airflow & Harvest): Harvest healthy tops immediately, thin dense stems, and run a gentle fan in indoor/greenhouse setups.",
+            "Step 3 (Resistant Varieties): Replant with DMR (Downy Mildew Resistant) cultivars like 'Prospera' or 'Devotion'."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "monstera_deliciosa",
+      "scientific_name": "Monstera deliciosa",
+      "common_names": ["Swiss Cheese Plant", "Monstera", "Split-Leaf Philodendron"],
+      "family": "Araceae",
+      "agricultural_category": "Indoor Houseplant & Tropical Ornamental",
+      "morphological_markers": {
+        "leaves": "Large, glossy, cordate leathery leaves developing characteristic fenestrations (splits and holes) as they mature; produces aerial roots.",
+        "flowers": "Creamy-white spathe surrounding a fleshy spadix.",
+        "fruits": "Hexagonal-scaled compound berry (rarely produced indoors)."
+      },
+      "cultivation": {
+        "soil": "Chunky aroid mix (orchid bark, perlite, coco coir/peat, worm castings), pH 5.5-7.0.",
+        "sunlight": "Bright indirect light (east/west window; avoid harsh midday sun which causes sunscald).",
+        "temperature_c": { "optimal_day": [20, 29], "optimal_night": [16, 22], "frost_sensitive": true },
+        "watering": "Allow top 5 cm (2 inches) of airy substrate to dry between thorough drenchings; empty saucer so roots never sit in water.",
+        "fertilisation": "Diluted balanced liquid houseplant fertilizer (e.g., 3-1-2 ratio) monthly during spring/summer.",
+        "pruning_and_support": "Provide a moss pole or cedar plank for aerial roots to climb; wipe dust from leaves monthly.",
+        "planting_and_propagation": "Propagate via stem cuttings containing at least one node and aerial root bud."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Ornamental indoor plant (unripe tissues are toxic).",
+        "ecological": "Enhances indoor biophilic design and local transpiration humidity.",
+        "medicinal_evidence": "None for domestic use — strictly ornamental."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "TOXIC IF INGESTED: Leaves, stems, and sap contain insoluble calcium oxalate raphide crystals that cause immediate oral burning, swelling, and dysphagia.",
+        "pet_toxicity_dogs_cats": "TOXIC to cats and dogs (causes oral pawing, drooling, vomiting, and pharyngeal swelling — ASPCA Toxic Plant List).",
+        "allergies_and_handling": "Wear gloves when pruning to avoid sap contact with skin and eyes; keep out of reach of children and pets."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "monstera_root_rot_overwatering",
+          "name": "Overwatering Chlorosis & Phytophthora/Pythium Root Rot",
+          "visual_symptoms": "Dark brown/black mushy patches with bright yellow haloes on lower leaves, guttation droplets, and damp compacted soil.",
+          "differential_lookalikes": ["Thrips Damage", "Low-Humidity Crispy Tips", "Direct Sunscald"],
+          "favorable_microclimate": "Dense peat soil staying wet >10 days with low light and poor pot drainage.",
+          "ipm_remediation_plan": [
+            "Step 1 (Root Inspection): Unpot plant, gently shake off wet soil, and trim any brown mushy roots with sterilized scissors.",
+            "Step 2 (Peroxide Rinse & Repot): Rinse healthy firm white roots, dust with cinnamon or beneficial mycorrhizae, and repot into a chunky bark/perlite aroid mix.",
+            "Step 3 (Light & Water Reset): Move to brighter indirect light and only water when the top 50% of substrate is dry."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "rosa_hybrida",
+      "scientific_name": "Rosa × hybrida",
+      "common_names": ["Garden Rose", "Hybrid Tea Rose", "Shrub Rose"],
+      "family": "Rosaceae",
+      "agricultural_category": "Ornamental Garden & Cut-Flower Shrub",
+      "morphological_markers": {
+        "leaves": "Odd-pinnate leaves with 5-7 glossy serrated leaflets and basal stipules along prickled (thorny) woody canes.",
+        "flowers": "Fragrant multi-petalled solitary or clustered blooms.",
+        "fruits": "Fleshy orange-to-red rose hip enclosing achenes."
+      },
+      "cultivation": {
+        "soil": "Deep, rich clay-loam amended with compost, pH 6.0-6.8.",
+        "sunlight": "Full sun (6+ hours, especially morning sun to dry dew quickly).",
+        "temperature_c": { "optimal_day": [18, 26], "optimal_night": [12, 18], "frost_sensitive": false },
+        "watering": "Soak root zone deeply once or twice weekly; never wet leaves in the evening.",
+        "fertilisation": "Feed with organic rose fertilizer + alfalfa meal after spring pruning and after each bloom flush.",
+        "pruning_and_support": "Prune in late winter to an open vase center above outward-facing buds at a 45-degree angle.",
+        "planting_and_propagation": "Bare-root planting in winter/early spring or semi-hardwood cuttings."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Unsprayed rose hips are rich in vitamin C and bioflavonoids.",
+        "ecological": "Open-centered cultivars support pollinators; hips feed winter songbirds.",
+        "medicinal_evidence": "Rose hip powder studied in clinical trials for mild osteoarthritis joint comfort; never consume ornamental roses treated with systemic garden fungicides."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "Petals and hips of unsprayed true Rosa species are non-toxic, but ornamental garden roses are frequently treated with non-food systemic pesticides — DO NOT consume treated plants.",
+        "pet_toxicity_dogs_cats": "Non-toxic to dogs and cats (ASPCA), though thorns cause mechanical mouth/paw trauma.",
+        "allergies_and_handling": "Wear heavy leather gauntlet gloves when pruning thorny canes to prevent puncture wounds and Sporothrix (rose handler's) infection."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "rose_black_spot",
+          "name": "Rose Black Spot (Diplocarpon rosae)",
+          "visual_symptoms": "Circular black spots (2-12 mm) with feathery, fringed margins on upper leaf surfaces, surrounded by bright yellow chlorotic tissue leading to premature defoliation.",
+          "differential_lookalikes": ["Rose Rosette Virus", "Cercospora Leaf Spot", "Powdery Mildew"],
+          "favorable_microclimate": "Wet leaf surfaces for 7+ hours at 18-27°C.",
+          "ipm_remediation_plan": [
+            "Step 1 (Strict Sanitation): Strip infected leaves from canes and rake all fallen leaves from soil (spores overwinter on fallen debris).",
+            "Step 2 (Fresh Mulch Barrier): Lay 5-7 cm fresh bark mulch over the root zone to trap soil spores.",
+            "Step 3 (Organic Spray Rotation): Spray neem oil, potassium bicarbonate, or sulfur every 7-10 days on new emerging foliage."
+          ]
+        }
+      ]
+    },
+    {
+      "species_id": "aloe_vera",
+      "scientific_name": "Aloe vera (Aloe barbadensis miller)",
+      "common_names": ["Aloe Vera", "Medicinal Aloe", "Burn Plant"],
+      "family": "Asphodelaceae",
+      "agricultural_category": "Succulent, Medicinal & Arid Garden Plant",
+      "morphological_markers": {
+        "leaves": "Thick, fleshy, lance-shaped succulent grey-green leaves arranged in a basal rosette with small marginal teeth.",
+        "flowers": "Tubular yellow-to-orange pendulous flowers on a tall spike.",
+        "fruits": "Loculicidal capsule."
+      },
+      "cultivation": {
+        "soil": "Fast-draining cactus/succulent gritty mix (pumice, coarse sand, bark), pH 6.0-7.5.",
+        "sunlight": "Bright indirect to filtered direct sunlight (6-8 hours).",
+        "temperature_c": { "optimal_day": [20, 32], "optimal_night": [12, 20], "frost_sensitive": true },
+        "watering": "CAM succulent: drench deeply then allow soil to dry 100% to the bottom of the pot before watering again (every 2-4 weeks).",
+        "fertilisation": "Very light low-nitrogen succulent fertilizer once in spring.",
+        "pruning_and_support": "Harvest outer mature leaves cleanly at the base; separate offset 'pups' in spring.",
+        "planting_and_propagation": "Propagate by dividing rooted offsets (pups), letting cuts callous for 48 hours before potting."
+      },
+      "benefits_and_uses": {
+        "nutritional": "Primarily cultivated for topical inner leaf mucilage gel.",
+        "ecological": "Drought-tolerant xeriscape succulent requiring minimal irrigation.",
+        "medicinal_evidence": "Clear inner leaf parenchymal gel is clinically documented for soothing minor superficial thermal burns and skin hydration (topical use only)."
+      },
+      "toxicity_and_safety": {
+        "human_toxicity": "WARNING: The yellow latex layer (aloin/anthraquinone glycosides) just beneath the green rind is a potent purgative laxative and is toxic if ingested orally. Never ingest whole leaf extracts without professional preparation.",
+        "pet_toxicity_dogs_cats": "TOXIC to dogs and cats if chewed/ingested (saponins and anthraquinones cause vomiting, diarrhea, and lethargy — ASPCA).",
+        "allergies_and_handling": "Perform a small skin patch test before topical gel use; keep plant out of reach of pets."
+      },
+      "diseases_and_remediation": [
+        {
+          "condition_id": "aloe_soft_rot",
+          "name": "Succulent Crown & Basal Soft Rot (Overwatering / Pectobacterium)",
+          "visual_symptoms": "Translucent, water-soaked, squishy yellow-brown leaves collapsing at the base of the rosette with a foul odor.",
+          "differential_lookalikes": ["Sunburn Reddish-Brown Bronzing", "Underwatering Thin Folded Leaves"],
+          "favorable_microclimate": "Waterlogged peat soil, cold temperatures, or water trapped inside the central rosette crown.",
+          "ipm_remediation_plan": [
+            "Step 1 (Immediate Drying): Unpot immediately, remove all soggy soil and rotted mushy leaves/roots back to firm clean tissue.",
+            "Step 2 (Callousing Period): Leave the bare-root plant in a dry, shaded, airy spot for 3-5 days so wounds callous completely.",
+            "Step 3 (Gritty Repotting): Repot in terracotta with 50% pumice/perlite and wait 7 days before the first light watering."
+          ]
+        }
+      ]
+    }
+  ]
+}

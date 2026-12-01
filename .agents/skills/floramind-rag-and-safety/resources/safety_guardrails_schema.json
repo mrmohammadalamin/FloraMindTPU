@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "FloraMindSafetyAndEpistemicEnvelope",
+  "type": "object",
+  "required": [
+    "assessment_epistemic_type",
+    "is_confirmed_lab_diagnosis",
+    "consumption_safety_notice",
+    "toxicity_profile",
+    "confidence_gate_action"
+  ],
+  "properties": {
+    "assessment_epistemic_type": {
+      "type": "string",
+      "enum": ["visual_symptom_assessment", "simulated_future_forecast", "recorded_recovery_observation"]
+    },
+    "is_confirmed_lab_diagnosis": {
+      "type": "boolean",
+      "const": false
+    },
+    "consumption_safety_notice": {
+      "type": "string",
+      "description": "Mandatory notice stating not to ingest or medicinally consume plants based solely on AI identification."
+    },
+    "toxicity_profile": {
+      "type": "object",
+      "required": ["human_toxicity", "pet_toxicity_dogs_cats", "toxic_compounds", "safe_handling"],
+      "properties": {
+        "human_toxicity": { "type": "string" },
+        "pet_toxicity_dogs_cats": { "type": "string" },
+        "toxic_compounds": { "type": "array", "items": { "type": "string" } },
+        "safe_handling": { "type": "string" }
+      }
+    },
+    "confidence_gate_action": {
+      "type": "string",
+      "enum": ["proceed_with_assessment", "request_additional_angles", "escalate_to_extension_specialist"]
+    }
+  }
+}

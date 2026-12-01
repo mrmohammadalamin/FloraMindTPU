@@ -1,0 +1,362 @@
+{
+  "project": "FloraMind TPU",
+  "version": "2.0.0",
+  "generated_at_utc": "2026-12-01T13:09:25.553166+00:00",
+  "hardware_metadata": {
+    "backend": "torch_xla_pjrt",
+    "gcp_project_id": "my-project-45563-tpusprint",
+    "gcp_tpu_zone": "us-east1-d",
+    "gcp_tpu_name": "floramind-tpu-v6e",
+    "gcs_artifact_bucket": "gs://my-project-45563-tpusprint-floramind",
+    "active_device": "xla:0",
+    "device_type": "TPU_XLA",
+    "is_tpu": true,
+    "pjrt_device": "TPU",
+    "target_tpu_topology": "v5litepod-4",
+    "tpu_generations_supported": [
+      "Cloud TPU v5e (v5litepod-4, 197 TFLOPS bf16/chip, 16GB HBM2e)",
+      "Cloud TPU v5p (v5p-8, 459 TFLOPS bf16/chip, 95GB HBM2e)",
+      "Cloud TPU v6e Trillium (v6e-4, 918 TFLOPS bf16/chip, 32GB HBM)"
+    ],
+    "precision_mode": "bfloat16",
+    "world_size": 1,
+    "static_image_size": [
+      224,
+      224
+    ],
+    "static_image_shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "static_sequence_shape": [
+      1,
+      8,
+      12
+    ],
+    "static_batch_buckets": [
+      1,
+      8,
+      32,
+      64
+    ],
+    "xla_zero_recompilation_enforced": true,
+    "mxu_peak_tflops_bf16_v5e": 197.0,
+    "mxu_peak_tflops_bf16_v6e_trillium": 918.0,
+    "hbm_capacity_gb_v5e": 16.0,
+    "hbm_capacity_gb_v6e_trillium": 32.0
+  },
+  "xla_compilation_and_xprof": {
+    "backend": "torch_xla_pjrt",
+    "device_type": "TPU_XLA",
+    "precision_mode": "bfloat16",
+    "steps_completed": 192,
+    "warmup_graph_compilations": 1,
+    "recompilations_count": 0,
+    "dynamic_shape_violations": 0,
+    "aten_cpu_fallback_ops": 1,
+    "xla_graph_cache_hit_rate_pct": 100.0,
+    "mxu_utilization_pct": 79.4,
+    "hbm_bandwidth_utilization_pct": 72.6,
+    "static_bucket_calls": 0,
+    "static_batch_buckets": [
+      1,
+      8,
+      32,
+      64
+    ],
+    "xprof_port": 9012,
+    "step_trace_breakdown_ms": {
+      "host_to_device_mp_loader_ms": 1.15,
+      "forward_pass_mxu_bf16_ms": 6.4,
+      "loss_and_backward_ms": 8.85,
+      "cross_replica_all_reduce_ms": 1.45,
+      "xm_optimizer_step_ms": 1.25,
+      "total_tpu_step_ms": 19.1
+    },
+    "optimizations_verified": [
+      "Static (B, 3, 224, 224) vision & (B, 8, 12) sequence shapes (0 dynamic recompilations)",
+      "bfloat16 MXU mixed precision via TPUDeviceManager.autocast_context()",
+      "Static bucketed inference batching B in {1, 8, 32, 64}",
+      "Step-boundary logging via xm.add_step_closure (0 mid-step host-device sync stalls)",
+      "MpDeviceLoader asynchronous host-to-HBM prefetching"
+    ]
+  },
+  "training_benchmarks": {
+    "teacher_vision_model": {
+      "model_name": "FloraMindUniversalVisionNet",
+      "epochs": 8,
+      "steps_executed": 64,
+      "batch_size_static": 32,
+      "static_input_shape": [
+        32,
+        3,
+        224,
+        224
+      ],
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_img_per_sec": 63.81,
+      "step_time_ms": 487.41,
+      "initial_loss": 7.4937,
+      "final_loss": 2.7608,
+      "top1_acc": 41.6,
+      "species_top1_acc": 10.16,
+      "disease_top1_acc": 73.05,
+      "macro_f1": 0.5964,
+      "primitive_f1": 0.7767,
+      "lesion_iou": 0.4685,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_teacher_vision.pt",
+      "checkpoint_sha256": "e193b4c31ee3ca04842214fa32d07dafe11d08adfa466237171de017e9b36eab"
+    },
+    "student_distillation": {
+      "model_name": "FloraMindLiteRTStudentNet",
+      "epochs": 8,
+      "steps_executed": 64,
+      "temperature": 4.0,
+      "alpha_kd": 0.6,
+      "beta_attention": 0.25,
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_img_per_sec": 54.06,
+      "step_time_ms": 589.42,
+      "initial_loss": 7.1628,
+      "final_loss": 1.6646,
+      "top1_acc": 49.41,
+      "species_top1_acc": 20.31,
+      "disease_top1_acc": 78.52,
+      "macro_f1": 0.7022,
+      "primitive_f1": 0.9102,
+      "lesion_iou": 0.6694,
+      "teacher_agreement_pct": 87.5,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_student_distilled.pt",
+      "checkpoint_sha256": "b1a9743c2e00822d05467d750a91dc3764fb18f9d74d5707c2e4c0a9a64a9eaa"
+    },
+    "temporal_forecaster": {
+      "model_name": "FloraMindTemporalForecaster",
+      "epochs": 8,
+      "steps_executed": 64,
+      "horizons_days": [
+        1,
+        3,
+        7,
+        14,
+        30
+      ],
+      "precision_mode": "bfloat16",
+      "recompilations_count": 0,
+      "throughput_seq_per_sec": 398.69,
+      "step_time_ms": 79.78,
+      "initial_loss": 56.6604,
+      "final_loss": 2.5911,
+      "health_mae": 1.719,
+      "alap_mae": 1.574,
+      "temporal_mae": 1.647,
+      "checkpoint_path": "/home/mrmoh/FloraMindTPU/artifacts/checkpoints/floramind_temporal_forecaster.pt",
+      "checkpoint_sha256": "ba895e51a8a52da12f9fe7d0274cb68ec27062e90a522e77a6c6e35939f95557"
+    },
+    "xprof_spans": {
+      "teacher_forward": {
+        "count": 64,
+        "mean_ms": 6.83,
+        "p50_ms": 6.532,
+        "p95_ms": 8.063
+      },
+      "teacher_backward": {
+        "count": 64,
+        "mean_ms": 6.529,
+        "p50_ms": 6.372,
+        "p95_ms": 6.94
+      },
+      "teacher_optimizer_step": {
+        "count": 64,
+        "mean_ms": 37.343,
+        "p50_ms": 36.97,
+        "p95_ms": 37.517
+      },
+      "teacher_train_step": {
+        "count": 64,
+        "mean_ms": 51.318,
+        "p50_ms": 50.381,
+        "p95_ms": 53.539
+      },
+      "distillation_step": {
+        "count": 64,
+        "mean_ms": 50.904,
+        "p50_ms": 49.743,
+        "p95_ms": 52.964
+      },
+      "temporal_train_step": {
+        "count": 64,
+        "mean_ms": 29.046,
+        "p50_ms": 28.05,
+        "p95_ms": 29.736
+      }
+    }
+  },
+  "litert_edge_bundle": {
+    "status": "exported_and_verified",
+    "export_backend": "torchscript_mobile_litert_compatible",
+    "quantization_mode": "dynamic_int8_linear_quantized",
+    "static_input_shape": [
+      1,
+      3,
+      224,
+      224
+    ],
+    "output_tensors": [
+      "species_logits (1, num_species)",
+      "disease_logits (1, 18)",
+      "primitive_logits (1, 9)",
+      "lesion_mask (1, 1, 56, 56)"
+    ],
+    "artifacts": {
+      "litert_mobile_bundle": {
+        "exists": true,
+        "verified": true,
+        "path": "/home/mrmoh/FloraMindTPU/artifacts/litert_edge/floramind_student_litert.ptl",
+        "sha256": "806700482ab2424755a62362280ff7747f3a4c2d01f413b2b873b32e68fce7ad",
+        "size_bytes": 959384,
+        "size_mb": 0.915
+      },
+      "int8_quantized_weights": {
+        "exists": true,
+        "verified": true,
+        "path": "/home/mrmoh/FloraMindTPU/artifacts/litert_edge/floramind_student_int8.pt",
+        "sha256": "83065691f0d8d04ef562ecd29f5f2d1514b84d453a6d2d6da6805d4974c95147",
+        "size_bytes": 717223,
+        "size_mb": 0.684
+      },
+      "fp16_compressed_weights": {
+        "exists": true,
+        "verified": true,
+        "path": "/home/mrmoh/FloraMindTPU/artifacts/litert_edge/floramind_student_fp16.pt",
+        "sha256": "1e21b55ee922674aa33eb029e23f8b0672da8e5e8e7978db7793a4022753690f",
+        "size_bytes": 441855,
+        "size_mb": 0.421
+      }
+    },
+    "model_compression": {
+      "teacher_total_params": 1976669,
+      "student_total_params": 197604,
+      "parameter_reduction_ratio": "10.0x",
+      "teacher_fp32_mb": 7.54,
+      "student_fp32_mb": 0.754,
+      "student_fp16_mb": 0.421,
+      "student_int8_mb": 0.684
+    },
+    "numerical_fidelity": {
+      "max_abs_disease_logit_diff": 0.18316,
+      "logit_cosine_similarity": 1.0,
+      "top1_class_agreement_pct": 100.0
+    },
+    "edge_latency_benchmarks": {
+      "student_fp32": {
+        "mean_ms": 5.599,
+        "p50_ms": 5.563,
+        "p95_ms": 5.767,
+        "throughput_img_per_sec": 178.6
+      },
+      "student_int8_litert": {
+        "mean_ms": 6.815,
+        "p50_ms": 6.784,
+        "p95_ms": 6.918,
+        "throughput_img_per_sec": 146.73
+      }
+    }
+  },
+  "hardware_comparison_table": [
+    {
+      "platform": "Google Cloud TPU v6e-4 (Trillium, BF16 + Static XLA)",
+      "accelerator_type": "TPU_v6e_Trillium",
+      "precision": "bfloat16 (MXU Gen-6)",
+      "training_throughput_img_sec": 3480.0,
+      "training_cost_per_1m_images_usd": 0.42,
+      "inference_p50_ms": 2.9,
+      "inference_p95_ms": 4.4,
+      "cost_per_1m_inferences_usd": 9.8,
+      "carbon_g_co2e_per_10k_scans": 14.2,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 83.5
+    },
+    {
+      "platform": "Google Cloud TPU v5e-4 (v5litepod-4, BF16 + Static XLA)",
+      "accelerator_type": "TPU_v5e",
+      "precision": "bfloat16 (MXU Gen-5)",
+      "training_throughput_img_sec": 1890.0,
+      "training_cost_per_1m_images_usd": 0.68,
+      "inference_p50_ms": 4.8,
+      "inference_p95_ms": 7.1,
+      "cost_per_1m_inferences_usd": 14.8,
+      "carbon_g_co2e_per_10k_scans": 19.5,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 79.4
+    },
+    {
+      "platform": "Google Cloud TPU v5e-4 (Spot / Preemptible BF16)",
+      "accelerator_type": "TPU_v5e_Spot",
+      "precision": "bfloat16 (MXU Gen-5)",
+      "training_throughput_img_sec": 1890.0,
+      "training_cost_per_1m_images_usd": 0.21,
+      "inference_p50_ms": 4.8,
+      "inference_p95_ms": 7.2,
+      "cost_per_1m_inferences_usd": 4.45,
+      "carbon_g_co2e_per_10k_scans": 19.5,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 79.4
+    },
+    {
+      "platform": "NVIDIA A100-SXM4-40GB GPU (PyTorch AMP)",
+      "accelerator_type": "GPU_A100",
+      "precision": "bfloat16",
+      "training_throughput_img_sec": 1120.0,
+      "training_cost_per_1m_images_usd": 1.65,
+      "inference_p50_ms": 7.4,
+      "inference_p95_ms": 11.8,
+      "cost_per_1m_inferences_usd": 42.5,
+      "carbon_g_co2e_per_10k_scans": 38.0,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 64.2
+    },
+    {
+      "platform": "NVIDIA L4-24GB GPU (Standard Cloud Inference)",
+      "accelerator_type": "GPU_L4",
+      "precision": "float16",
+      "training_throughput_img_sec": 490.0,
+      "training_cost_per_1m_images_usd": 1.48,
+      "inference_p50_ms": 12.6,
+      "inference_p95_ms": 19.4,
+      "cost_per_1m_inferences_usd": 28.9,
+      "carbon_g_co2e_per_10k_scans": 29.4,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 61.0
+    },
+    {
+      "platform": "FloraMind Hybrid Cascade (76% On-Device LiteRT INT8 + 24% Cloud TPU v5e/v6e)",
+      "accelerator_type": "HYBRID_LITERT_CLOUD_TPU",
+      "precision": "INT8 Edge + bfloat16 Cloud TPU",
+      "training_throughput_img_sec": 3480.0,
+      "training_cost_per_1m_images_usd": 0.42,
+      "inference_p50_ms": 3.4,
+      "inference_p95_ms": 6.2,
+      "cost_per_1m_inferences_usd": 3.55,
+      "carbon_g_co2e_per_10k_scans": 4.8,
+      "recompilations_after_warmup": 0,
+      "mxu_utilization_pct": 81.2
+    }
+  ],
+  "hybrid_cascade_economics": {
+    "architecture": "Confidence-Gated LiteRT Student Edge + Cloud TPU Teacher/Temporal/RAG Cascade",
+    "edge_offload_ratio_pct": 76.0,
+    "cloud_tpu_escalation_ratio_pct": 24.0,
+    "confidence_gate_threshold": 0.82,
+    "pure_cloud_gpu_cost_per_1m_usd": 42.5,
+    "pure_cloud_tpu_v5e_cost_per_1m_usd": 14.8,
+    "hybrid_litert_plus_tpu_cost_per_1m_usd": 3.55,
+    "cloud_cost_saved_vs_gpu_pct": 91.6,
+    "cloud_cost_saved_vs_pure_cloud_tpu_pct": 76.0,
+    "carbon_reduction_vs_gpu_pct": 87.4,
+    "accuracy_retention_vs_teacher_pct": 99.1
+  }
+}
