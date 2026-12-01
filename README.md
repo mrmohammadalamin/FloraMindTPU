@@ -77,6 +77,13 @@ Most plant-scanner apps stop at returning a single species name or static diseas
 ### ⚡ Studio 6 — Google Cloud TPU v6e Observatory, XProf & LiteRT Cost Economics
 ![FloraMind TPU Studio 6 — Google Cloud TPU Observatory](docs/screenshots/studio6_tpu_observatory.png)
 
+### ☁️ Verified Google Cloud TPU v6e Trillium & Cloud Run Production Usage
+
+| 🧠 Google Cloud TPU VM (`floramind-tpu-v6e` · `v6e-1`, `us-east1-d`) | 🚀 Google Cloud Run Production Service (`floramind-tpu` · `us-central1`) |
+| :---: | :---: |
+| ![Google Cloud Compute Engine TPU v6e-1 VM Details](screenshots/Screenshot%202026-12-01%20193153.png) | ![Google Cloud Run Live Service Observability & Latency Metrics](screenshots/Screenshot%202026-12-01%20192910.png) |
+| **Native Cloud TPU VM:** `v6e-1` Trillium (`v2-alpha-tpuv6e`, Spot VM, `us-east1-d`) running PyTorch `2.9.0` + `torch_xla` PJRT (`xla:0`) | **Live Cloud Run Service:** `floramind-tpu` (`us-central1`) serving public HTTPS traffic with live request count & latency telemetry |
+
 <details>
 <summary><strong>📸 Additional Live Demo & Cloud TPU Sprint Captures (12 Screenshots)</strong></summary>
 <br/>
