@@ -1,0 +1,1586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FloraMind TPU — Interactive Animated Agentic Solution Architecture & Working-Flow Mindmap</title>
+  <style>
+    :root {
+      --bg-0: #030b08;
+      --bg-1: #071611;
+      --panel: rgba(8, 23, 18, 0.92);
+      --border: rgba(16, 185, 129, 0.28);
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --teal: #2dd4bf;
+      --violet: #a78bfa;
+      --amber: #f59e0b;
+      --rose: #fb7185;
+      --text: #ecfdf5;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at 48% 35%, #0a241b 0%, var(--bg-0) 72%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: rgba(3, 11, 8, 0.94);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      box-shadow: 0 0 16px var(--emerald);
+      animation: orbPulse 2.1s infinite ease-in-out;
+    }
+
+    @keyframes orbPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.72; }
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.015em;
+    }
+
+    .brand p {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+      border-color: var(--emerald);
+      transform: translateY(-1px);
+    }
+
+    .btn.active {
+      background: linear-gradient(135deg, var(--emerald), var(--cyan));
+      color: #03110c;
+      border-color: transparent;
+      font-weight: 800;
+    }
+
+    .btn-subtle {
+      background: rgba(15, 23, 42, 0.72);
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #cbd5e1;
+    }
+
+    .scenario-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      background: rgba(5, 17, 13, 0.9);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.18);
+      overflow-x: auto;
+      z-index: 25;
+    }
+
+    .scenario-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .scenario-pill {
+      background: rgba(12, 30, 24, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .scenario-pill:hover {
+      border-color: var(--cyan);
+      color: #ffffff;
+    }
+
+    .scenario-pill.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--cyan);
+      color: #e0f2fe;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.24);
+    }
+
+    .workspace {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      cursor: grab;
+      background-image:
+        radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .canvas-stage:active { cursor: grabbing; }
+
+    svg#flowSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .lane-rect {
+      fill: rgba(7, 21, 16, 0.54);
+      stroke-width: 1.25;
+      rx: 16;
+      transition: opacity 0.3s ease;
+    }
+
+    .lane-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .lane-sub {
+      font-size: 10px;
+      fill: #94a3b8;
+      font-weight: 500;
+    }
+
+    .edge-path {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity 0.28s ease, stroke-width 0.28s ease;
+    }
+
+    .edge-path.animated-dash {
+      stroke-dasharray: 8 7;
+      animation: dashFlow 1.6s linear infinite;
+    }
+
+    .edge-path.feedback-dash {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 2.6s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      from { stroke-dashoffset: 30; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    .node-group {
+      cursor: pointer;
+      transition: opacity 0.28s ease, transform 0.22s ease;
+    }
+
+    .node-card {
+      fill: rgba(6, 19, 14, 0.94);
+      stroke-width: 1.8;
+      rx: 13;
+      transition: all 0.22s ease;
+    }
+
+    .node-group:hover .node-card {
+      fill: rgba(12, 34, 26, 0.98);
+      filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.4));
+    }
+
+    .node-group.selected .node-card {
+      stroke-width: 3;
+      fill: rgba(14, 40, 31, 0.99);
+      filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.65));
+    }
+
+    .node-group.dimmed { opacity: 0.24; }
+    .edge-path.dimmed { opacity: 0.1; }
+    .packet-dot.dimmed { opacity: 0.05; }
+
+    .node-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .node-title {
+      font-size: 12.2px;
+      font-weight: 800;
+      fill: #f8fafc;
+    }
+
+    .node-desc {
+      font-size: 10.1px;
+      fill: #cbd5e1;
+    }
+
+    .node-metric {
+      font-size: 9.6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-weight: 700;
+    }
+
+    /* Right Inspector Drawer */
+    aside.inspector {
+      width: 350px;
+      max-width: 92vw;
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      padding: 14px 16px;
+      gap: 10px;
+      overflow-y: auto;
+      z-index: 20;
+    }
+
+    .insp-kicker {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      align-self: flex-start;
+      border: 1px solid currentColor;
+    }
+
+    .insp-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.28;
+    }
+
+    .insp-summary {
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+    }
+
+    .insp-section {
+      background: rgba(4, 13, 10, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .insp-section h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+    }
+
+    .insp-list {
+      padding-left: 16px;
+      font-size: 0.77rem;
+      color: #e2e8f0;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .metric-chip {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .metric-chip span {
+      display: block;
+      font-size: 0.65rem;
+      color: var(--muted);
+    }
+
+    .metric-chip strong {
+      font-size: 0.79rem;
+      font-family: ui-monospace, monospace;
+      color: #6ee7b7;
+    }
+
+    .jump-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .jump-chip {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: #bae6fd;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .jump-chip:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #ffffff;
+    }
+
+    .narration-footer {
+      padding: 8px 18px;
+      background: rgba(3, 12, 9, 0.96);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.76rem;
+      z-index: 25;
+    }
+
+    .narrator-text {
+      color: #d1fae5;
+      font-weight: 500;
+    }
+
+    .narrator-text strong {
+      color: var(--cyan);
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 4px;
+      vertical-align: middle;
+    }
+
+    @media (max-width: 1040px) {
+      .workspace { flex-direction: column; }
+      aside.inspector {
+        width: 100%;
+        max-width: 100%;
+        height: 245px;
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-orb"></div>
+      <div>
+        <h1>🌿⚡ FloraMind TPU — Agentic Solution Architecture &amp; Working-Flow Mindmap</h1>
+        <p>End-to-End Working Flow: External USB Camera / Pre-Recorded Video / Photo → Live Edge Detection → Cloud Run → Cloud TPU v6e → Agentic RAG → GCS &amp; Recovery Loop</p>
+      </div>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" id="btnViewFlow" type="button">🌊 Working-Flow Pipeline</button>
+      <button class="btn" id="btnViewMindmap" type="button">🧠 Radial Mindmap</button>
+      <button class="btn" id="btnAutoTour" type="button">▶ Auto-Guided Tour</button>
+      <button class="btn btn-subtle" id="btnTogglePulse" type="button">⏸ Pause Pulses</button>
+      <button class="btn btn-subtle" id="btnZoomIn" type="button">＋</button>
+      <button class="btn btn-subtle" id="btnZoomOut" type="button">－</button>
+      <button class="btn btn-subtle" id="btnResetView" type="button">⟲ Fit</button>
+    </div>
+  </header>
+
+  <div class="scenario-bar" role="toolbar" aria-label="Interactive workflow scenarios">
+    <span class="scenario-label">Interactive Flow Tracer:</span>
+    <button class="scenario-pill active" data-scenario="all" type="button">✨ Full Agentic Solution Flow</button>
+    <button class="scenario-pill" data-scenario="external_camera" type="button">🔌 External USB Camera Live Flow</button>
+    <button class="scenario-pill" data-scenario="video_upload" type="button">🎬 Pre-Recorded Video Tracking Flow</button>
+    <button class="scenario-pill" data-scenario="image_forecast" type="button">📸 Still Photo + 30-Day Simulation Flow</button>
+    <button class="scenario-pill" data-scenario="tpu_storage" type="button">🧠 Cloud TPU v6e Training &amp; GCS Storage Flow</button>
+    <button class="scenario-pill" data-scenario="recovery_loop" type="button">🔁 Closed-Loop Recovery &amp; Time-Lapse Flow</button>
+  </div>
+
+  <div class="workspace">
+    <div class="canvas-stage" id="canvasStage">
+      <svg id="flowSvg" viewBox="0 0 1560 820" preserveAspectRatio="xMidYMid meet" aria-label="FloraMind TPU Interactive Working-Flow Mindmap">
+        <defs>
+          <marker id="arrowCyan" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+          </marker>
+          <marker id="arrowEmerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+          </marker>
+          <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#a78bfa" />
+          </marker>
+          <marker id="arrowAmber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+          </marker>
+          <marker id="arrowRose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#fb7185" />
+          </marker>
+          <filter id="glowPacket" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="viewportGroup">
+          <g id="lanesLayer"></g>
+          <g id="edgesLayer"></g>
+          <g id="packetsLayer"></g>
+          <g id="nodesLayer"></g>
+        </g>
+      </svg>
+    </div>
+
+    <aside class="inspector" id="inspectorPanel">
+      <span class="insp-kicker" id="inspKicker" style="color:#38bdf8;">1. Multi-Modal Capture</span>
+      <h2 class="insp-title" id="inspTitle">Click any node or choose a Flow Tracer above</h2>
+      <p class="insp-summary" id="inspSummary">
+        Explore how FloraMind TPU links External USB Cameras, Pre-Recorded Videos, and Still Photos through Real-Time Live Detection, Google Cloud Run, Google Cloud TPU v6e Trillium, Agentic Botanical RAG, and Google Cloud Storage.
+      </p>
+
+      <div class="metric-grid" id="inspMetrics"></div>
+
+      <div class="insp-section">
+        <h4>How This Component Works</h4>
+        <ul class="insp-list" id="inspBullets"></ul>
+      </div>
+
+      <div class="insp-section">
+        <h4>Key Code, API &amp; Cloud Resources</h4>
+        <ul class="insp-list" id="inspTech"></ul>
+      </div>
+
+      <div class="insp-section">
+        <h4>Connected Upstream &amp; Downstream Steps</h4>
+        <div class="jump-chips" id="inspConnections"></div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="narration-footer">
+    <div class="narrator-text" id="narratorBar">
+      <strong>Flow Active:</strong> Full Agentic Solution — Drag to pan, scroll to zoom, click any component to inspect, or launch <strong>▶ Auto-Guided Tour</strong>.
+    </div>
+    <div class="legend-row">
+      <span><i class="legend-dot" style="background:#38bdf8;"></i>1. Inputs (Cam/Video/Img)</span>
+      <span><i class="legend-dot" style="background:#10b981;"></i>2. Edge &amp; Live Detect</span>
+      <span><i class="legend-dot" style="background:#2dd4bf;"></i>3. Cloud Run Gateway</span>
+      <span><i class="legend-dot" style="background:#a78bfa;"></i>4. Cloud TPU v6e</span>
+      <span><i class="legend-dot" style="background:#f59e0b;"></i>5. Agentic RAG &amp; Safety</span>
+      <span><i class="legend-dot" style="background:#fb7185;"></i>6. GCS &amp; Recovery Loop</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LANES = [
+        { id: "capture",   x: 18,   y: 26, w: 235, h: 720, color: "#38bdf8", title: "1. CAPTURE & INPUTS",     sub: "Plug & Play Cams · Video · Photo" },
+        { id: "edge",      x: 271,  y: 26, w: 235, h: 720, color: "#10b981", title: "2. EDGE & LIVE DETECT",   sub: "Real-Time Canvas + LiteRT INT8" },
+        { id: "cloudrun",  x: 524,  y: 26, w: 245, h: 720, color: "#2dd4bf", title: "3. GOOGLE CLOUD RUN",     sub: "FastAPI · OpenCV · VPD Physics" },
+        { id: "tpu",       x: 787,  y: 26, w: 245, h: 720, color: "#a78bfa", title: "4. GOOGLE CLOUD TPU v6e", sub: "TorchTPU PJRT · bf16 · 0 Recompile" },
+        { id: "agentic",   x: 1050, y: 26, w: 245, h: 720, color: "#f59e0b", title: "5. AGENTIC RAG & GUIDE",  sub: "5-Persona AI · Meds · Safety" },
+        { id: "storage",   x: 1313, y: 26, w: 230, h: 720, color: "#fb7185", title: "6. GCS & RECOVERY LOOP",  sub: "Cloud Storage · Farm DB · GIF" }
+      ];
+
+      const NODES = [
+        // Tier 1: Capture & Inputs
+        {
+          id: "external_cam",
+          lane: "capture",
+          color: "#38bdf8",
+          tag: "PLUG & PLAY CAMERA",
+          title: "🔌 External / Internal Cam",
+          desc: "DJI OsmoPocket4P, USB Webcams, Rear Mobile & OBS",
+          metric: "deviceId exact · Hot-Plug",
+          fx: 33, fy: 112, fw: 205, fh: 108,
+          rx: 250, ry: 180,
+          summary: "Universal Plug-and-Play WebRTC camera manager that detects all internal laptop cameras, external USB/action webcams, and virtual cameras, prioritizing external physical cameras in Auto mode.",
+          metrics: [
+            { k: "Auto Priority", v: "External → Internal" },
+            { k: "Hot-Plug API", v: "devicechange" },
+            { k: "Verified Live", v: "OsmoPocket4P @ 50 FPS" },
+            { k: "Switch Safety", v: "140ms Track Release" }
+          ],
+          bullets: [
+            "Enumerates all videoinput devices and classifies them into External USB/Rear, Internal Laptop, and Virtual cameras.",
+            "Unlocks hardware camera names via Scan Cams and switches cleanly mid-stream without Windows DirectShow NotReadableError.",
+            "Automatically recovers if an external USB webcam is unplugged mid-session."
+          ],
+          tech: [
+            "frontend/app.js (refreshCameraDevices, startLiveCameraDetection)",
+            "navigator.mediaDevices.enumerateDevices() & deviceId: { exact }",
+            "Snapshot & Full TPU Scan sends live video frame to Cloud Run"
+          ]
+        },
+        {
+          id: "prerecorded_video",
+          lane: "capture",
+          color: "#38bdf8",
+          tag: "VIDEO UPLOAD",
+          title: "🎬 Pre-Recorded Video",
+          desc: "MP4, MOV, WebM, AVI, MKV walk-around plant clips",
+          metric: "≤50 MB · 6 Keyframes",
+          fx: 33, fy: 315, fw: 205, fh: 108,
+          rx: 155, ry: 410,
+          summary: "Farmers and gardeners can upload pre-recorded smartphone or drone plant videos up to 50 MB for simultaneous live running preview and multi-frame server-side OpenCV tracking.",
+          metrics: [
+            { k: "Formats", v: "MP4/MOV/WebM/AVI" },
+            { k: "Max Size", v: "50 MB Multipart" },
+            { k: "Track Strip", v: "6 Synced Keyframes" },
+            { k: "Codec Guard", v: "Auto OpenCV Fallback" }
+          ],
+          bullets: [
+            "Immediately plays the uploaded video live in #liveVideoStage with real-time bounding boxes while the backend analyzes keyframes.",
+            "Automatically switches to an animated OpenCV frame-stream playback loop if the browser cannot natively decode mp4v or HEVC .mov codecs.",
+            "Clicking any keyframe card inspects that exact timestamp's biometrics and lesion overlay."
+          ],
+          tech: [
+            "POST /api/v1/analyze/video (multipart/form-data)",
+            "floramind_tpu/vision/video_tracker.py (PlantVideoTrackingEngine)",
+            "frontend/app.js (startUploadedVideoDetectionStage)"
+          ]
+        },
+        {
+          id: "still_photo",
+          lane: "capture",
+          color: "#38bdf8",
+          tag: "PHOTO + IOT",
+          title: "📸 Still Photo & IoT",
+          desc: "Leaf image + Temp, RH%, Soil Moisture, pH & Rain",
+          metric: "JPEG/PNG/WebP + 6 Sensors",
+          fx: 33, fy: 518, fw: 205, fh: 108,
+          rx: 250, ry: 640,
+          summary: "Captures high-resolution still leaf photographs (or 7 curated multi-crop presets) alongside environmental microclimate and root-zone soil telemetry for physics-aware pathology.",
+          metrics: [
+            { k: "Image Limit", v: "≤15 MB Verified" },
+            { k: "Open-World", v: "350,000+ Species Hint" },
+            { k: "Telemetry", v: "Temp/RH/Rain/Soil/pH" },
+            { k: "Privacy", v: "EXIF GPS Scrubbing" }
+          ],
+          bullets: [
+            "Accepts drag-and-drop leaf images, mobile camera captures, or instant camera snapshots.",
+            "Pairs visual pathology with environmental context (air temperature, relative humidity, rainfall, leaf wetness hours, soil moisture, soil pH).",
+            "Optional Universal Any-Plant Name Hint resolves rare regional crops and ornamentals immediately."
+          ],
+          tech: [
+            "POST /api/v1/analyze (Base64 / Preset + Microclimate JSON)",
+            "frontend/index.html (#analyzeForm, #plantMediaInput)",
+            "7 Built-in Multi-Crop Hero Presets"
+          ]
+        },
+
+        // Tier 2: Real-Time Edge & Live Detection
+        {
+          id: "live_canvas_hud",
+          lane: "edge",
+          color: "#10b981",
+          tag: "REAL-TIME OVERLAY",
+          title: "🎯 Live Video & Cam HUD",
+          desc: "Plain disease & symptom boxes + on-video Action strip",
+          metric: "40–60 FPS · Plain Labels",
+          fx: 286, fy: 175, fw: 205, fh: 118,
+          rx: 510, ry: 225,
+          summary: "Draws real-time per-frame canopy brackets, human-understandable disease and symptom labels, affected leaf area %, and a pinned immediate medication strip directly over live running video or camera feeds.",
+          metrics: [
+            { k: "Frame Rate", v: "40–60 FPS Live CV" },
+            { k: "Top HUD", v: "Plant + Disease + Risk" },
+            { k: "Box Labels", v: "Early Blight Spot #1" },
+            { k: "Action Bar", v: "Pinned 💊 Immediate" }
+          ],
+          bullets: [
+            "Replaces cryptic codes with plain labels: Plant name, actual disease name, symptom-specific boxes (e.g., Bacterial Leaf Spot, Yellow Chlorotic Halo).",
+            "Pins a translucent '💊 Action:' callout bar directly below the top HUD so it is never hidden by bottom video controls.",
+            "Supports instant toggle between Live Video Overlay and Annotated Hero Still Frame."
+          ],
+          tech: [
+            "frontend/app.js (drawLiveDetectionOverlay, analyzeLiveFramePixels)",
+            "HTML5 <video> + synchronized <canvas id='liveVideoOverlayCanvas'>",
+            "Live HUD sync for Health Score, ALAP%, ExG, VARI, GLI"
+          ]
+        },
+        {
+          id: "litert_edge",
+          lane: "edge",
+          color: "#10b981",
+          tag: "ON-DEVICE EDGE AI",
+          title: "📱 LiteRT INT8 Student",
+          desc: "Offline confidence-gated cascade (<1 MB mobile model)",
+          metric: "76% Offline · $0 Cloud",
+          fx: 286, fy: 455, fw: 205, fh: 118,
+          rx: 510, ry: 595,
+          summary: "10× compressed MobileNetV3 student model distilled on Cloud TPU v6e and exported to LiteRT/INT8 so routine clear scans resolve offline in 11.4 ms with zero cloud compute cost.",
+          metrics: [
+            { k: "INT8 Size", v: "0.68 MB (10× Smaller)" },
+            { k: "Edge Latency", v: "11.4 ms p50" },
+            { k: "Offline Rate", v: "76% Clear Scans" },
+            { k: "Parity", v: "0.999997 Cosine Sim" }
+          ],
+          bullets: [
+            "Confidence gate (≥82%): resolves clear, high-confidence leaf scans directly on smartphone/edge devices with $0 cloud spend.",
+            "Complex, ambiguous, or multi-symptom scans (24%) automatically escalate to Google Cloud Run + Cloud TPU Teacher & 30-day forecaster.",
+            "Cuts blended inference cost to $3.55 per 1M scans (76% cheaper than pure Cloud TPU, 91.6% cheaper than NVIDIA A100 GPUs)."
+          ],
+          tech: [
+            "mobile_edge_flutter/lib/floramind_litert_service.dart",
+            "artifacts/litert_edge/floramind_student_int8.pt",
+            "floramind_tpu/tpu/profiler_and_export.py"
+          ]
+        },
+
+        // Tier 3: Google Cloud Run Production Gateway
+        {
+          id: "cloud_run_sec",
+          lane: "cloudrun",
+          color: "#2dd4bf",
+          tag: "GOOGLE CLOUD RUN",
+          title: "🛡️ FastAPI & Security Gate",
+          desc: "floramind-tpu (us-central1) · Magic-Byte · EXIF Scrub",
+          metric: "HTTPS · Rev 00006 · 2xx",
+          fx: 539, fy: 112, fw: 215, fh: 112,
+          rx: 780, ry: 120,
+          summary: "Containerized production FastAPI microservice deployed on Google Cloud Run serving all 6 Interactive Studios, REST/multipart APIs, OpenAPI Swagger docs, and strict media security sanitization.",
+          metrics: [
+            { k: "Service", v: "floramind-tpu" },
+            { k: "Region", v: "us-central1 (HTTPS)" },
+            { k: "Security", v: "Magic-Byte + SHA-256" },
+            { k: "Privacy", v: "Auto EXIF GPS Scrub" }
+          ],
+          bullets: [
+            "Validates uploaded image/video magic bytes to block spoofed payloads and strips GPS coordinates from farmer photos before processing.",
+            "Verifies SHA-256 checksums of loaded model weights and LiteRT bundles on startup.",
+            "Exposes /api/v1/analyze, /analyze/video, /simulate, /plants, /timelapse, /species/register, /assistant/chat, /tpu/benchmarks, /mindmap & /architecture."
+          ],
+          tech: [
+            "Live URL: https://floramind-tpu-641464845391.us-central1.run.app",
+            "floramind_tpu/api/app.py & safety_guardrails.py",
+            "Dockerfile (PORT=8080, CPU PyTorch wheels, 4 GiB RAM)"
+          ]
+        },
+        {
+          id: "cv_biometrics",
+          lane: "cloudrun",
+          color: "#2dd4bf",
+          tag: "OPENCV ENGINE",
+          title: "🔬 Video Tracker & Biometrics",
+          desc: "6-Keyframe Hero Picker · ExG/VARI/GLI · ALAP% · ORB",
+          metric: "Deterministic CV Layer",
+          fx: 539, fy: 312, fw: 215, fh: 112,
+          rx: 560, ry: 410,
+          summary: "Hardware-independent OpenCV computer vision layer that works on ANY vascular plant species worldwide—measuring spectral greenness, necrotic vs. chlorotic area, video stability, and multi-date alignment.",
+          metrics: [
+            { k: "Spectral", v: "ExG · VARI · GLI" },
+            { k: "Lesion Area", v: "ALAP % (Nec + Chl)" },
+            { k: "Video Engine", v: "6-Frame Stability" },
+            { k: "Alignment", v: "ORB + RANSAC" }
+          ],
+          bullets: [
+            "Smart Capture Coach scores sharpness (Laplacian blur), exposure brightness, and leaf framing coverage.",
+            "PlantVideoTrackingEngine decodes 6 keyframes across uploaded videos, tracks ALAP/Health across time, and selects the sharpest hero frame.",
+            "RecoveryTimeLapseEngine registers follow-up photos from Day 3/7/14 onto Day 1 via ORB + RANSAC homography to render genuine recovery GIFs."
+          ],
+          tech: [
+            "floramind_tpu/vision/biometrics.py (LeafBiometricsEngine)",
+            "floramind_tpu/vision/video_tracker.py (PlantVideoTrackingEngine)",
+            "floramind_tpu/vision/recovery_timelapse.py"
+          ]
+        },
+        {
+          id: "microclimate_vpd",
+          lane: "cloudrun",
+          color: "#2dd4bf",
+          tag: "BIOPHYSICS ENGINE",
+          title: "🌡️ VPD & Fungal DSV Physics",
+          desc: "Tetens VPD (kPa) · Tom-Cast DSV · Soil Hypoxia Gate",
+          metric: "Biotic vs Abiotic Split",
+          fx: 539, fy: 512, fw: 215, fh: 112,
+          rx: 780, ry: 700,
+          summary: "Couples real meteorological and soil physics into both diagnosis and 30-day forecasting so fungal/oomycete outbreaks are cleanly separated from drought wilt, heat scorch, or root-zone hypoxia.",
+          metrics: [
+            { k: "VPD Formula", v: "Tetens (kPa)" },
+            { k: "Fungal Risk", v: "Tom-Cast DSV 0–100" },
+            { k: "Root Check", v: "Soil Moisture & pH" },
+            { k: "Velocity", v: "0.55×–2.0× Growth" }
+          ],
+          bullets: [
+            "Computes Vapor Pressure Deficit (VPD kPa) from air temperature and relative humidity to detect low-transpiration sporulation zones (<0.4 kPa) or stomatal heat stress (>1.6 kPa).",
+            "Calculates Tom-Cast/Wallin Disease Severity Value (0–100) from leaf wetness hours, humidity, and rainfall.",
+            "Modulates pathogen spread velocity inside the 30-Day Counterfactual Simulator."
+          ],
+          tech: [
+            "floramind_tpu/intelligence/microclimate_engine.py",
+            "MicroclimateAndSensorEngine.evaluate_microclimate()",
+            "Wired into Studio 1 Scanner & Studio 2 Simulator"
+          ]
+        },
+
+        // Tier 4: Google Cloud TPU v6e Trillium
+        {
+          id: "tpu_vision_teacher",
+          lane: "tpu",
+          color: "#a78bfa",
+          tag: "CLOUD TPU v6e (xla:0)",
+          title: "🧠 TPU Vision Teacher Net",
+          desc: "Multi-Task ViT · 18 Diseases · 9 Universal Primitives",
+          metric: "63.8 img/s · 0 Recompile",
+          fx: 802, fy: 112, fw: 215, fh: 112,
+          rx: 1045, ry: 185,
+          summary: "Custom PyTorch 2.9 + TorchTPU (torch_xla PJRT) Multi-Task Vision Transformer trained natively on Spot Cloud TPU v6e-1 Trillium (us-east1-d) in bfloat16 with strict static shapes and 0 XLA recompilations.",
+          metrics: [
+            { k: "Hardware", v: "Cloud TPU v6e-1" },
+            { k: "Throughput", v: "63.8 img/s (bf16)" },
+            { k: "XLA Hygiene", v: "0 Recompilations" },
+            { k: "Multi-Task", v: "4 Output Heads" }
+          ],
+          bullets: [
+            "Predicts 4 synchronized tasks: Taxonomic Species, 18 Disease/Stress Classes, 9 Universal Phytopathological Symptom Primitives, and a 56×56 Lesion Segmentation Mask.",
+            "Uses static tensor shapes (B, 3, 224, 224) and bucketed batching B ∈ {1, 8, 32, 64} to keep XLA graphs permanently cached.",
+            "Solved torch_xla 2.9.0 nested StepTrace barrier rules for 192 consecutive error-free XLA steps."
+          ],
+          tech: [
+            "Cloud TPU VM: floramind-tpu-v6e (v6e-1, v2-alpha-tpuv6e, us-east1-d)",
+            "floramind_tpu/tpu/models.py (FloraMindUniversalVisionNet)",
+            "floramind_tpu/tpu/device_manager.py (TPUDeviceManager)"
+          ]
+        },
+        {
+          id: "tpu_temporal",
+          lane: "tpu",
+          color: "#a78bfa",
+          tag: "30-DAY SIMULATOR",
+          title: "📈 TPU Temporal Forecaster",
+          desc: "Day 1, 3, 7, 14, 30 Counterfactual Health & ALAP%",
+          metric: "398.7 seq/s · MAE 1.65",
+          fx: 802, fy: 312, fw: 215, fh: 112,
+          rx: 1095, ry: 410,
+          summary: "Transformer sequence forecaster trained on Cloud TPU v6e with fixed static temporal window T=8 + padding mask, generating probabilistic 30-day trajectories across 3 counterfactual grower interventions.",
+          metrics: [
+            { k: "Throughput", v: "398.7 seq/s (bf16)" },
+            { k: "Accuracy", v: "Temporal MAE = 1.65" },
+            { k: "Horizons", v: "Day 1, 3, 7, 14, 30" },
+            { k: "Scenarios", v: "3 Counterfactuals" }
+          ],
+          bullets: [
+            "Simulates Untreated Progression vs. Recommended IPM vs. Optimal Cultivation Control with uncertainty bands.",
+            "Conditioned live on VPD, temperature, humidity, soil moisture, adherence slider, and treatment start-day delay.",
+            "Always clearly badged as AI-SIMULATED PROBABILISTIC FORECAST (never confused with real observations)."
+          ],
+          tech: [
+            "floramind_tpu/tpu/models.py (FloraMindTemporalForecaster)",
+            "POST /api/v1/simulate",
+            "Studio 2 Interactive SVG Multi-Trajectory Simulator"
+          ]
+        },
+        {
+          id: "tpu_distill",
+          lane: "tpu",
+          color: "#a78bfa",
+          tag: "DISTILLATION & XPROF",
+          title: "⚡ TPU Distill & Continual Fit",
+          desc: "Teacher→Student KD · XProf · Live New Crop Head",
+          metric: "10.0× Smaller · 87.5% Agr",
+          fx: 802, fy: 512, fw: 215, fh: 112,
+          rx: 1045, ry: 635,
+          summary: "Distills the Cloud TPU ViT Teacher into the <1 MB LiteRT Edge Student via KL soft logits + 14×14 attention transfer, profiles MXU/HBM utilization via XProf, and runs live continual fine-tuning for new user crops.",
+          metrics: [
+            { k: "Compression", v: "10.0× Fewer Params" },
+            { k: "Distill Speed", v: "54.1 img/s (xla:0)" },
+            { k: "Profiler", v: "XProf Port 9012" },
+            { k: "Continual", v: "Live Species Head" }
+          ],
+          bullets: [
+            "Combines KL divergence (T=4.0), L2 14×14 attention map matching, cosine feature distillation, and Dice+BCE mask transfer.",
+            "Detaches XLA tensors cleanly to CPU FP32 before INT8/FP16 LiteRT export and SHA-256 verification.",
+            "POST /api/v1/species/register dynamically expands the species classifier head for custom regional crops."
+          ],
+          tech: [
+            "floramind_tpu/tpu/trainer.py (train_distillation, fine_tune_custom_species)",
+            "floramind_tpu/tpu/profiler_and_export.py",
+            "scripts/tpu_vm_remote_train.sh"
+          ]
+        },
+
+        // Tier 5: Agentic Botanical Intelligence & Safety
+        {
+          id: "agentic_orchestrator",
+          lane: "agentic",
+          color: "#f59e0b",
+          tag: "AGENTIC AI + RAG",
+          title: "🤖 5-Persona Agent & RAG",
+          desc: "Universal 350k+ Plant RAG + Gemini + 7-Lang Voice Chat",
+          metric: "3-Tier Open-World AI",
+          fx: 1065, fy: 112, fw: 215, fh: 112,
+          rx: 1300, ry: 175,
+          summary: "Coordinated 5-persona engineering architecture (AGENTS.md + 4 specialized skills) powering Universal Botanical RAG, Google Gemini Multimodal hybrid grounding, taxonomic family inheritance, and 7-language conversational guidance.",
+          metrics: [
+            { k: "Plant Scope", v: "350,000+ Open-World" },
+            { k: "Languages", v: "7 Lang + Voice Input" },
+            { k: "Grounding", v: "FAO + Cornell + ASPCA" },
+            { k: "Personas", v: "5 Specialist Agents" }
+          ],
+          bullets: [
+            "Never hard-rejects an unfamiliar plant: fuses TPU Symptom Primitives + OpenCV Biometrics + Taxonomic Family Inheritance + Gemini Multimodal.",
+            "Powers Studio 5 Multilingual Botanical Assistant (EN, ES, HI, BN, FR, AR, JA) with Web Speech voice capture.",
+            "Generates Farm Spatial Contagion Advisories & Beneficial Companion Planting synergy alerts."
+          ],
+          tech: [
+            "AGENTS.md & .agents/skills/ (4 Domain Skills)",
+            "floramind_tpu/intelligence/botanical_rag.py",
+            "POST /api/v1/assistant/chat"
+          ]
+        },
+        {
+          id: "medication_guide",
+          lane: "agentic",
+          color: "#f59e0b",
+          tag: "TREATMENT PROCESS",
+          title: "💊 Medication & Visual Guide",
+          desc: "1st/2nd-Line Dosage, Schedule, PHI + 5-Step Animated Canvas",
+          metric: "Actionable Field Guide",
+          fx: 1065, fy: 312, fw: 215, fh: 112,
+          rx: 1365, ry: 410,
+          summary: "Translates every diagnosis into structured, extension-verified 1st-Line and 2nd-Line medication protocols alongside a clickable 5-Step Animated Visual Process Guide directly inside Studio 1.",
+          metrics: [
+            { k: "Med Cards", v: "1st & 2nd-Line Agents" },
+            { k: "Dosage/PHI", v: "mL/L · Timing · PHI" },
+            { k: "Visual Guide", v: "5 Animated Steps" },
+            { k: "Categories", v: "8 Pathology Classes" }
+          ],
+          bullets: [
+            "Lists exact active ingredients (e.g., Bacillus subtilis QST 713, OMRI Copper Octanoate, Neem Oil, Chelated Mg/Fe), mixing ratios per liter, spray schedule, and Pre-Harvest Interval (PHI).",
+            "Interactive HTML5 canvas (#studio1ProcessCanvas) animates tool sterilization, pruning lower leaves, 45° underside spraying, drip/mulch barriers, root rescue, and Day 3/7/14 scouting.",
+            "Highlights exact Tools & Materials and ⚠️ Common Mistakes to Avoid for every step."
+          ],
+          tech: [
+            "botanical_rag.py (build_detailed_medication_and_visual_process)",
+            "frontend/app.js (renderMedicationAndVisualGuide, drawStudio1ProcessDiagram)",
+            "Studio 1 #medicationVisualGuideCard"
+          ]
+        },
+        {
+          id: "safety_guard",
+          lane: "agentic",
+          color: "#f59e0b",
+          tag: "SAFETY & CREDIBILITY",
+          title: "⚠️ Epistemic & Toxicity Gate",
+          desc: "Visual vs Lab Notice · Human, Child & Pet Toxicity",
+          metric: "Mandatory Guardrails",
+          fx: 1065, fy: 512, fw: 215, fh: 112,
+          rx: 1300, ry: 645,
+          summary: "Deterministic scientific credibility and agricultural safety envelope applied to every response—preventing dangerous mis-consumption, pet poisoning, or confusion between AI forecasts and real observations.",
+          metrics: [
+            { k: "Lab Notice", v: "Visual Assessment Only" },
+            { k: "Forecast Tag", v: "is_simulated_forecast" },
+            { k: "Pet Safety", v: "ASPCA Dogs & Cats" },
+            { k: "Consumption", v: "Never Consume Notice" }
+          ],
+          bullets: [
+            "Enforces is_confirmed_lab_diagnosis: false and displays differential look-alikes so growers verify high-stakes outbreaks via local extension labs.",
+            "Surfaces toxic compounds (e.g., Alpha-Tomatine, Calcium Oxalate Crystals) with explicit Human/Child/Dog/Cat safety protocols.",
+            "Strictly separates AI-Simulated Forecasts from Real Recorded Observations."
+          ],
+          tech: [
+            "floramind_tpu/intelligence/safety_guardrails.py",
+            "BotanicalSafetyAndSecurityGuard.build_safety_and_epistemic_envelope()",
+            "Verified across 6/6 automated pytest suites"
+          ]
+        },
+
+        // Tier 6: GCS Storage & Longitudinal Recovery Loop
+        {
+          id: "gcs_vault",
+          lane: "storage",
+          color: "#fb7185",
+          tag: "GOOGLE CLOUD STORAGE",
+          title: "🗄️ GCS Artifact Bucket",
+          desc: "TPU v6e Checkpoints, LiteRT Bundles & XProf JSON",
+          metric: "gs://...tpusprint-floramind",
+          fx: 1328, fy: 175, fw: 200, fh: 118,
+          rx: 1180, ry: 85,
+          summary: "Persistent Google Cloud Storage bucket syncing trained Cloud TPU v6e checkpoints, quantized LiteRT edge bundles, SHA-256 manifests, and real XProf/throughput benchmarks for reproducible Cloud Run serving.",
+          metrics: [
+            { k: "Bucket", v: "tpusprint-floramind" },
+            { k: "TPU Sync", v: "tpu_v6e_run/ Live" },
+            { k: "Integrity", v: "SHA-256 Manifests" },
+            { k: "Benchmarks", v: "192 XLA Steps Saved" }
+          ],
+          bullets: [
+            "Stores real Cloud TPU v6e Trillium trained checkpoints (Teacher Vision, Distilled Student, Temporal Forecaster).",
+            "Persists quantized INT8/FP16 LiteRT student packages for Flutter mobile and edge deployment.",
+            "Feeds verified Cloud TPU vs. GPU vs. Edge cost & carbon telemetry into Studio 6 Observatory."
+          ],
+          tech: [
+            "gs://my-project-45563-tpusprint-floramind/tpu_v6e_run/",
+            "artifacts/benchmarks/tpu_sprint_benchmarks.json",
+            "GET /api/v1/tpu/benchmarks"
+          ]
+        },
+        {
+          id: "farm_db_timelapse",
+          lane: "storage",
+          color: "#fb7185",
+          tag: "CLOSED-LOOP RECOVERY",
+          title: "🎬 Farm DB & Time-Lapse",
+          desc: "SQLite Plots · Contagion Map · Real Day 1→14 GIFs",
+          metric: "ΔALAP -33.6% · Verified",
+          fx: 1328, fy: 455, fw: 200, fh: 118,
+          rx: 1180, ry: 735,
+          summary: "Longitudinal persistence store tracking multi-plant farm plots, spatial contagion alerts, dated follow-up scans, ORB/RANSAC homography-aligned recovery GIFs, and Actual Recovery vs. Initial AI Forecast MAE validation.",
+          metrics: [
+            { k: "Database", v: "SQLite / PostgreSQL" },
+            { k: "Real Media", v: "Aligned Recovery GIF" },
+            { k: "Observation", v: "is_recorded_observation" },
+            { k: "Validation", v: "Forecast vs Actual" }
+          ],
+          bullets: [
+            "Logs Day 1 → Day 3 → Day 7 → Day 14 follow-up plant observations and treatment interventions.",
+            "Computes real observed ΔALAP % and ΔHealth recovery curves and overlays them against Day-1 AI predictions.",
+            "Feeds follow-up scans back into Capture to close the Detect → Predict → Remediate → Monitor → Recover loop!"
+          ],
+          tech: [
+            "floramind_tpu/api/store.py (SQLite Farm & Timeline Store)",
+            "GET /api/v1/plants & GET /api/v1/plants/{id}/timelapse",
+            "Studio 3 Recovery Time-Lapse & Studio 4 Farm Contagion Map"
+          ]
+        }
+      ];
+
+      const EDGES = [
+        // Inputs -> Edge & Cloud Run
+        { id: "e1",  from: "external_cam",       to: "live_canvas_hud",      color: "#38bdf8", arrow: "arrowCyan",    scenarios: ["all", "external_camera"] },
+        { id: "e2",  from: "prerecorded_video",  to: "live_canvas_hud",      color: "#38bdf8", arrow: "arrowCyan",    scenarios: ["all", "video_upload"] },
+        { id: "e3",  from: "still_photo",        to: "litert_edge",          color: "#38bdf8", arrow: "arrowCyan",    scenarios: ["all", "image_forecast", "recovery_loop"] },
+        { id: "e4",  from: "prerecorded_video",  to: "cloud_run_sec",        color: "#2dd4bf", arrow: "arrowEmerald", scenarios: ["all", "video_upload"] },
+
+        // Edge -> Cloud Run
+        { id: "e5",  from: "live_canvas_hud",    to: "cloud_run_sec",        color: "#10b981", arrow: "arrowEmerald", scenarios: ["all", "external_camera", "video_upload"] },
+        { id: "e6",  from: "litert_edge",        to: "cloud_run_sec",        color: "#10b981", arrow: "arrowEmerald", scenarios: ["all", "image_forecast", "recovery_loop"] },
+
+        // Cloud Run Internal & Outbound
+        { id: "e7",  from: "cloud_run_sec",      to: "cv_biometrics",        color: "#2dd4bf", arrow: "arrowEmerald", scenarios: ["all", "external_camera", "video_upload", "image_forecast", "recovery_loop"] },
+        { id: "e8",  from: "still_photo",        to: "microclimate_vpd",     color: "#38bdf8", arrow: "arrowCyan",    scenarios: ["all", "image_forecast"] },
+        { id: "e9",  from: "cv_biometrics",      to: "tpu_vision_teacher",   color: "#a78bfa", arrow: "arrowViolet",  scenarios: ["all", "external_camera", "video_upload", "image_forecast"] },
+        { id: "e10", from: "microclimate_vpd",   to: "tpu_temporal",         color: "#a78bfa", arrow: "arrowViolet",  scenarios: ["all", "image_forecast"] },
+
+        // Cloud TPU Pipeline
+        { id: "e11", from: "tpu_vision_teacher", to: "tpu_temporal",         color: "#a78bfa", arrow: "arrowViolet",  scenarios: ["all", "image_forecast", "tpu_storage"] },
+        { id: "e12", from: "tpu_vision_teacher", to: "tpu_distill",          color: "#a78bfa", arrow: "arrowViolet",  scenarios: ["all", "tpu_storage"] },
+        { id: "e13", from: "tpu_distill",        to: "litert_edge",          color: "#a78bfa", arrow: "arrowViolet",  scenarios: ["all", "tpu_storage"], curveBias: 155 },
+
+        // TPU -> Agentic RAG & Medication Guide
+        { id: "e14", from: "tpu_vision_teacher", to: "agentic_orchestrator", color: "#f59e0b", arrow: "arrowAmber",   scenarios: ["all", "external_camera", "video_upload", "image_forecast"] },
+        { id: "e15", from: "agentic_orchestrator", to: "medication_guide",   color: "#f59e0b", arrow: "arrowAmber",   scenarios: ["all", "external_camera", "video_upload", "image_forecast"] },
+        { id: "e16", from: "medication_guide",   to: "safety_guard",         color: "#f59e0b", arrow: "arrowAmber",   scenarios: ["all", "external_camera", "video_upload", "image_forecast"] },
+        { id: "e17", from: "tpu_temporal",       to: "safety_guard",         color: "#f59e0b", arrow: "arrowAmber",   scenarios: ["all", "image_forecast"] },
+
+        // Storage & Recovery Persistence
+        { id: "e18", from: "tpu_distill",        to: "gcs_vault",            color: "#fb7185", arrow: "arrowRose",    scenarios: ["all", "tpu_storage"], curveBias: -65 },
+        { id: "e19", from: "tpu_vision_teacher", to: "gcs_vault",            color: "#fb7185", arrow: "arrowRose",    scenarios: ["all", "tpu_storage"], curveBias: -90 },
+        { id: "e20", from: "safety_guard",       to: "farm_db_timelapse",    color: "#fb7185", arrow: "arrowRose",    scenarios: ["all", "image_forecast", "recovery_loop"] },
+        { id: "e21", from: "cv_biometrics",      to: "farm_db_timelapse",    color: "#fb7185", arrow: "arrowRose",    scenarios: ["all", "recovery_loop"], curveBias: 130 },
+
+        // Closed-Loop Feedback Return Arc (Day 3/7/14 Follow-up Recovery -> Capture)
+        { id: "e22", from: "farm_db_timelapse",  to: "still_photo",          color: "#fb7185", arrow: "arrowRose",    scenarios: ["all", "recovery_loop"], isFeedbackLoop: true }
+      ];
+
+      const SCENARIO_INFO = {
+        all: {
+          title: "Full Agentic Solution Flow",
+          narration: "All 6 layers active: Plug-and-Play Camera/Video/Photo Capture → Edge Live Overlay & LiteRT → Cloud Run FastAPI/OpenCV/VPD → Cloud TPU v6e Trillium → Agentic RAG & 5-Step Medication Guide → GCS Storage & Real Recovery Time-Lapse."
+        },
+        external_camera: {
+          title: "External USB Camera Live Flow",
+          narration: "External Camera (e.g. OsmoPocket4P / Logitech USB) streams at 40–60 FPS into Live Overlay HUD → Snapshot & Full Scan routes via Cloud Run Security & OpenCV → Cloud TPU v6e Vision → Agentic RAG → 5-Step Visual Medication Guide & Safety Gate."
+        },
+        video_upload: {
+          title: "Pre-Recorded Plant Video Tracking Flow",
+          narration: "Uploaded MP4/MOV/WebM video plays live in #liveVideoStage (with OpenCV codec fallback) while POST /api/v1/analyze/video extracts 6 keyframes, selects the hero frame, runs TPU v6e Vision, and updates on-video plain disease labels & medication cards."
+        },
+        image_forecast: {
+          title: "Still Photo + 30-Day Counterfactual Simulation Flow",
+          narration: "Leaf photo + Temp/RH/Soil IoT pass through LiteRT Edge confidence gating → Cloud Run EXIF scrub, OpenCV biometrics & Tetens VPD/DSV → Cloud TPU v6e Teacher + 30-Day Temporal Forecaster → Medication Plan + Epistemic Safety Gate → Farm DB."
+        },
+        tpu_storage: {
+          title: "Cloud TPU v6e Training, Distillation & GCS Storage Flow",
+          narration: "Native PyTorch 2.9 + TorchTPU (xla:0, bf16, 0 recompiles) trains Vision Teacher (63.8 img/s) & Temporal Forecaster (398.7 seq/s), distills 10× smaller LiteRT INT8 Edge Student, and syncs SHA-256 checkpoints & XProf telemetry to Google Cloud Storage."
+        },
+        recovery_loop: {
+          title: "Closed-Loop Recovery Monitoring & Time-Lapse Flow",
+          narration: "After applying the 5-step IPM medication guide, Day 3, 7, and 14 follow-up scans align onto Day 1 via OpenCV ORB + RANSAC homography, producing real recovery GIFs and validating actual ΔALAP% against Day-1 AI forecasts."
+        }
+      };
+
+      const state = {
+        viewMode: "flow", // "flow" | "mindmap"
+        scenario: "all",
+        selectedNodeId: "external_cam",
+        pulsesPlaying: true,
+        tourActive: false,
+        tourTimer: null,
+        tourIdx: 0,
+        zoom: 1,
+        panX: 0,
+        panY: 0,
+        dragging: false,
+        dragStartX: 0,
+        dragStartY: 0
+      };
+
+      const svg = document.getElementById("flowSvg");
+      const viewportGroup = document.getElementById("viewportGroup");
+      const lanesLayer = document.getElementById("lanesLayer");
+      const edgesLayer = document.getElementById("edgesLayer");
+      const packetsLayer = document.getElementById("packetsLayer");
+      const nodesLayer = document.getElementById("nodesLayer");
+
+      const nodeMap = Object.fromEntries(NODES.map((n) => [n.id, n]));
+      let packetObjects = [];
+
+      function svgEl(tag, attrs = {}) {
+        const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+        Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, String(v)));
+        return el;
+      }
+
+      function getNodeGeometry(node) {
+        if (state.viewMode === "flow") {
+          return { x: node.fx, y: node.fy, w: node.fw, h: node.fh, cx: node.fx + node.fw / 2, cy: node.fy + node.fh / 2 };
+        }
+        const w = 186;
+        const h = 84;
+        return { x: node.rx - w / 2, y: node.ry - h / 2, w, h, cx: node.rx, cy: node.ry };
+      }
+
+      function computeEdgePath(edge) {
+        const a = getNodeGeometry(nodeMap[edge.from]);
+        const b = getNodeGeometry(nodeMap[edge.to]);
+
+        if (edge.isFeedbackLoop && state.viewMode === "flow") {
+          const sx = a.cx;
+          const sy = a.y + a.h;
+          const ex = b.cx;
+          const ey = b.y + b.h;
+          const bottomY = 786;
+          return `M ${sx} ${sy} C ${sx} ${bottomY}, ${ex} ${bottomY}, ${ex} ${ey}`;
+        }
+
+        if (state.viewMode === "mindmap") {
+          const mx = (a.cx + b.cx) / 2;
+          const my = (a.cy + b.cy) / 2 - 24;
+          return `M ${a.cx} ${a.cy} Q ${mx} ${my} ${b.cx} ${b.cy}`;
+        }
+
+        // Flow pipeline connections
+        const sameColumn = Math.abs(a.cx - b.cx) < 40;
+        if (sameColumn) {
+          const goingDown = b.cy > a.cy;
+          const sx = a.cx;
+          const sy = goingDown ? a.y + a.h : a.y;
+          const ex = b.cx;
+          const ey = goingDown ? b.y : b.y + b.h;
+          return `M ${sx} ${sy} L ${ex} ${ey}`;
+        }
+
+        const goingRight = b.cx > a.cx;
+        const sx = goingRight ? a.x + a.w : a.x;
+        const sy = a.cy;
+        const ex = goingRight ? b.x : b.x + b.w;
+        const ey = b.cy;
+        const dx = Math.abs(ex - sx) * 0.45;
+        const bias = edge.curveBias || 0;
+
+        if (!goingRight) {
+          // Back-edge (e.g., TPU Distillation -> LiteRT Edge) routed cleanly along bottom arc
+          const midY = Math.max(a.y + a.h, b.y + b.h) + 64;
+          return `M ${a.cx} ${a.y + a.h} C ${a.cx} ${midY}, ${b.cx} ${midY}, ${b.cx} ${b.y + b.h}`;
+        }
+
+        return `M ${sx} ${sy} C ${sx + dx} ${sy + bias * 0.4}, ${ex - dx} ${ey + bias * 0.4}, ${ex} ${ey}`;
+      }
+
+      function renderDiagram() {
+        lanesLayer.innerHTML = "";
+        edgesLayer.innerHTML = "";
+        packetsLayer.innerHTML = "";
+        nodesLayer.innerHTML = "";
+        packetObjects = [];
+
+        // 1. Render Swimlanes (Flow mode) or Central Hub Aura (Mindmap mode)
+        if (state.viewMode === "flow") {
+          LANES.forEach((lane) => {
+            const g = svgEl("g");
+            g.appendChild(svgEl("rect", {
+              class: "lane-rect",
+              x: lane.x,
+              y: lane.y,
+              width: lane.w,
+              height: lane.h,
+              stroke: lane.color,
+              "stroke-opacity": 0.34
+            }));
+            const headerBar = svgEl("rect", {
+              x: lane.x,
+              y: lane.y,
+              width: lane.w,
+              height: 54,
+              rx: 16,
+              fill: lane.color,
+              "fill-opacity": 0.11
+            });
+            g.appendChild(headerBar);
+
+            const t = svgEl("text", { class: "lane-title", x: lane.x + 14, y: lane.y + 24, fill: lane.color });
+            t.textContent = lane.title;
+            g.appendChild(t);
+
+            const sub = svgEl("text", { class: "lane-sub", x: lane.x + 14, y: lane.y + 42 });
+            sub.textContent = lane.sub;
+            g.appendChild(sub);
+            lanesLayer.appendChild(g);
+          });
+
+          // Closed-loop feedback label at bottom
+          const loopLbl = svgEl("text", {
+            x: 780,
+            y: 804,
+            "text-anchor": "middle",
+            fill: "#fda4af",
+            "font-size": "11",
+            "font-weight": "700",
+            "letter-spacing": "0.04em"
+          });
+          loopLbl.textContent = "⟲ CLOSED-LOOP AGRICULTURAL FEEDBACK: Day 3, 7 & 14 Follow-Up Photos → ORB Homography Alignment → Real Recovery Validation";
+          lanesLayer.appendChild(loopLbl);
+        } else {
+          // Radial Mindmap Hub rings
+          [165, 310, 470].forEach((r) => {
+            lanesLayer.appendChild(svgEl("circle", {
+              cx: 780, cy: 410, r,
+              fill: "none",
+              stroke: "rgba(16, 185, 129, 0.13)",
+              "stroke-dasharray": "5 6"
+            }));
+          });
+          // Central Mindmap Hub badge
+          const hub = svgEl("g");
+          hub.appendChild(svgEl("circle", {
+            cx: 780, cy: 410, r: 58,
+            fill: "rgba(6, 26, 19, 0.96)",
+            stroke: "#10b981",
+            "stroke-width": 2.6
+          }));
+          const ht = svgEl("text", { x: 780, y: 405, "text-anchor": "middle", fill: "#ecfdf5", "font-size": "13", "font-weight": "800" });
+          ht.textContent = "FloraMind TPU";
+          const hs = svgEl("text", { x: 780, y: 423, "text-anchor": "middle", fill: "#38bdf8", "font-size": "9.5", "font-weight": "700" });
+          hs.textContent = "Agentic Solution Hub";
+          hub.appendChild(ht);
+          hub.appendChild(hs);
+          lanesLayer.appendChild(hub);
+        }
+
+        // 2. Render Edges + Animated Glowing Data Packets
+        const activeNodeSet = new Set();
+        EDGES.forEach((edge) => {
+          const isMatch = state.scenario === "all" || edge.scenarios.includes(state.scenario);
+          if (isMatch) {
+            activeNodeSet.add(edge.from);
+            activeNodeSet.add(edge.to);
+          }
+
+          const d = computeEdgePath(edge);
+          const path = svgEl("path", {
+            id: edge.id,
+            d,
+            class: `edge-path ${edge.isFeedbackLoop ? "feedback-dash" : "animated-dash"} ${isMatch ? "" : "dimmed"}`,
+            stroke: edge.color,
+            "stroke-width": isMatch ? (state.scenario === "all" ? 2.1 : 3.0) : 1.3,
+            "stroke-opacity": isMatch ? 0.85 : 0.14,
+            "marker-end": `url(#${edge.arrow})`
+          });
+          edgesLayer.appendChild(path);
+
+          // Spawn 1–2 luminous packets per active edge
+          const count = isMatch && state.scenario !== "all" ? 2 : 1;
+          for (let i = 0; i < count; i++) {
+            const dot = svgEl("circle", {
+              r: isMatch && state.scenario !== "all" ? 4.4 : 3.4,
+              fill: edge.color,
+              filter: "url(#glowPacket)",
+              class: `packet-dot ${isMatch ? "" : "dimmed"}`
+            });
+            packetsLayer.appendChild(dot);
+            packetObjects.push({
+              dot,
+              path,
+              offset: (i / count) + Math.random() * 0.25,
+              speed: edge.isFeedbackLoop ? 0.0022 : 0.0044 + Math.random() * 0.0018,
+              active: isMatch
+            });
+          }
+        });
+
+        // 3. Render Interactive Component Nodes
+        NODES.forEach((node) => {
+          const gBox = getNodeGeometry(node);
+          const isActive = state.scenario === "all" || activeNodeSet.has(node.id);
+          const isSelected = state.selectedNodeId === node.id;
+
+          const g = svgEl("g", {
+            class: `node-group ${isActive ? "" : "dimmed"} ${isSelected ? "selected" : ""}`,
+            "data-node-id": node.id
+          });
+
+          g.appendChild(svgEl("rect", {
+            class: "node-card",
+            x: gBox.x,
+            y: gBox.y,
+            width: gBox.w,
+            height: gBox.h,
+            stroke: node.color
+          }));
+
+          // Top Accent Bar
+          g.appendChild(svgEl("rect", {
+            x: gBox.x + 1,
+            y: gBox.y + 1,
+            width: gBox.w - 2,
+            height: 4,
+            rx: 2,
+            fill: node.color,
+            "fill-opacity": 0.9
+          }));
+
+          const tagEl = svgEl("text", {
+            class: "node-tag",
+            x: gBox.x + 11,
+            y: gBox.y + 20,
+            fill: node.color
+          });
+          tagEl.textContent = node.tag;
+          g.appendChild(tagEl);
+
+          const titleEl = svgEl("text", {
+            class: "node-title",
+            x: gBox.x + 11,
+            y: gBox.y + 39
+          });
+          titleEl.textContent = node.title;
+          g.appendChild(titleEl);
+
+          // Wrap description neatly across 2 lines in Flow mode (1 line in Mindmap mode)
+          const maxLen = state.viewMode === "flow" ? 31 : 27;
+          const words = node.desc.split(" ");
+          let line1 = "";
+          let line2 = "";
+          words.forEach((wd) => {
+            if ((line1 + " " + wd).trim().length <= maxLen) {
+              line1 = (line1 + " " + wd).trim();
+            } else if ((line2 + " " + wd).trim().length <= maxLen) {
+              line2 = (line2 + " " + wd).trim();
+            }
+          });
+
+          const d1 = svgEl("text", { class: "node-desc", x: gBox.x + 11, y: gBox.y + 56 });
+          d1.textContent = line1;
+          g.appendChild(d1);
+
+          if (state.viewMode === "flow" && line2) {
+            const d2 = svgEl("text", { class: "node-desc", x: gBox.x + 11, y: gBox.y + 70 });
+            d2.textContent = line2;
+            g.appendChild(d2);
+          }
+
+          // Metric Pill at bottom of card
+          const pillY = state.viewMode === "flow" ? gBox.y + gBox.h - 24 : gBox.y + gBox.h - 19;
+          g.appendChild(svgEl("rect", {
+            x: gBox.x + 10,
+            y: pillY,
+            width: gBox.w - 20,
+            height: 16,
+            rx: 5,
+            fill: node.color,
+            "fill-opacity": 0.14
+          }));
+          const mEl = svgEl("text", {
+            class: "node-metric",
+            x: gBox.x + 16,
+            y: pillY + 11.5,
+            fill: node.color
+          });
+          mEl.textContent = node.metric;
+          g.appendChild(mEl);
+
+          g.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectNode(node.id);
+          });
+
+          nodesLayer.appendChild(g);
+        });
+
+        applyTransform();
+      }
+
+      function selectNode(nodeId) {
+        const node = nodeMap[nodeId];
+        if (!node) return;
+        state.selectedNodeId = nodeId;
+
+        document.querySelectorAll(".node-group").forEach((el) => {
+          el.classList.toggle("selected", el.getAttribute("data-node-id") === nodeId);
+        });
+
+        const kicker = document.getElementById("inspKicker");
+        kicker.textContent = node.tag;
+        kicker.style.color = node.color;
+        document.getElementById("inspTitle").textContent = node.title;
+        document.getElementById("inspSummary").textContent = node.summary;
+
+        const metricsEl = document.getElementById("inspMetrics");
+        metricsEl.innerHTML = node.metrics
+          .map((m) => `<div class="metric-chip"><span>${m.k}</span><strong>${m.v}</strong></div>`)
+          .join("");
+
+        document.getElementById("inspBullets").innerHTML = node.bullets.map((b) => `<li>${b}</li>`).join("");
+        document.getElementById("inspTech").innerHTML = node.tech.map((t) => `<li><code>${t}</code></li>`).join("");
+
+        // Connected upstream & downstream nodes
+        const neighbors = [];
+        EDGES.forEach((e) => {
+          if (e.from === nodeId) neighbors.push({ dir: "→", id: e.to });
+          if (e.to === nodeId) neighbors.push({ dir: "←", id: e.from });
+        });
+        const unique = [];
+        const seen = new Set();
+        neighbors.forEach((nb) => {
+          const key = nb.dir + nb.id;
+          if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(nb);
+          }
+        });
+
+        const connEl = document.getElementById("inspConnections");
+        connEl.innerHTML = "";
+        unique.forEach((nb) => {
+          const target = nodeMap[nb.id];
+          if (!target) return;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "jump-chip";
+          btn.textContent = `${nb.dir} ${target.title}`;
+          btn.addEventListener("click", () => selectNode(target.id));
+          connEl.appendChild(btn);
+        });
+
+        if (state.tourActive) {
+          document.getElementById("narratorBar").innerHTML =
+            `<strong>Auto-Tour (${state.tourIdx + 1}/${NODES.length}) — ${node.title}:</strong> ${node.summary}`;
+        }
+      }
+
+      function setScenario(scenarioKey) {
+        state.scenario = scenarioKey;
+        document.querySelectorAll(".scenario-pill").forEach((p) => {
+          p.classList.toggle("active", p.getAttribute("data-scenario") === scenarioKey);
+        });
+        const info = SCENARIO_INFO[scenarioKey] || SCENARIO_INFO.all;
+        document.getElementById("narratorBar").innerHTML = `<strong>${info.title}:</strong> ${info.narration}`;
+        renderDiagram();
+
+        // Select the lead node for the selected scenario
+        const leadMap = {
+          all: "external_cam",
+          external_camera: "external_cam",
+          video_upload: "prerecorded_video",
+          image_forecast: "still_photo",
+          tpu_storage: "tpu_vision_teacher",
+          recovery_loop: "farm_db_timelapse"
+        };
+        selectNode(leadMap[scenarioKey] || "external_cam");
+      }
+
+      function animatePackets() {
+        if (state.pulsesPlaying) {
+          packetObjects.forEach((p) => {
+            if (!p.active) return;
+            p.offset = (p.offset + p.speed) % 1;
+            const len = p.path.getTotalLength();
+            const pt = p.path.getPointAtLength(p.offset * len);
+            p.dot.setAttribute("cx", pt.x.toFixed(1));
+            p.dot.setAttribute("cy", pt.y.toFixed(1));
+          });
+        }
+        requestAnimationFrame(animatePackets);
+      }
+
+      function applyTransform() {
+        viewportGroup.setAttribute("transform", `translate(${state.panX}, ${state.panY}) scale(${state.zoom})`);
+      }
+
+      function toggleAutoTour() {
+        const btn = document.getElementById("btnAutoTour");
+        state.tourActive = !state.tourActive;
+        btn.classList.toggle("active", state.tourActive);
+        btn.textContent = state.tourActive ? "⏹ Stop Tour" : "▶ Auto-Guided Tour";
+        if (state.tourTimer) {
+          clearInterval(state.tourTimer);
+          state.tourTimer = null;
+        }
+        if (state.tourActive) {
+          state.tourIdx = 0;
+          selectNode(NODES[0].id);
+          state.tourTimer = setInterval(() => {
+            state.tourIdx = (state.tourIdx + 1) % NODES.length;
+            selectNode(NODES[state.tourIdx].id);
+          }, 3200);
+        } else {
+          const info = SCENARIO_INFO[state.scenario] || SCENARIO_INFO.all;
+          document.getElementById("narratorBar").innerHTML = `<strong>${info.title}:</strong> ${info.narration}`;
+        }
+      }
+
+      // Bind Toolbar & Scenario Controls
+      document.getElementById("btnViewFlow").addEventListener("click", () => {
+        state.viewMode = "flow";
+        document.getElementById("btnViewFlow").classList.add("active");
+        document.getElementById("btnViewMindmap").classList.remove("active");
+        renderDiagram();
+      });
+      document.getElementById("btnViewMindmap").addEventListener("click", () => {
+        state.viewMode = "mindmap";
+        document.getElementById("btnViewMindmap").classList.add("active");
+        document.getElementById("btnViewFlow").classList.remove("active");
+        renderDiagram();
+      });
+      document.getElementById("btnAutoTour").addEventListener("click", toggleAutoTour);
+      document.getElementById("btnTogglePulse").addEventListener("click", (e) => {
+        state.pulsesPlaying = !state.pulsesPlaying;
+        e.target.textContent = state.pulsesPlaying ? "⏸ Pause Pulses" : "▶ Resume Pulses";
+      });
+      document.getElementById("btnZoomIn").addEventListener("click", () => {
+        state.zoom = Math.min(2.2, +(state.zoom + 0.14).toFixed(2));
+        applyTransform();
+      });
+      document.getElementById("btnZoomOut").addEventListener("click", () => {
+        state.zoom = Math.max(0.55, +(state.zoom - 0.14).toFixed(2));
+        applyTransform();
+      });
+      document.getElementById("btnResetView").addEventListener("click", () => {
+        state.zoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        applyTransform();
+      });
+
+      document.querySelectorAll(".scenario-pill").forEach((pill) => {
+        pill.addEventListener("click", () => setScenario(pill.getAttribute("data-scenario")));
+      });
+
+      // Pan & Wheel Zoom
+      const stage = document.getElementById("canvasStage");
+      stage.addEventListener("mousedown", (e) => {
+        state.dragging = true;
+        state.dragStartX = e.clientX - state.panX;
+        state.dragStartY = e.clientY - state.panY;
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!state.dragging) return;
+        state.panX = e.clientX - state.dragStartX;
+        state.panY = e.clientY - state.dragStartY;
+        applyTransform();
+      });
+      window.addEventListener("mouseup", () => { state.dragging = false; });
+      stage.addEventListener("wheel", (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 0.08 : -0.08;
+        state.zoom = Math.max(0.55, Math.min(2.2, +(state.zoom + delta).toFixed(2)));
+        applyTransform();
+      }, { passive: false });
+
+      // Initialize
+      renderDiagram();
+      selectNode("external_cam");
+      requestAnimationFrame(animatePackets);
+    })();
+  </script>
+</body>
+</html>

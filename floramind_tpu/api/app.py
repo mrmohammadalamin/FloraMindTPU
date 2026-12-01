@@ -270,6 +270,14 @@ async def serve_interactive_mindmap() -> Response:
     raise HTTPException(status_code=404, detail="Interactive mindmap not found")
 
 
+@app.get("/architecture", response_class=HTMLResponse)
+async def serve_solution_workflow_mindmap() -> Response:
+    arch_file = ROOT_DIR / "docs" / "architecture" / "floramind_tpu_solution_workflow_mindmap.html"
+    if arch_file.exists():
+        return HTMLResponse(content=arch_file.read_text(encoding="utf-8"))
+    raise HTTPException(status_code=404, detail="Solution workflow mindmap not found")
+
+
 @app.get("/api/v1/health")
 async def health_check() -> Dict[str, Any]:
     hw = device_manager.get_hardware_metadata()

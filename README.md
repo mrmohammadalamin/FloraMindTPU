@@ -8,7 +8,8 @@
 <p align="center">
   <a href="https://floramind-tpu-641464845391.us-central1.run.app"><img src="https://img.shields.io/badge/Live_Demo-Google_Cloud_Run-10b981?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Live Demo"/></a>
   <a href="https://floramind-tpu-641464845391.us-central1.run.app/docs"><img src="https://img.shields.io/badge/API_Docs-FastAPI_Swagger-38bdf8?style=for-the-badge&logo=fastapi&logoColor=white" alt="Swagger Docs"/></a>
-  <a href="https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html"><img src="https://img.shields.io/badge/Interactive-Animated_Mindmap-a78bfa?style=for-the-badge" alt="Interactive Mindmap"/></a>
+  <a href="https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html"><img src="https://img.shields.io/badge/Interactive-Working_Flow_Mindmap-10b981?style=for-the-badge" alt="Interactive Working-Flow Mindmap"/></a>
+  <a href="https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html"><img src="https://img.shields.io/badge/Interactive-Radial_Mindmap-a78bfa?style=for-the-badge" alt="Interactive Radial Mindmap"/></a>
   <img src="https://img.shields.io/badge/Trained_On-Cloud_TPU_v6e_Trillium_(xla:0)-4285F4?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Cloud TPU v6e"/>
   <img src="https://img.shields.io/badge/PyTorch_2.9_+_TorchTPU-0_XLA_Recompiles-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch TorchTPU"/>
   <img src="https://img.shields.io/badge/Cloud_Cost_Saved-91.6%25_vs_A100_GPU-f59e0b?style=for-the-badge" alt="Cost Optimization"/>
@@ -22,7 +23,9 @@
 | :--- | :--- |
 | 🌐 **Live Production 6-Studio Web / PWA Demo** | **https://floramind-tpu-641464845391.us-central1.run.app** |
 | 📘 **Live Interactive OpenAPI / Swagger Docs** | **https://floramind-tpu-641464845391.us-central1.run.app/docs** |
-| 🧠 **Interactive Animated Architecture Mindmap** | **[Launch Live Mindmap (GitHub Pages)](https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html)** · Local: [`docs/floramind_tpu_interactive_mindmap.html`](docs/floramind_tpu_interactive_mindmap.html) |
+| 🌊 **Interactive Animated Working-Flow Mindmap** | **[Launch Live Working-Flow Mindmap (GitHub Pages)](https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html)** · [Cloud Run `/architecture`](https://floramind-tpu-641464845391.us-central1.run.app/architecture) · [`docs/architecture/floramind_tpu_solution_workflow_mindmap.html`](docs/architecture/floramind_tpu_solution_workflow_mindmap.html) |
+| 🏗️ **Solution Architecture & Working-Flow Doc** | [`docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md`](docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md) |
+| 🧠 **Interactive Radial Mindmap** | **[Launch Radial Mindmap (GitHub Pages)](https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html)** · Local: [`docs/floramind_tpu_interactive_mindmap.html`](docs/floramind_tpu_interactive_mindmap.html) |
 | 🎬 **3-Minute Sprint Video Demo Script** | [`docs/VIDEO_DEMO_SCRIPT.md`](docs/VIDEO_DEMO_SCRIPT.md) *(Embed your YouTube/Loom demo link below!)* |
 | ✍️ **Medium Technical Article & Engineering Story** | [`docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md`](docs/MEDIUM_ARTICLE_FLORAMIND_TPU.md) |
 | 📚 **End-to-End Architecture & Dev Tutorial** | [`docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md`](docs/TUTORIAL_AND_ARCHITECTURE_GUIDE.md) |
@@ -101,40 +104,54 @@ Most plant-scanner apps stop at returning a single species name or static diseas
 
 ---
 
-## 3. Interactive Animated Mindmap & Architecture Diagrams
+## 3. Interactive Animated Working-Flow Mindmap & Solution Architecture
 
-> 👉 **[Open the Interactive Animated Mindmap Live](https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html)** (click any node to inspect metrics, toggle **Auto-Tour**, pan/zoom, and watch live dataflow pulses across all Cloud TPU, Vision, Forecaster, RAG, and LiteRT components — source in [`docs/floramind_tpu_interactive_mindmap.html`](docs/floramind_tpu_interactive_mindmap.html)).
+> 👉 **[Launch the Interactive Animated Agentic Solution Working-Flow Mindmap](https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html)** *(also live on Cloud Run at [`/architecture`](https://floramind-tpu-641464845391.us-central1.run.app/architecture) — full architecture specification in [`docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md`](docs/architecture/SOLUTION_ARCHITECTURE_AND_WORKFLOW.md))*
+>
+> Switch between **🌊 Working-Flow Pipeline** and **🧠 Radial Mindmap**, trace individual real-world paths (**🔌 External USB Camera Live Flow**, **🎬 Pre-Recorded Video Tracking Flow**, **📸 Still Photo + 30-Day Simulation Flow**, **🧠 Cloud TPU v6e & GCS Storage Flow**, **🔁 Closed-Loop Recovery Flow**), click any of the **16 components** to inspect its verified metrics/APIs, or click **▶ Auto-Guided Tour**.
 
-### 3.1 Project Mindmap
+[![FloraMind TPU — Interactive Animated Agentic Solution Architecture & Working-Flow Mindmap](docs/architecture/solution_workflow_mindmap_preview.png)](https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html)
+
+*(Also available: [Standalone Radial Architecture Mindmap](https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html) in [`docs/floramind_tpu_interactive_mindmap.html`](docs/floramind_tpu_interactive_mindmap.html).)*
+
+### 3.1 Overall Agentic Solution Working-Flow Mindmap
 
 ```mermaid
 mindmap
-  root((FloraMind TPU))
-    Google Cloud TPU v6e Trillium
-      PyTorch 2.9 + TorchTPU PJRT
-      bfloat16 MXU Mixed Precision
-      Static Shapes & Bucketed Batching
-      XProf Profiler Port 9012
-      0 XLA Recompilations
-    3-Model Custom Neural Suite
-      FloraMindUniversalVisionNet Teacher
-      FloraMindLiteRTStudentNet Edge
-      FloraMindTemporalForecaster 30-Day
-      On-Demand Continual Head Fine-Tuning
-    Universal Any-Plant 3-Tier Engine
-      16 Anchor Species + 9 Symptom Primitives
-      OpenCV ExG, VARI, GLI, ALAP Biometrics
-      Universal RAG + Google Gemini Multimodal
-    Closed-Loop Recovery & Simulation
-      30-Day Counterfactual Simulator
-      ORB + RANSAC Homography Alignment
-      Real Recovery GIF Time-Lapse
-      Forecast vs Actual MAE Validation
-    Cloud-to-Edge Production Stack
-      FastAPI Gateway + Security Middleware
-      6-Studio Mobile-First Web PWA
-      Flutter LiteRT Edge Client
-      Google Cloud Run + Cloud Storage
+  root((FloraMind TPU Agentic Solution))
+    1. Multi-Modal Capture
+      External USB & Action Cameras (OsmoPocket4P, Logitech, Rear Mobile)
+      Built-in & Virtual Cameras (Hot-Plug devicechange + Auto External Priority)
+      Pre-Recorded Plant Videos (MP4, MOV, WebM, AVI up to 50 MB)
+      Still Photos + Microclimate & Soil IoT Telemetry
+    2. Edge & Live Detection
+      Live Running Video & Camera Canvas HUD (40-60 FPS)
+      Plain Disease & Symptom Boxes + Pinned Action Strip
+      Auto OpenCV Codec Fallback (mp4v & HEVC MOV)
+      LiteRT INT8 Student (<1 MB, 76% Offline, $0 Cloud Cost)
+    3. Google Cloud Run Gateway
+      FastAPI Microservice (floramind-tpu, us-central1, HTTPS)
+      Magic-Byte Validation, EXIF GPS Scrub & SHA-256 Integrity
+      PlantVideoTrackingEngine (6-Keyframe Stability & Hero Picker)
+      LeafBiometrics (ExG, VARI, GLI, ALAP%) & ORB Homography
+      Tetens VPD (kPa) & Tom-Cast Fungal DSV Physics
+    4. Google Cloud TPU v6e Trillium
+      PyTorch 2.9 + TorchTPU PJRT (xla:0, bfloat16, 0 Recompiles)
+      FloraMindUniversalVisionNet Teacher (63.8 img/s, 4 Multi-Task Heads)
+      FloraMindTemporalForecaster (398.7 seq/s, MAE 1.65, Day 1-30)
+      Teacher-to-Student Distillation (10x Smaller) & XProf Profiler
+      On-Demand Continual Custom Species Head Fine-Tuning
+    5. Agentic Botanical RAG & Safety
+      5-Persona Workspace Architecture (AGENTS.md + 4 Modular Skills)
+      Universal 350k+ Open-World Plant RAG + Gemini Multimodal
+      Extension-Verified 1st & 2nd-Line Medication Dosage & PHI Cards
+      Interactive 5-Step Animated Visual Treatment Process Guide
+      Mandatory Epistemic, Non-Diagnosis & Human/Child/Pet Toxicity Gate
+    6. GCS Storage & Recovery Loop
+      GCS Bucket (gs://my-project-45563-tpusprint-floramind)
+      TPU Checkpoints, LiteRT Edge Bundles & XProf Benchmark JSON
+      SQLite Multi-Plant Farm Plots & Spatial Contagion Map
+      Homography-Aligned Day 1-14 Real Recovery GIFs & Forecast MAE Validation
 ```
 
 ### 3.2 End-to-End Cloud-to-Edge System Architecture
@@ -294,7 +311,11 @@ FloraMindTPU/
 │   ├── tpu_vm_remote_train.sh                      # Remote TPU v6e Trillium setup & GCS artifact sync script
 │   └── deploy_to_gcp_tpu.ps1                       # Windows PowerShell GCP TPU & Cloud Run automation script
 ├── docs/
-│   ├── floramind_tpu_interactive_mindmap.html      # Standalone interactive animated architecture mindmap
+│   ├── architecture/
+│   │   ├── floramind_tpu_solution_workflow_mindmap.html  # Interactive animated 6-layer agentic working-flow mindmap
+│   │   ├── SOLUTION_ARCHITECTURE_AND_WORKFLOW.md         # Full solution architecture & working-flow document
+│   │   └── solution_workflow_mindmap_preview.png         # Verified preview screenshot of working-flow mindmap
+│   ├── floramind_tpu_interactive_mindmap.html      # Standalone interactive animated radial mindmap
 │   ├── MEDIUM_ARTICLE_FLORAMIND_TPU.md             # Publication-ready Medium technical article & build story
 │   ├── VIDEO_DEMO_SCRIPT.md                        # Shot-by-shot 3-minute TPU Sprint video narration script
 │   ├── TUTORIAL_AND_ARCHITECTURE_GUIDE.md          # Complete 8-module architecture & development tutorial
@@ -316,7 +337,7 @@ python scripts/train_and_benchmark_tpu.py
 python -m pytest -v
 python -m uvicorn floramind_tpu.api.app:app --host 0.0.0.0 --port 8000
 ```
-Open `http://127.0.0.1:8000` (and `http://127.0.0.1:8000/mindmap` for the interactive mindmap).
+Open `http://127.0.0.1:8000` (and `http://127.0.0.1:8000/architecture` for the interactive working-flow mindmap or `http://127.0.0.1:8000/mindmap` for the radial mindmap).
 
 ### 2. Train Natively on Google Cloud TPU v6e Trillium (`xla:0`)
 ```bash
