@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Building FloraMind TPU: A Complete Step-by-Step Guide to an Agentic Cloud-to-Edge Plant Intelligence Platform on Google Cloud TPU v6e Trillium, PyTorch (TorchTPU), LiteRT &amp; Cloud Run</title>
-  <meta name="description" content="How we designed, architected, trained, distilled, debugged, and deployed FloraMind TPU on Google Cloud TPU v6e Trillium with PyTorch (torch_xla PJRT), LiteRT, Gemini RAG, Plug-and-Play External Cameras, and Google Cloud Run — with 0 XLA recompilations and 91.6% lower inference cost." />
-  <meta property="og:title" content="Building FloraMind TPU on Google Cloud TPU v6e Trillium with PyTorch (TorchTPU) &amp; LiteRT" />
-  <meta property="og:description" content="Complete 8-step engineering tutorial, overall 6-layer agentic architecture, interactive animated working-flow mindmap, TPU framework function deep-dive, and 8 real challenges solved." />
+  <title>From Beginner to Production: Building FloraMind TPU — Complete Step-by-Step Guide to Google Cloud TPU v6e Trillium, PyTorch (TorchTPU), LiteRT, Gemini RAG &amp; Cloud Run</title>
+  <meta name="description" content="A complete beginner-to-production masterclass: understand how Google Cloud TPUs and every PyTorch torch_xla function work, design a 6-layer agentic architecture, train and distill 3 custom models with 0 XLA recompilations, wire plug-and-play external USB cameras, and deploy globally on Google Cloud Run." />
+  <meta property="og:title" content="From Beginner to Production: Building FloraMind TPU on Google Cloud TPU v6e Trillium" />
+  <meta property="og:description" content="Learn Google Cloud TPU 101, every TorchTPU (torch_xla) function with real code, 3-model custom training &amp; LiteRT distillation, 6-layer interactive working-flow mindmap, and 8 real challenges solved." />
   <meta property="og:image" content="https://raw.githubusercontent.com/mrmohammadalamin/FloraMindTPU/main/docs/architecture/solution_workflow_mindmap_preview.png" />
   <meta property="og:type" content="article" />
   <style>
@@ -21,6 +21,7 @@
       --accent: #059669;
       --accent-soft: #ecfdf5;
       --cyan: #0284c7;
+      --violet: #7c3aed;
       --code-bg: #0f172a;
       --code-text: #e2e8f0;
       --quote-bg: #f0fdf4;
@@ -39,6 +40,7 @@
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.14);
       --cyan: #38bdf8;
+      --violet: #a78bfa;
       --code-bg: #020806;
       --code-text: #e2e8f0;
       --quote-bg: rgba(16, 185, 129, 0.1);
@@ -52,12 +54,11 @@
       font-family: Charter, Georgia, Cambria, "Times New Roman", Times, serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.74;
+      line-height: 1.75;
       font-size: 18px;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Reading Progress Bar */
     #readingProgress {
       position: fixed;
       top: 0;
@@ -69,7 +70,6 @@
       transition: width 0.08s linear;
     }
 
-    /* Top Utility Nav (excluded from Medium semantic <article>) */
     .top-bar {
       position: sticky;
       top: 0;
@@ -117,10 +117,7 @@
       transition: all 0.16s ease;
     }
 
-    .pill-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .pill-btn:hover { border-color: var(--accent); color: var(--accent); }
 
     .pill-btn.primary {
       background: linear-gradient(135deg, #10b981, #0284c7);
@@ -128,16 +125,12 @@
       border-color: transparent;
     }
 
-    .pill-btn.primary:hover {
-      opacity: 0.92;
-      color: #ffffff;
-    }
+    .pill-btn.primary:hover { opacity: 0.92; color: #ffffff; }
 
-    /* Main Medium-Style Article Container */
     article.medium-article {
-      max-width: 820px;
+      max-width: 840px;
       margin: 0 auto;
-      padding: 42px 24px 90px;
+      padding: 42px 24px 96px;
     }
 
     .kicker {
@@ -152,7 +145,7 @@
 
     h1 {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: clamp(1.9rem, 4vw, 2.65rem);
+      font-size: clamp(1.9rem, 4vw, 2.6rem);
       line-height: 1.18;
       font-weight: 900;
       letter-spacing: -0.02em;
@@ -162,18 +155,17 @@
 
     .subtitle {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 1.15rem;
-      line-height: 1.5;
+      font-size: 1.12rem;
+      line-height: 1.52;
       color: var(--muted);
       margin-bottom: 24px;
-      font-weight: 400;
     }
 
     .meta-strip {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       flex-wrap: wrap;
       font-size: 0.84rem;
       color: var(--muted);
@@ -193,11 +185,11 @@
 
     h2 {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 1.65rem;
+      font-size: 1.62rem;
       line-height: 1.28;
       font-weight: 800;
       color: var(--text-strong);
-      margin-top: 48px;
+      margin-top: 50px;
       margin-bottom: 16px;
       padding-bottom: 8px;
       border-bottom: 1px solid var(--border);
@@ -205,7 +197,7 @@
 
     h3 {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 1.24rem;
+      font-size: 1.22rem;
       line-height: 1.35;
       font-weight: 800;
       color: var(--text-strong);
@@ -215,30 +207,19 @@
 
     h4 {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.04rem;
       font-weight: 700;
       color: var(--cyan);
       margin-top: 22px;
       margin-bottom: 8px;
     }
 
-    p {
-      margin-bottom: 18px;
-    }
+    p { margin-bottom: 18px; }
 
-    a {
-      color: var(--cyan);
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
+    a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
 
-    ul, ol {
-      margin: 0 0 20px 26px;
-    }
-
-    li {
-      margin-bottom: 9px;
-    }
+    ul, ol { margin: 0 0 20px 26px; }
+    li { margin-bottom: 9px; }
 
     blockquote {
       background: var(--quote-bg);
@@ -257,18 +238,58 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 16px 20px;
-      margin: 22px 0;
+      padding: 15px 18px;
+      margin: 20px 0;
       text-align: center;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: var(--text-strong);
       overflow-x: auto;
     }
 
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin: 22px 0 26px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 12px;
+      padding: 16px 18px;
+      font-size: 0.9rem;
+      line-height: 1.56;
+    }
+
+    .concept-card h4 {
+      margin-top: 0;
+      margin-bottom: 6px;
+      font-size: 0.98rem;
+      color: var(--text-strong);
+    }
+
+    .fn-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--violet);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin: 20px 0;
+    }
+
+    .fn-card h3 {
+      margin-top: 0;
+      font-size: 1.08rem;
+      color: var(--text-strong);
+    }
+
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.86em;
+      font-size: 0.85em;
       background: var(--surface-alt);
       padding: 2px 6px;
       border-radius: 5px;
@@ -278,26 +299,18 @@
     pre {
       background: var(--code-bg);
       color: var(--code-text);
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: 12px;
       overflow-x: auto;
-      margin: 20px 0 24px;
-      font-size: 0.85rem;
-      line-height: 1.58;
+      margin: 14px 0 20px;
+      font-size: 0.84rem;
+      line-height: 1.56;
       box-shadow: var(--shadow);
     }
 
-    pre code {
-      background: transparent;
-      color: inherit;
-      padding: 0;
-      font-size: inherit;
-    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
 
-    figure {
-      margin: 28px 0;
-      text-align: center;
-    }
+    figure { margin: 28px 0; text-align: center; }
 
     figure img {
       max-width: 100%;
@@ -316,7 +329,6 @@
       margin-top: 10px;
     }
 
-    /* Interactive Embedded Mindmap Frame */
     .interactive-embed-card {
       margin: 26px 0;
       border: 1px solid var(--border);
@@ -340,17 +352,8 @@
       flex-wrap: wrap;
     }
 
-    .embed-header a {
-      color: #38bdf8;
-      font-size: 0.78rem;
-    }
-
-    .mindmap-iframe {
-      width: 100%;
-      height: 540px;
-      border: none;
-      display: block;
-    }
+    .embed-header a { color: #38bdf8; font-size: 0.78rem; }
+    .mindmap-iframe { width: 100%; height: 540px; border: none; display: block; }
 
     .video-embed-wrap {
       position: relative;
@@ -364,15 +367,8 @@
       background: #000;
     }
 
-    .video-embed-wrap iframe {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
+    .video-embed-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 
-    /* Responsive Tables */
     .table-wrap {
       overflow-x: auto;
       margin: 22px 0 26px;
@@ -395,16 +391,9 @@
       vertical-align: top;
     }
 
-    th {
-      background: var(--surface-alt);
-      font-weight: 800;
-      color: var(--text-strong);
-      white-space: nowrap;
-    }
-
+    th { background: var(--surface-alt); font-weight: 800; color: var(--text-strong); white-space: nowrap; }
     tr:last-child td { border-bottom: none; }
 
-    /* Mermaid Container */
     .mermaid-box {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -415,26 +404,18 @@
       box-shadow: var(--shadow);
     }
 
-    .mermaid {
-      text-align: center;
-    }
+    .mermaid { text-align: center; }
 
-    /* Challenge Cards */
     .challenge-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-left: 4px solid #f59e0b;
       border-radius: 12px;
-      padding: 16px 20px;
-      margin: 18px 0;
+      padding: 15px 19px;
+      margin: 16px 0;
     }
 
-    .challenge-card h3 {
-      margin-top: 0;
-      font-size: 1.06rem;
-      color: var(--text-strong);
-    }
-
+    .challenge-card h3 { margin-top: 0; font-size: 1.04rem; color: var(--text-strong); }
     .challenge-card p:last-child { margin-bottom: 0; }
 
     .toc-box {
@@ -447,18 +428,8 @@
       font-size: 0.86rem;
     }
 
-    .toc-box strong {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--text-strong);
-      font-size: 0.88rem;
-    }
-
-    .toc-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    .toc-box strong { display: block; margin-bottom: 8px; color: var(--text-strong); }
+    .toc-links { display: flex; flex-wrap: wrap; gap: 8px; }
 
     .toc-links a {
       background: var(--bg);
@@ -471,10 +442,7 @@
       font-weight: 600;
     }
 
-    .toc-links a:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
+    .toc-links a:hover { border-color: var(--accent); color: var(--accent); }
 
     .cta-box {
       background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), rgba(56, 189, 248, 0.12));
@@ -486,19 +454,7 @@
     }
 
     .cta-box h3 { margin-top: 0; }
-
-    .cta-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 14px;
-    }
-
-    hr {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 36px 0;
-    }
+    .cta-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
   </style>
 </head>
 <body>
@@ -506,7 +462,7 @@
 
   <nav class="top-bar" aria-label="Article utility navigation">
     <a class="top-brand" href="https://github.com/mrmohammadalamin/FloraMindTPU" target="_blank" rel="noopener">
-      🌿⚡ FloraMind TPU — Medium Engineering Tutorial
+      🌿⚡ FloraMind TPU — Beginner-to-Production TPU Masterclass
     </a>
     <div class="top-actions">
       <a class="pill-btn primary" href="https://floramind-tpu-641464845391.us-central1.run.app" target="_blank" rel="noopener">🌐 Live Demo</a>
@@ -518,38 +474,41 @@
   </nav>
 
   <article class="medium-article" id="mediumArticleBody">
-    <div class="kicker">Google Cloud TPU Sprint · Open Track Engineering Deep-Dive</div>
-    <h1>Building FloraMind TPU: A Complete Step-by-Step Guide to an Agentic Cloud-to-Edge Plant Intelligence Platform on Google Cloud TPU v6e Trillium, PyTorch (TorchTPU), LiteRT &amp; Cloud Run</h1>
+    <div class="kicker">Google Cloud TPU Sprint · Beginner-to-Production Masterclass</div>
+    <h1>From Beginner to Production: Building FloraMind TPU — A Complete Step-by-Step Guide to Custom AI Model Training on Google Cloud TPU v6e Trillium with PyTorch (TorchTPU), LiteRT, Gemini RAG &amp; Cloud Run</h1>
     <p class="subtitle">
-      How we designed, architected, trained, distilled, debugged, and deployed a universal agricultural AI platform—closing the real-world <strong>Detect → Predict → Remediate → Monitor → Recover</strong> loop across external USB cameras, pre-recorded plant videos, and smartphone photos with <strong>0 XLA recompilations</strong> and <strong>91.6% lower inference cost</strong>.
+      A complete, from-scratch engineering masterclass: understand how Google Cloud TPUs and every PyTorch <code>torch_xla</code> function work, design a 6-layer agentic cloud-to-edge architecture, train and distill 3 custom neural networks with <strong>0 XLA recompilations</strong>, wire plug-and-play external USB cameras and live video tracking, and deploy globally on Google Cloud Run at <strong>91.6% lower inference cost</strong>.
     </p>
 
     <div class="meta-strip">
-      <span class="meta-badge">Google Cloud TPU v6e Trillium (xla:0)</span>
+      <span class="meta-badge">Beginner-Friendly TPU 101</span>
+      <span class="meta-badge">Cloud TPU v6e Trillium (xla:0)</span>
       <span class="meta-badge">PyTorch 2.9 + TorchTPU PJRT</span>
-      <span class="meta-badge">LiteRT INT8 Edge · 10× Compression</span>
-      <span>12 min read · Complete Build Tutorial</span>
+      <span class="meta-badge">LiteRT INT8 · 10× Smaller</span>
+      <span>15 min read · Complete From-Scratch Tutorial</span>
     </div>
 
     <blockquote>
       <p>
         <strong>🌐 Live Production Demo (Google Cloud Run — Rev <code>floramind-tpu-00007-kd6</code>):</strong> <a href="https://floramind-tpu-641464845391.us-central1.run.app" target="_blank" rel="noopener">https://floramind-tpu-641464845391.us-central1.run.app</a><br />
         <strong>🎬 Watch Live Video Demo on YouTube:</strong> <a href="https://www.youtube.com/watch?v=xMjZTLuT0Kw" target="_blank" rel="noopener">https://www.youtube.com/watch?v=xMjZTLuT0Kw</a><br />
-        <strong>🌊 Interactive Animated Working-Flow Mindmap:</strong> <a href="https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html" target="_blank" rel="noopener">Launch on GitHub Pages</a> · <a href="https://floramind-tpu-641464845391.us-central1.run.app/architecture" target="_blank" rel="noopener">Live on Cloud Run (/architecture)</a><br />
-        <strong>🧠 Interactive Radial Architecture Mindmap:</strong> <a href="https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html" target="_blank" rel="noopener">Launch Radial Mindmap</a><br />
+        <strong>🌊 Interactive Animated Working-Flow Mindmap:</strong> <a href="https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html" target="_blank" rel="noopener">Launch on GitHub Pages</a> · <a href="https://floramind-tpu-641464845391.us-central1.run.app/architecture" target="_blank" rel="noopener">Cloud Run (/architecture)</a><br />
+        <strong>📘 OpenAPI / Swagger Docs:</strong> <a href="https://floramind-tpu-641464845391.us-central1.run.app/docs" target="_blank" rel="noopener">https://floramind-tpu-641464845391.us-central1.run.app/docs</a><br />
         <strong>💻 Full Open-Source GitHub Repository:</strong> <a href="https://github.com/mrmohammadalamin/FloraMindTPU" target="_blank" rel="noopener">https://github.com/mrmohammadalamin/FloraMindTPU</a>
       </p>
     </blockquote>
 
     <div class="toc-box">
-      <strong>📑 Quick Navigation</strong>
+      <strong>📑 Complete Roadmap (Beginner → Production Cloud TPU Engineer)</strong>
       <div class="toc-links">
-        <a href="#problem">1. Real-World Problem</a>
-        <a href="#architecture">2. Overall Architecture &amp; Interactive Mindmap</a>
-        <a href="#tutorial">3. 8-Step Build Tutorial &amp; TPU Functions</a>
-        <a href="#challenges">4. 8 Real Challenges Solved</a>
-        <a href="#benchmarks">5. Verified TPU v6e Benchmarks &amp; Cost</a>
-        <a href="#reproduce">6. Reproduce in 3 Commands</a>
+        <a href="#tpu101">Part 1: Google Cloud TPU 101</a>
+        <a href="#architecture">Part 2: 6-Layer Architecture &amp; Interactive Mindmap</a>
+        <a href="#setup">Part 3: From-Scratch Setup &amp; TPU VM</a>
+        <a href="#torchtpu-functions">Part 4: Every TorchTPU Function Explained</a>
+        <a href="#models">Part 5: Building &amp; Training All 3 Custom Models</a>
+        <a href="#fullstack">Part 6: CV, RAG, Cameras &amp; Cloud Run</a>
+        <a href="#challenges">Part 7: 8 Real Challenges Solved</a>
+        <a href="#benchmarks">Part 8: Benchmarks, Cost &amp; Quickstart</a>
       </div>
     </div>
 
@@ -562,32 +521,44 @@
       </iframe>
     </div>
 
-    <h2 id="problem">1. The Real-World Problem: Why Most Plant AI Apps Fail Farmers &amp; Gardeners</h2>
     <p>
-      Every year, plant diseases and abiotic crop stress cost global agriculture hundreds of billions of dollars. While dozens of consumer "plant scanner" apps exist, field researchers, greenhouse operators, and home gardeners face five glaring gaps that conventional image classifiers never solve:
-    </p>
-    <ol>
-      <li><strong>Static labels don't save crops:</strong> Returning <code>"Tomato Early Blight (94%)"</code> doesn't tell a grower what happens in 7 days if they delay treatment, what exact organic or extension-verified medication ratio to mix per liter, how to spray leaf undersides safely, or whether treatment is actually working.</li>
-      <li><strong>Closed-world species limits:</strong> Real farms, orchards, greenhouses, and gardens grow thousands of cultivars. Hard-coding 38 lab classes fails on unseen regional crops.</li>
-      <li><strong>Lab-to-field breakdown &amp; microclimate blindness:</strong> Fungal blights (<em>Alternaria</em>, <em>Phytophthora</em>) look deceptively similar to abiotic drought wilt or magnesium deficiency unless atmospheric <strong>Vapor Pressure Deficit (<code>VPD</code>)</strong> and <strong>leaf wetness</strong> are factored in.</li>
-      <li><strong>Scientific &amp; safety hazards:</strong> Telling a user to eat a plant based purely on a vision model—or showing an AI simulation as a guaranteed future outcome—is unsafe and scientifically irresponsible.</li>
-      <li><strong>Cloud cost &amp; real-world capture friction:</strong> Running heavy Vision Transformers in the cloud for every routine scan is expensive and unusable offline, while growers often need <strong>pre-recorded walk-around video tracking</strong> or <strong>external USB/action cameras</strong> (like a DJI Osmo Pocket or Logitech webcam) rather than a fixed laptop webcam.</li>
-    </ol>
-    <p>
-      <strong>FloraMind TPU</strong> solves all five by turning <strong>Google Cloud TPU v6e Trillium</strong> from a simple training backend into the engine of a <strong>6-layer, Cloud-to-Edge, Closed-Loop Agentic Agricultural Decision-Support Platform</strong>:
+      If you have basic Python or PyTorch knowledge and have ever wondered <em>"How do engineers actually go from an empty folder to a custom AI model trained on Google Cloud TPUs, distilled for mobile phones, connected to real external cameras, and deployed live on the web?"</em>—this guide walks you through <strong>every single step</strong> we took to build <strong>FloraMind TPU</strong>.
     </p>
     <div class="formula-box">
-      Capture (External Cam / Video / Photo) ⟶ Detect &amp; Quantify ⟶ Simulate (Day 1–30) ⟶ Medicate &amp; Guide ⟶ Align &amp; Verify Real Recovery
+      Capture (External USB Cam / Video / Photo) ⟶ Detect &amp; Quantify ⟶ Simulate (Day 1–30) ⟶ Medicate &amp; Guide ⟶ Align &amp; Verify Real Recovery
     </div>
 
-    <h2 id="architecture">2. Overall Solution Architecture &amp; Interactive Animated Working-Flow Mindmap</h2>
+    <h2 id="tpu101">Part 1: Google Cloud TPU 101 — How TPUs Work (Plain-English Mental Model)</h2>
     <p>
-      Before diving into the code, explore the complete end-to-end solution visually. We built a <strong>standalone interactive animated working-flow mindmap</strong> where you can toggle between <strong>🌊 Working-Flow Pipeline</strong> and <strong>🧠 Radial Mindmap</strong>, trace individual real-world paths (<strong>🔌 External USB Camera</strong>, <strong>🎬 Pre-Recorded Video</strong>, <strong>📸 Still Photo + 30-Day Simulation</strong>, <strong>🧠 Cloud TPU v6e &amp; GCS Storage</strong>, <strong>🔁 Closed-Loop Recovery</strong>), click any of the <strong>16 components</strong> to inspect its exact APIs and metrics, or run <strong>▶ Auto-Guided Tour</strong>.
+      Even if you have never touched a TPU before, you only need <strong>four core mental models</strong> to write high-performance PyTorch code on Google Cloud TPUs:
+    </p>
+    <div class="concept-grid">
+      <div class="concept-card">
+        <h4>1. MXU (Matrix Multiply Unit) &amp; <code>bfloat16</code></h4>
+        <p>Whereas CPUs run step-by-step and GPUs run thousands of small threads, a TPU centers around giant systolic arrays (<strong>MXUs</strong>) that multiply huge matrices in one clock cycle. One <strong>Cloud TPU v6e Trillium</strong> chip delivers <strong>918 TFLOPS</strong> in <code>bfloat16</code> with <strong>32 GB HBM</strong>. Unlike <code>float16</code>, <code>bfloat16</code> preserves the exact exponent range of <code>float32</code>—so training stays stable with zero <code>GradScaler</code> hacks.</p>
+      </div>
+      <div class="concept-card">
+        <h4>2. Lazy Execution &amp; The XLA Compiler</h4>
+        <p>In eager PyTorch (CPU/GPU), <code>y = model(x)</code> computes immediately. On TPU, <code>torch_xla</code> records operations into an IR graph. When you reach a step boundary (<code>xm.mark_step()</code>), the <strong>XLA compiler</strong> fuses Conv + BatchNorm + GELU + Add into one hyper-fast TPU program.</p>
+      </div>
+      <div class="concept-card">
+        <h4>3. Static Shapes = Zero Recompilations</h4>
+        <p>XLA compiles for the <em>exact</em> tensor shape it sees—e.g. <code>(32, 3, 224, 224)</code>. If the last batch shrinks to <code>(19, 3, 224, 224)</code>, XLA pauses to recompile from scratch! Always use <code>drop_last=True</code> during training, fixed sequence windows (<code>T=8</code>), and static inference buckets (<code>B ∈ {1, 8, 32, 64}</code>).</p>
+      </div>
+      <div class="concept-card">
+        <h4>4. PJRT Runtime &amp; Async Step Closures</h4>
+        <p>Modern TorchTPU uses <strong>PJRT</strong> (<code>PJRT_DEVICE=TPU</code>). Never call <code>loss.item()</code> or <code>print(tensor)</code> mid-step—it forces a host↔device sync stall! Instead, register callbacks via <code>xm.add_step_closure()</code> so metrics log asynchronously after step completion.</p>
+      </div>
+    </div>
+
+    <h2 id="architecture">Part 2: Overall 6-Layer Agentic Solution Architecture &amp; Interactive Working-Flow Mindmap</h2>
+    <p>
+      Explore the complete system interactively below: toggle <strong>🌊 Working-Flow Pipeline</strong> ↔ <strong>🧠 Radial Mindmap</strong>, trace individual real-world paths (<strong>🔌 External USB Camera</strong>, <strong>🎬 Pre-Recorded Video</strong>, <strong>📸 Still Photo + 30-Day Simulation</strong>, <strong>🧠 Cloud TPU v6e &amp; GCS Storage</strong>, <strong>🔁 Closed-Loop Recovery</strong>), click any of the <strong>16 components</strong> to inspect exact code &amp; metrics, or click <strong>▶ Auto-Guided Tour</strong>.
     </p>
 
     <div class="interactive-embed-card">
       <div class="embed-header">
-        <span>🌊 Live Interactive Animated Working-Flow Mindmap (Click Nodes, Trace Scenarios &amp; Auto-Tour)</span>
+        <span>🌊 Live Interactive Animated Working-Flow Mindmap (Click Any Component or Scenario Pill)</span>
         <a href="https://mrmohammadalamin.github.io/FloraMindTPU/architecture/floramind_tpu_solution_workflow_mindmap.html" target="_blank" rel="noopener">↗ Open Full Screen</a>
       </div>
       <iframe
@@ -604,10 +575,10 @@
           src="https://raw.githubusercontent.com/mrmohammadalamin/FloraMindTPU/main/docs/architecture/solution_workflow_mindmap_preview.png"
           alt="FloraMind TPU Interactive Animated Agentic Solution Architecture and Working-Flow Mindmap Preview" />
       </a>
-      <figcaption>Full 6-layer Agentic Solution Architecture &amp; Working-Flow Mindmap — click the image to launch the live animated version on GitHub Pages.</figcaption>
+      <figcaption>Full 6-layer Agentic Solution Architecture &amp; Working-Flow Mindmap — click to launch the interactive animated edition on GitHub Pages.</figcaption>
     </figure>
 
-    <h3>2.1 Overall 6-Layer Agentic Solution Working-Flow Diagram</h3>
+    <h3>2.1 Overall 6-Layer End-to-End Working-Flow Diagram</h3>
     <div class="mermaid-box">
       <div class="mermaid">
 flowchart LR
@@ -667,117 +638,140 @@ flowchart LR
       </div>
     </div>
 
-    <h3>2.2 Complete Agentic Solution Mindmap</h3>
-    <div class="mermaid-box">
-      <div class="mermaid">
-mindmap
-  root((FloraMind TPU Agentic Solution))
-    1. Multi-Modal Capture
-      External USB &amp; Action Cameras (OsmoPocket4P, Logitech, Rear Mobile)
-      Built-in &amp; Virtual Cameras (Hot-Plug devicechange + Auto External Priority)
-      Pre-Recorded Plant Videos (MP4, MOV, WebM, AVI up to 50 MB)
-      Still Photos + Microclimate &amp; Soil IoT Telemetry
-    2. Real-Time Edge &amp; Live Detect
-      Live Video &amp; Camera Canvas HUD (40-60 FPS)
-      Plain Disease &amp; Symptom Boxes + Pinned Action Bar
-      Auto OpenCV Codec Fallback for mp4v &amp; HEVC MOV
-      LiteRT INT8 Edge Student (under 1 MB, 76% Offline)
-    3. Google Cloud Run Service
-      FastAPI Gateway (floramind-tpu, us-central1, HTTPS)
-      Magic-Byte Validation, EXIF GPS Scrub &amp; SHA-256 Integrity
-      PlantVideoTrackingEngine (6-Keyframe Hero Picker)
-      LeafBiometrics (ExG, VARI, GLI, ALAP%) &amp; ORB Homography
-      Tetens VPD (kPa) &amp; Tom-Cast Fungal DSV Physics
-    4. Google Cloud TPU v6e Trillium
-      PyTorch 2.9 + TorchTPU PJRT (xla:0, bfloat16, 0 Recompiles)
-      FloraMindUniversalVisionNet Teacher (63.8 img/s)
-      FloraMindTemporalForecaster (398.7 seq/s, MAE 1.65)
-      Teacher-to-Student Distillation (10x Smaller) &amp; XProf
-      On-Demand Continual Custom Species Head Adaptation
-    5. Agentic Botanical Intelligence
-      5-Persona Workspace Architecture (AGENTS.md + 4 Skills)
-      Universal 350k+ Plant RAG + Google Gemini Hybrid
-      Extension-Verified 1st &amp; 2nd-Line Medication Dosage &amp; PHI
-      Interactive 5-Step Animated Visual Treatment Guide
-      Mandatory Epistemic &amp; Human/Child/Pet Toxicity Gate
-    6. Cloud Storage &amp; Recovery Loop
-      GCS Bucket (gs://my-project-45563-tpusprint-floramind)
-      TPU Checkpoints, LiteRT Edge Bundles &amp; Benchmark JSON
-      SQLite Multi-Plant Farm Plots &amp; Contagion Map
-      Homography-Aligned Day 1-14 Real Recovery GIFs
-      </div>
-    </div>
-
-    <h2 id="tutorial">3. Complete Step-by-Step Build Tutorial (How We Built Every Layer)</h2>
-
-    <h3>Step 1: Pre-Code Agentic Engineering Workspace (<code>AGENTS.md</code> + 4 Modular Skills)</h3>
-    <p>
-      Before writing a single line of Python or JavaScript, we configured our repository as a disciplined <strong>5-persona agentic engineering workspace</strong> in <code>AGENTS.md</code> backed by four domain skills under <code>.agents/skills/</code>:
-    </p>
+    <h3>2.2 How Data Moves Across All 6 Layers</h3>
     <ol>
-      <li><strong>Principal Cloud &amp; AI Solution Architect</strong> — Owns the 3-tier universal plant recognition contract and cloud-to-edge API boundaries.</li>
-      <li><strong>Staff Google Cloud TPU &amp; PyTorch ML Engineer</strong> — Enforces static XLA tensor shapes, <code>bfloat16</code> MXU precision, <code>MpDeviceLoader</code>, <code>xm.add_step_closure</code>, XProf profiling, and LiteRT export.</li>
-      <li><strong>Principal Computer Vision &amp; Biometrics Engineer</strong> — Owns deterministic <code>ExG</code>/<code>VARI</code>/<code>GLI</code>/<code>ALAP</code> leaf segmentation, 6-keyframe video tracking, and ORB/RANSAC homography time-lapse synthesis.</li>
-      <li><strong>Principal Botanical RAG &amp; Safety Engineer</strong> — Owns universal 350k+ species RAG, VPD/DSV microclimate physics, Google Gemini hybrid grounding, medication dosage/PHI guides, and mandatory toxicity guardrails.</li>
-      <li><strong>Principal Full-Stack &amp; QA/Security Lead</strong> — Owns FastAPI hardening (magic-byte checks, EXIF GPS scrubbing, SHA-256 checksums), the 6-Studio PWA, Flutter LiteRT client, and the automated <code>pytest</code> verification suite.</li>
+      <li><strong>Layer 1 (Capture):</strong> Plug in an external USB/action camera (e.g., DJI <code>OsmoPocket4P</code> or Logitech webcam), upload a pre-recorded plant video, or take a leaf photo with air temperature, humidity, rainfall, and soil sensor readings.</li>
+      <li><strong>Layer 2 (Real-Time Edge &amp; Live Overlay):</strong> Video/camera feeds render live at 40–60 FPS with plain disease/symptom boxes and a pinned <code>💊 Action:</code> bar. Clear still scans (<strong>76%</strong> of field volume) resolve completely offline via our <code>&lt;1 MB</code> <strong>LiteRT INT8 Student</strong> in <code>11.4 ms</code> at <code>$0</code> cloud cost.</li>
+      <li><strong>Layer 3 (Google Cloud Run Gateway):</strong> Complex scans, videos, and 30-day forecasts route to FastAPI (<code>floramind-tpu</code>, <code>us-central1</code>): magic-byte validation + EXIF GPS scrubbing, OpenCV spectral biometrics (<code>ExG</code>/<code>VARI</code>/<code>GLI</code>/<code>ALAP %</code>) or 6-keyframe video hero selection, and Tetens <code>VPD</code> / Tom-Cast Fungal <code>DSV</code> physics.</li>
+      <li><strong>Layer 4 (Google Cloud TPU v6e Trillium):</strong> Natively trains all 3 PyTorch models on <code>xla:0</code> in <code>bfloat16</code> with <code>0</code> XLA recompiles, distills the <code>10×</code> smaller edge student, profiles MXU/HBM with XProf, and adapts the species head live when new crops are registered.</li>
+      <li><strong>Layer 5 (Agentic RAG, Medication &amp; Safety):</strong> Coordinated 5-persona architecture (<code>AGENTS.md</code>) + Universal Botanical RAG + Google Gemini multimodal hybrid covers 350,000+ open-world plants, builds 1st/2nd-line medication dosage/PHI cards + 5-step animated treatment guide, and enforces strict non-diagnosis and human/pet toxicity warnings.</li>
+      <li><strong>Layer 6 (GCS Storage &amp; Recovery Loop):</strong> Google Cloud Storage persists verified TPU checkpoints, LiteRT bundles, and benchmark telemetry, while SQLite stores farm plots, contagion warnings, and Day 1→14 ORB-homography recovery GIFs—feeding follow-up scans back into Layer 1 to close the loop!</li>
     </ol>
 
-    <h3>Step 2: Inside the TPU Development Framework (<code>floramind_tpu/tpu/</code>) — Core Functions Explained</h3>
+    <h2 id="setup">Part 3: From-Scratch Setup (Zero to Cloud TPU v6e Trillium VM)</h2>
+
+    <h3>Step 0.1 — Repository Blueprint</h3>
+    <pre><code>FloraMindTPU/
+├── AGENTS.md                        # 5-Persona agentic rules &amp; XLA/safety guardrails
+├── floramind_tpu/
+│   ├── config.py                    # Static shapes (224x224, T=8), catalogs &amp; GCP constants
+│   ├── tpu/
+│   │   ├── device_manager.py        # TPUDeviceManager (torch_xla PJRT -&gt; CUDA -&gt; CPU) &amp; static buckets
+│   │   ├── dataset_generator.py     # Multi-crop vision &amp; Day 1-30 longitudinal dataset builders
+│   │   ├── models.py                # Teacher ViT, LiteRT Student, Temporal Forecaster
+│   │   ├── trainer.py               # Multi-task training, KD distillation &amp; continual fine-tuning
+│   │   └── profiler_and_export.py   # XProf server/traces, LiteRT/INT8 export, SHA-256 &amp; Cost Analyzer
+│   ├── vision/                      # biometrics.py, video_tracker.py, recovery_timelapse.py
+│   ├── intelligence/                # microclimate_engine.py, botanical_rag.py, safety_guardrails.py
+│   └── api/                         # app.py, schemas.py, store.py
+├── frontend/                        # 6-Studio PWA (Plug-and-Play Camera, Live Video HUD, Visual Guide)
+├── mobile_edge_flutter/             # Flutter LiteRT INT8 offline mobile client
+├── Dockerfile                       # Slim Cloud Run container (PORT=8080, CPU PyTorch wheels)
+└── tests/test_floramind_tpu.py      # Automated 6-suite pytest verification</code></pre>
+
+    <h3>Step 0.2 — Provision GCP Project, GCS Bucket &amp; Spot Cloud TPU v6e Trillium VM</h3>
+    <pre><code># 1. Configure GCP project &amp; enable required APIs
+export PROJECT_ID="my-project-45563-tpusprint"
+gcloud config set project $PROJECT_ID
+gcloud services enable tpu.googleapis.com run.googleapis.com storage.googleapis.com cloudbuild.googleapis.com
+
+# 2. Create Google Cloud Storage bucket for TPU checkpoints, LiteRT bundles &amp; benchmarks
+gsutil mb -l us-central1 gs://${PROJECT_ID}-floramind
+
+# 3. Provision Spot Cloud TPU v6e-1 Trillium VM in us-east1-d
+gcloud compute tpus tpu-vm create floramind-tpu-v6e \
+  --zone=us-east1-d \
+  --accelerator-type=v6e-1 \
+  --version=v2-alpha-tpuv6e \
+  --spot
+
+# 4. SSH into your Cloud TPU VM and install exact ABI-matched PyTorch 2.9 + TorchTPU
+gcloud compute tpus tpu-vm ssh floramind-tpu-v6e --zone=us-east1-d
+export PJRT_DEVICE=TPU
+pip install torch==2.9.0 "torch_xla[tpu]==2.9.0" -f https://storage.googleapis.com/libtpu-releases/index.html</code></pre>
+    <blockquote>
+      <p><strong>Beginner Rule:</strong> Always pin matching <code>torch</code> and <code>torch_xla[tpu]</code> versions (e.g., <code>2.9.0</code>). Installing unpinned <code>torch</code> next to <code>torch_xla</code> is the #1 cause of C++ ABI <code>undefined symbol</code> errors on TPU VMs!</p>
+    </blockquote>
+
+    <h2 id="torchtpu-functions">Part 4: Every PyTorch + TorchTPU (<code>torch_xla</code>) Function Explained From Scratch</h2>
     <p>
-      Running PyTorch cleanly on <strong>Google Cloud TPU (<code>torch_xla</code> PJRT)</strong> requires respecting how the XLA compiler works: XLA traces lazy tensor graphs and compiles them into fused HLO programs for the TPU's <strong>Matrix Multiply Units (MXU)</strong>. If tensor shapes change between steps—or if you call <code>.item()</code> inside a step—XLA stalls and recompiles.
+      To run the exact same codebase on your laptop (CPU/GPU) during development and natively on <strong>Google Cloud TPU (<code>xla:0</code>)</strong> during training, wrap all <code>torch_xla</code> primitives inside one clean class: <strong><code>TPUDeviceManager</code></strong> (<code>floramind_tpu/tpu/device_manager.py</code>). Here is every essential TorchTPU function explained in plain English:
     </p>
 
-    <h4>2.1 Hardware-Agnostic <code>TPUDeviceManager</code> &amp; Static Batch Bucketing (<code>device_manager.py</code>)</h4>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Function / Method</th>
-            <th>What It Does on Cloud TPU (<code>torch_xla</code> PJRT)</th>
-            <th>Why It Matters</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>TPUDeviceManager.__init__()</code></td>
-            <td>Sets <code>PJRT_DEVICE=TPU</code>, imports <code>torch_xla.core.xla_model (xm)</code>, <code>MpDeviceLoader (pl)</code>, <code>xr</code>, <code>xp</code>, <code>met</code>, and binds <code>xm.xla_device()</code> (falling back to CUDA/CPU locally).</td>
-            <td>Zero code forks between laptop development and Cloud TPU VMs.</td>
-          </tr>
-          <tr>
-            <td><code>pad_to_static_bucket(tensor, buckets=(1, 8, 32, 64))</code></td>
-            <td>Pads variable inference batches along <code>dim=0</code> to the nearest static bucket (<code>1, 8, 32, 64</code>), paired with <code>unpad_from_static_bucket()</code>.</td>
-            <td>Eliminates dynamic-shape XLA graph recompilations during variable production traffic.</td>
-          </tr>
-          <tr>
-            <td><code>wrap_loader(dataloader)</code></td>
-            <td>Wraps PyTorch <code>DataLoader(..., drop_last=True)</code> inside <code>pl.MpDeviceLoader(loader, self.device)</code>.</td>
-            <td>Overlaps host-to-TPU HBM data transfers with MXU matrix execution.</td>
-          </tr>
-          <tr>
-            <td><code>autocast_context()</code></td>
-            <td>Returns <code>torch.autocast(device_type="xla", dtype=torch.bfloat16)</code> on TPU.</td>
-            <td>Doubles MXU throughput and halves HBM memory bandwidth in native <code>bf16</code>.</td>
-          </tr>
-          <tr>
-            <td><code>optimizer_step(opt, barrier=False)</code> + <code>mark_step()</code></td>
-            <td>Executes <code>xm.optimizer_step(opt, barrier=False)</code> inside <code>xp.StepTrace</code>, then calls <code>xm.mark_step()</code> immediately after exiting the trace scope.</td>
-            <td>Solves the <code>torch_xla 2.9.0</code> nested <code>StepTrace</code> scope error while keeping XLA execution deterministic.</td>
-          </tr>
-          <tr>
-            <td><code>add_step_closure(fn, args)</code></td>
-            <td>Defers scalar loss/metric logging until step completion.</td>
-            <td>Eliminates mid-step host↔device sync stalls caused by <code>loss.item()</code>.</td>
-          </tr>
-          <tr>
-            <td><code>get_hardware_metadata()</code> &amp; <code>get_xla_metrics_snapshot()</code></td>
-            <td>Captures active PJRT device, world size, static shape contracts, XLA compilation counts, and MXU specs.</td>
-            <td>Powers Studio 6 Cloud TPU Observatory and JSON benchmark telemetry.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="fn-card">
+      <h3>Function 1 — Device Discovery: <code>PJRT_DEVICE=TPU</code> &amp; <code>xm.xla_device()</code></h3>
+      <pre><code>os.environ.setdefault("PJRT_DEVICE", "TPU")
+import torch_xla.core.xla_model as xm
+import torch_xla.distributed.parallel_loader as pl
+import torch_xla.debug.profiler as xp
+
+self.device = xm.xla_device()  # Binds natively to device('xla:0') on Cloud TPU!</code></pre>
+      <p><strong>How it works:</strong> Initializes Google's PJRT TPU driver and binds tensors to <code>xla:0</code>. When <code>torch_xla</code> isn't installed on a local laptop, our <code>except ImportError:</code> block falls back cleanly to <code>cuda</code> or <code>cpu</code>—so you test locally for free before scaling onto Cloud TPU.</p>
     </div>
 
-    <h4>2.2 The 3-Model PyTorch + TorchTPU Neural Suite (<code>models.py</code>)</h4>
+    <div class="fn-card">
+      <h3>Function 2 — Static Batch Bucketing: <code>pad_to_static_bucket()</code> &amp; <code>unpad_from_static_bucket()</code></h3>
+      <pre><code>STATIC_BATCH_BUCKETS = (1, 8, 32, 64)
+
+def pad_to_static_bucket(tensor: torch.Tensor, buckets=STATIC_BATCH_BUCKETS):
+    orig_b = int(tensor.shape[0])
+    target_b = next((b for b in sorted(buckets) if orig_b &lt;= b), buckets[-1])
+    if orig_b == target_b:
+        return tensor
+    pad = torch.zeros((target_b - orig_b, *tensor.shape[1:]), dtype=tensor.dtype, device=tensor.device)
+    return torch.cat([tensor, pad], dim=0)
+
+def unpad_from_static_bucket(output: torch.Tensor, orig_b: int):
+    return output[:orig_b]</code></pre>
+      <p><strong>How it works:</strong> Variable production requests (3 photos, then 5, then 11) would normally force XLA to compile 3 separate graphs. Bucketing pads inputs to <code>{1, 8, 32, 64}</code> and slices the outputs back, keeping XLA graphs permanently cached with <strong>0 dynamic-shape recompilations</strong>.</p>
+    </div>
+
+    <div class="fn-card">
+      <h3>Function 3 — Async Host-to-HBM Prefetching: <code>pl.MpDeviceLoader</code> (<code>wrap_loader</code>)</h3>
+      <pre><code>def wrap_loader(self, dataloader):
+    if self.is_tpu:
+        return self.pl.MpDeviceLoader(dataloader, self.device)
+    return dataloader</code></pre>
+      <p><strong>How it works:</strong> Streams batch <code>N+1</code> from host RAM into TPU HBM on background threads <em>while</em> the MXU computes batch <code>N</code>, preventing data-starvation bottlenecks.</p>
+    </div>
+
+    <div class="fn-card">
+      <h3>Function 4 — Native MXU Mixed Precision: <code>torch.autocast("xla", dtype=torch.bfloat16)</code></h3>
+      <pre><code>def autocast_context(self):
+    if self.is_tpu and self.prefer_bf16:
+        return torch.autocast(device_type="xla", dtype=torch.bfloat16)
+    return nullcontext()</code></pre>
+      <p><strong>How it works:</strong> Executes convolutions, linear layers, and Transformer attention in native <code>bfloat16</code> on the TPU MXU—doubling throughput and halving HBM bandwidth with zero <code>GradScaler</code> boilerplate.</p>
+    </div>
+
+    <div class="fn-card">
+      <h3>Function 5 — XProf Trace, Lazy Graph Boundary &amp; Step Update: <code>xp.StepTrace</code> + <code>xm.optimizer_step(barrier=False)</code> + <code>xm.mark_step()</code></h3>
+      <pre><code># Start XProf profiler server on port 9012: xp.start_server(9012)
+with xp.StepTrace("teacher_train_step"):
+    with device_mgr.autocast_context():
+        outputs = teacher_model(images)
+        loss = compute_multitask_loss(outputs, targets)
+    loss.backward()
+    # Critical for torch_xla 2.9.0: barrier=False inside xp.StepTrace!
+    device_mgr.optimizer_step(optimizer, barrier=False)
+
+# Materialize &amp; execute the fused XLA graph cleanly outside StepTrace
+device_mgr.mark_step()</code></pre>
+      <p><strong>How it works:</strong> <code>xp.StepTrace</code> annotates steps for XProf MXU/HBM profiling; <code>xm.optimizer_step</code> performs cross-core gradient reduction and weight updates; <code>xm.mark_step()</code> executes the traced lazy XLA graph in one fused pass—avoiding the <code>torch_xla 2.9.0</code> nested-scope barrier exception.</p>
+    </div>
+
+    <div class="fn-card">
+      <h3>Function 6 — Zero-Stall Asynchronous Logging: <code>xm.add_step_closure()</code></h3>
+      <pre><code>def _log_fn(step, loss_tensor):
+    print(f"step={step} loss={loss_tensor.item():.4f}")
+
+# NEVER call loss.item() directly inside the step loop!
+device_mgr.add_step_closure(_log_fn, args=(step_idx, loss.detach()))</code></pre>
+      <p><strong>How it works:</strong> Defers scalar extraction until after the asynchronous TPU step completes, eliminating mid-step CPU↔TPU sync stalls.</p>
+    </div>
+
+    <h2 id="models">Part 5: Complete Model Development &amp; Training Walkthrough (All 3 Custom Models)</h2>
+
     <div class="mermaid-box">
       <div class="mermaid">
 flowchart TB
@@ -795,90 +789,56 @@ flowchart TB
       </div>
     </div>
 
+    <h3>Step 5.1 — Static-Shape Dataset Engineering (<code>dataset_generator.py</code>)</h3>
     <ul>
-      <li><strong><code>FloraMindUniversalVisionNet</code> (Cloud TPU Teacher):</strong> Hybrid Conv-Stem + <code>14×14</code> Vision Transformer outputting <strong>4 synchronized heads</strong> (Species, 18 Disease/Stress classes, 9 Universal Symptom Primitives, and a <code>56×56</code> Lesion Mask). Exposes <code>expand_species_head(new_num_species)</code> for live custom crop adaptation.</li>
-      <li><strong><code>FloraMindLiteRTStudentNet</code> (Edge Student):</strong> Compact MobileNetV3 architecture (<code>197K</code> params, <code>10.0×</code> smaller than Teacher) trained via Knowledge Distillation on Cloud TPU v6e using KL soft logits (<code>T=4.0</code>), L2 <code>14×14</code> attention map transfer, cosine embedding matching, and Dice+BCE lesion masks.</li>
-      <li><strong><code>FloraMindTemporalForecaster</code> (30-Day Counterfactual Simulator):</strong> Transformer encoder consuming static <code>(B, 8, 12)</code> temporal windows + padding mask + microclimate VPD/soil features to forecast Health Score and ALAP % across <strong>Days 1, 3, 7, 14, and 30</strong> under <em>Untreated</em>, <em>Recommended IPM</em>, and <em>Optimal Control</em>.</li>
+      <li><strong><code>FloraMindVisionDataset</code>:</strong> Yields fixed <code>(3, 224, 224)</code> images + 4 aligned targets (<code>species_label</code>, 18-class <code>disease_label</code>, 9 multi-label <code>primitives_target</code>, and <code>(1, 56, 56)</code> pixel <code>lesion_mask</code>), always loaded with <code>drop_last=True</code>.</li>
+      <li><strong><code>FloraMindTemporalDataset</code>:</strong> Yields fixed <code>(8, 12)</code> longitudinal plant health windows + <code>(8,)</code> padding mask + microclimate vectors mapped to Day <code>1, 3, 7, 14, 30</code> Health &amp; ALAP% targets.</li>
     </ul>
 
-    <h4>2.3 Zero-Recompilation TorchTPU Training Step Pattern (<code>trainer.py</code>)</h4>
+    <h3>Step 5.2 — Model 1: Multi-Task Vision Teacher (<code>FloraMindUniversalVisionNet</code>)</h3>
     <p>
-      This exact training pattern executed <strong>192 consecutive XLA steps on Google Cloud TPU v6e Trillium (<code>xla:0</code>) with <code>0</code> dynamic-shape recompilations</strong>:
+      Training 4 synchronized heads on a shared Conv-Stem + <code>14×14</code> Vision Transformer lets pixel-level lesion localization strengthen disease classification while <strong>9 Universal Symptom Primitives</strong> generalize to unseen crops. In <code>FloraMindTPUTrainer.train_teacher()</code>, we optimize:
     </p>
-    <pre><code># Static shape DataLoader: drop_last=True guarantees exact shape (B, 3, 224, 224)
-device_loader = device_mgr.wrap_loader(train_loader)  # MpDeviceLoader on Cloud TPU
-
-for step_idx, batch in enumerate(device_loader):
-    optimizer.zero_grad(set_to_none=True)
-    with trace_ctx("teacher_train_step"):
-        with device_mgr.autocast_context():  # native bfloat16 on Cloud TPU MXU
-            outputs = teacher_model(batch["image"])
-            loss = compute_multitask_loss(outputs, batch)
-        loss.backward()
-        # Critical for torch_xla 2.9.0: barrier=False inside xp.StepTrace!
-        device_mgr.optimizer_step(optimizer, barrier=False)
-
-    # Execute XLA graph boundary cleanly right after exiting StepTrace
-    device_mgr.mark_step()
-    device_mgr.add_step_closure(log_step_loss, args=(step_idx, loss.detach()))</code></pre>
-
-    <h4>2.4 XProf Profiling, CPU-Detached LiteRT Export &amp; Cost Economics (<code>profiler_and_export.py</code>)</h4>
-    <p>
-      Before exporting the TPU-trained student to mobile/edge formats (<code>FP16</code>, dynamic <code>INT8</code>, and LiteRT/TorchScript <code>.ptl</code>), we instantiate a clean CPU <code>FloraMindLiteRTStudentNet</code>, copy detached CPU FP32 weights (<code>{k: v.detach().cpu().float() ...}</code>), verify SHA-256 digests and <code>0.999997</code> cosine similarity, and benchmark Cloud TPU vs. NVIDIA GPU vs. Edge economics.
-    </p>
-
-    <h3>Step 3: Universal "Any Plant" 3-Tier Recognition &amp; OpenCV Biometrics + Video Tracking</h3>
-    <p>
-      Because plant pathogens express through conserved macroscopic biology across all vascular plants, our vision model predicts <strong>9 Universal Phytopathological Symptom Primitives</strong> alongside our deterministic OpenCV vision layer:
-    </p>
+    <div class="formula-box">
+      L_total = L_species_CE + 1.2 · L_disease_CE + 0.8 · L_primitive_BCE + 1.0 · L_lesion_DiceBCE
+    </div>
     <ul>
-      <li><strong><code>LeafBiometricsEngine</code> (<code>biometrics.py</code>):</strong> Computes <strong>Smart Capture Coach</strong> quality scores (Laplacian sharpness, exposure, leaf framing), spectral vegetation indices (<code>ExG = 2G − R − B</code>, <code>VARI</code>, <code>GLI</code>), and <strong>Affected Leaf Area Percentage (<code>ALAP %</code>)</strong> split into necrosis vs. chlorosis.</li>
-      <li><strong><code>PlantVideoTrackingEngine</code> (<code>video_tracker.py</code>):</strong> Powers <code>POST /api/v1/analyze/video</code> (<code>.mp4</code>, <code>.mov</code>, <code>.webm</code>, <code>.avi</code>, <code>.mkv</code>, <code>.3gp</code> up to 50 MB), decoding <strong>6 keyframes</strong>, scoring sharpness/stability, selecting the sharpest hero frame for full TPU/RAG diagnosis, and returning a synchronized 6-frame tracking strip.</li>
-      <li><strong><code>RecoveryTimeLapseEngine</code> (<code>recovery_timelapse.py</code>):</strong> Registers follow-up photos from Days <code>3, 7, 14</code> onto Day <code>1</code> via <strong>OpenCV ORB + RANSAC Keypoint Homography</strong>, computes real ΔALAP% and ΔExG, and builds genuine recovery GIFs (<code>is_recorded_observation: true</code>).</li>
+      <li><strong><code>dice_plus_bce_lesion_loss()</code>:</strong> Blends pixel BCE with Soft Dice so tiny early lesions (<code>&lt;3%</code> area) still produce crisp gradients.</li>
+      <li><strong><code>expand_species_head()</code> + <code>fine_tune_custom_species()</code>:</strong> Freezes the backbone and expands the classifier head on demand when a grower registers a brand-new crop species.</li>
+      <li><strong>Verified Cloud TPU v6e Result:</strong> <strong><code>63.8 img/s</code></strong>, Lesion <code>IoU = 0.469</code> (8 epochs), <strong><code>0</code> XLA recompilations</strong>.</li>
     </ul>
 
-    <h3>Step 4: Microclimate Physics (<code>VPD</code> &amp; <code>DSV</code>) + 30-Day Counterfactual Simulator</h3>
+    <h3>Step 5.3 — Model 2: 10× Teacher→Student Distillation &amp; CPU-Detached LiteRT Export</h3>
     <p>
-      <code>microclimate_engine.py</code> computes <strong>Tetens Vapor Pressure Deficit (<code>VPD</code> in kPa)</strong> and <strong>Tom-Cast/Wallin Fungal Disease Severity Value (<code>DSV</code> 0–100)</strong> from temperature, humidity, leaf wetness hours, and rainfall. This physics layer cleanly distinguishes biotic fungal outbreaks (<code>VPD &lt; 0.4 kPa</code>) from abiotic heat stress (<code>VPD &gt; 1.6 kPa</code>) or root-zone hypoxia (<code>soil_moisture &gt; 78%</code>), modulating disease spread velocity inside Studio 2's interactive 30-day simulator.
+      In <code>train_distillation()</code>, the frozen TPU Teacher transfers its "dark knowledge" into our compact <code>197K</code>-parameter MobileNetV3 Student (<code>FloraMindLiteRTStudentNet</code>) via KL soft logits (<code>T=4.0</code>), L2 <code>14×14</code> attention matching, cosine embedding alignment, and soft Dice+BCE lesion masks. Then <code>export_student_to_litert()</code> copies detached CPU FP32 weights into a fresh CPU Student, quantizes to <strong><code>0.68 MB</code> INT8</strong> &amp; FP16/LiteRT <code>.ptl</code>, and verifies <strong><code>0.999997</code> cosine similarity</strong> + SHA-256 digests.
     </p>
 
-    <h3>Step 5: Universal Botanical RAG, Medication Dosage Cards &amp; 5-Step Animated Visual Process Guide</h3>
+    <h3>Step 5.4 — Model 3: 30-Day Counterfactual Temporal Forecaster (<code>FloraMindTemporalForecaster</code>)</h3>
     <p>
-      In <code>botanical_rag.py</code>, <code>build_detailed_medication_and_visual_process()</code> generates structured, extension-verified remediation across 8 pathology categories (Healthy, Fungal Leaf Spot / Early Blight, Oomycete Late Blight, Bacterial Spots, Powdery Mildew, Root/Crown Rot, Arthropod Pests, and Nutrient Deficiencies):
+      In <code>train_temporal_forecaster()</code>, a Transformer Encoder processes static <code>(B, 8, 12)</code> histories conditioned on Tetens VPD and intervention adherence to forecast Day <code>1, 3, 7, 14, 30</code> Health &amp; ALAP% across 3 scenarios (<em>Untreated</em>, <em>Recommended IPM</em>, <em>Optimal Control</em>)—achieving <strong><code>398.7 seq/s</code></strong> and <strong><code>Temporal MAE = 1.65</code></strong> on Cloud TPU v6e with <strong><code>0</code> recompilations</strong>.
     </p>
+
+    <h2 id="fullstack">Part 6: Wrapping Trained TPU Models Into a Real Production Application</h2>
     <ul>
-      <li><strong>1st-Line &amp; 2nd-Line Medication Protocol Cards:</strong> Exact active ingredients (e.g., <em>Bacillus subtilis</em> QST 713, OMRI Copper Octanoate, Potassium Bicarbonate, Neem Oil, Chelated Mg/Fe), <strong>Mixing &amp; Dosage Ratio per Liter</strong>, <strong>Spray Timing &amp; Schedule</strong>, <strong>Pre-Harvest Interval (<code>PHI</code>)</strong>, and <strong>Safety Precautions</strong>.</li>
-      <li><strong>Interactive 5-Step Animated Visual Process Guide (<code>#studio1ProcessCanvas</code>):</strong> Clickable steps illustrating tool sterilization, lower-leaf pruning, 45° underside foliar spraying, soil-level drip + 5 cm straw mulch barriers, root rescue repotting, and Day 3/7/14 recovery scouting—complete with <strong>Tools Needed</strong> and <strong>⚠️ Common Mistakes to Avoid</strong>.</li>
-      <li><strong>Mandatory Safety &amp; Epistemic Envelope (<code>safety_guardrails.py</code>):</strong> Enforces <code>is_confirmed_lab_diagnosis: false</code>, differential look-alikes, and mandatory <strong>Human, Child, Dog &amp; Cat Toxicity / Non-Consumption Warnings</strong>.</li>
+      <li><strong>OpenCV Biometrics, 6-Keyframe Video Tracking &amp; ORB Homography:</strong> <code>LeafBiometricsEngine</code> computes <code>ExG</code>, <code>VARI</code>, <code>GLI</code>, and <code>ALAP %</code> on any plant leaf; <code>PlantVideoTrackingEngine</code> powers <code>POST /api/v1/analyze/video</code> (6 keyframes + sharpest hero frame); <code>RecoveryTimeLapseEngine</code> aligns Day 3/7/14 follow-up photos onto Day 1 via ORB + RANSAC homography to generate real recovery GIFs.</li>
+      <li><strong>Microclimate Physics (<code>microclimate_engine.py</code>):</strong> Tetens <code>VPD</code> (kPa) and Tom-Cast Fungal <code>DSV</code> (0–100) separate biotic fungal outbreaks from abiotic drought/heat or root hypoxia.</li>
+      <li><strong>Agentic Botanical RAG, Medication Dosage Cards &amp; 5-Step Visual Process Guide:</strong> <code>build_detailed_medication_and_visual_process()</code> generates 1st/2nd-line active ingredients, mL/L dosages, spray timing, Pre-Harvest Interval (<code>PHI</code>), and a clickable 5-step animated HTML5 treatment illustrator alongside mandatory epistemic and human/child/pet toxicity warnings.</li>
+      <li><strong>Plug-and-Play External USB/Action Cameras &amp; Live Video Overlay:</strong> Automatically prioritizes external physical cameras (e.g., DJI <code>OsmoPocket4P</code>, Logitech) over built-in laptop webcams and <code>OBS Virtual Camera</code> via <code>deviceId: { exact }</code> + <code>devicechange</code> USB hot-plugging, drawing plain disease/symptom boxes and a pinned <code>💊 Action:</code> bar at 40–60 FPS.</li>
     </ul>
 
     <figure>
       <img
         src="https://raw.githubusercontent.com/mrmohammadalamin/FloraMindTPU/main/docs/screenshots/studio1_medication_visual_guide.png"
         alt="FloraMind TPU Studio 1 Medication Action Plan and Interactive 5-Step Visual Process Guide" />
-      <figcaption>Studio 1 Medication Protocol Cards (1st &amp; 2nd-Line dosage, schedule, PHI, safety) and clickable 5-Step Animated Visual Process Guide.</figcaption>
+      <figcaption>Studio 1 Extension-Verified Medication Protocol Cards and Interactive 5-Step Animated Visual Process Guide.</figcaption>
     </figure>
-
-    <h3>Step 6: Plug-and-Play Universal Camera Picker &amp; Live Running Video Overlay</h3>
-    <p>
-      In <code>frontend/app.js</code>, we built a field-ready capture and real-time visualization engine:
-    </p>
-    <ul>
-      <li><strong>Plug-and-Play Internal, External USB &amp; Virtual Cameras:</strong> Classifies all connected cameras into <strong>🔌 External</strong> (e.g., DJI <code>OsmoPocket4P</code>, Logitech, Sony, GoPro, rear mobile cameras), <strong>💻 Internal</strong> (built-in laptop webcams like <code>USB2.0 FHD UVC WebCam</code>), and <strong>🖥️ Virtual</strong> (<code>OBS Virtual Camera</code>). Auto mode prioritizes physical external cameras via <code>deviceId: { exact }</code>, <code>🔄 Switch Cam</code> switches cleanly mid-stream, and <code>navigator.mediaDevices.ondevicechange</code> enables instant USB hot-plugging and unplug auto-recovery.</li>
-      <li><strong>Human-Readable Live Video &amp; Camera Overlay:</strong> Renders at 40–60 FPS showing <code>&lt;Plant&gt; — &lt;Actual Disease&gt; | Affected X% · &lt;Risk&gt;</code>, understandable symptom boxes (<code>Early Blight Spot #1</code>, <code>Yellow Chlorotic Halo</code>), and a pinned <strong><code>💊 Action:</code></strong> bar—plus automatic OpenCV keyframe-stream playback for non-H.264 video codecs.</li>
-    </ul>
 
     <figure>
       <img
         src="https://raw.githubusercontent.com/mrmohammadalamin/FloraMindTPU/main/docs/screenshots/studio1_plugplay_camera_picker.png"
         alt="FloraMind TPU Studio 1 Plug-and-Play Universal Camera Picker" />
-      <figcaption>Studio 1 Plug-and-Play Camera Picker verified live across attached external, internal, and virtual cameras at 50 FPS.</figcaption>
+      <figcaption>Studio 1 Plug-and-Play Universal Camera Picker verified live across attached external, internal, and virtual cameras at 50 FPS.</figcaption>
     </figure>
-
-    <h3>Step 7: Native Google Cloud TPU v6e Trillium Training &amp; GCS Artifact Sync</h3>
-    <p>
-      We provisioned Spot Cloud TPU VM <strong><code>floramind-tpu-v6e</code></strong> (<code>v6e-1</code> Trillium, <code>v2-alpha-tpuv6e</code>, <code>us-east1-d</code>, project <code>my-project-45563-tpusprint</code>), pinned <code>torch==2.9.0</code> + <code>torch_xla[tpu]==2.9.0</code>, executed <code>scripts/train_and_benchmark_tpu.py</code> natively on <code>xla:0</code>, and synced all checkpoints, LiteRT bundles, and verified benchmarks to <code>gs://my-project-45563-tpusprint-floramind/tpu_v6e_run/</code>:
-    </p>
 
     <figure>
       <img
@@ -887,11 +847,6 @@ for step_idx, batch in enumerate(device_loader):
       <figcaption>Verified Google Cloud Compute Engine TPU VM (<code>floramind-tpu-v6e</code>, <code>v6e-1</code>, <code>v2-alpha-tpuv6e</code>, <code>us-east1-d</code>).</figcaption>
     </figure>
 
-    <h3>Step 8: Production FastAPI Deployment on Google Cloud Run &amp; Automated Verification</h3>
-    <p>
-      We packaged the FastAPI gateway, 6-Studio PWA, <code>/architecture</code> working-flow mindmap, <code>/mindmap</code>, and real TPU v6e artifacts into a slim CPU-wheel <code>Dockerfile</code> (<code>PORT=8080</code>, <code>4 GiB</code> RAM, <code>2 vCPU</code>), verified <strong>6/6 automated <code>pytest</code> suites</strong>, and deployed publicly to <strong>Google Cloud Run (<code>floramind-tpu</code>, <code>us-central1</code>)</strong>:
-    </p>
-
     <figure>
       <img
         src="https://raw.githubusercontent.com/mrmohammadalamin/FloraMindTPU/main/screenshots/Screenshot%202026-12-01%20192910.png"
@@ -899,58 +854,42 @@ for step_idx, batch in enumerate(device_loader):
       <figcaption>Live Google Cloud Run production service (<code>floramind-tpu</code>, <code>us-central1</code>) observability and 2xx latency metrics.</figcaption>
     </figure>
 
-    <h2 id="challenges">4. Eight Real Engineering Challenges We Faced (and How We Solved Every One)</h2>
+    <h2 id="challenges">Part 7: Eight Real Engineering Challenges Solved Along the Way</h2>
 
     <div class="challenge-card">
-      <h3>Challenge 1: Cloud TPU Regional Spot Capacity Fragmentation</h3>
-      <p><strong>What happened:</strong> Provisioning Spot <code>v5litepod-4</code> / <code>v5litepod-1</code> across <code>us-central1-a</code>, <code>us-west1-c</code>, <code>us-west4-a</code>, and <code>europe-west4-b</code> returned <code>code: 8 — There is no more capacity in the zone</code>.</p>
-      <p><strong>How we solved it:</strong> Pivoted to <strong>Google Cloud TPU v6e Trillium (<code>v6e-1</code>, <code>v2-alpha-tpuv6e</code>, <code>--spot</code>)</strong> in <code>us-east1-d</code> (<code>918 TFLOPS bf16/chip</code>, <code>32 GB HBM</code>). Because <code>TPUDeviceManager</code> is topology-agnostic, zero model code changed.</p>
+      <h3>1. Cloud TPU Regional Spot Capacity Fragmentation</h3>
+      <p><strong>Problem:</strong> Spot <code>v5litepod</code> zones returned <code>code: 8</code> out-of-capacity. <strong>Fix:</strong> Pivoted seamlessly to <strong>Spot Cloud TPU v6e Trillium (<code>v6e-1</code>, <code>us-east1-d</code>)</strong> with zero code changes via <code>TPUDeviceManager</code>.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 2: PyTorch vs. <code>torch_xla</code> C++ ABI Symbol Mismatch on TPU VM</h3>
-      <p><strong>What happened:</strong> Installing unpinned <code>torch</code> + <code>torch_xla[tpu]</code> pulled <code>torch==2.14.1</code> alongside <code>torch-xla==2.9.0</code>, raising <code>ImportError: undefined symbol: _ZN5torch8autograd10deleteNodeEPNS0_4NodeE</code>.</p>
-      <p><strong>How we solved it:</strong> Explicitly pinned matching wheels (<code>torch==2.9.0</code> + <code>torch_xla[tpu]==2.9.0</code> + <code>libtpu==0.0.21</code>) from Google's <code>libtpu-releases</code> wheel index, binding cleanly to <code>xla:0</code>.</p>
+      <h3>2. PyTorch vs. <code>torch_xla</code> C++ ABI Symbol Mismatch</h3>
+      <p><strong>Problem:</strong> Unpinned installs pulled <code>torch==2.14.1</code> with <code>torch-xla==2.9.0</code>, crashing on <code>undefined symbol</code>. <strong>Fix:</strong> Pinned matching <code>torch==2.9.0</code> + <code>torch_xla[tpu]==2.9.0</code> + <code>libtpu==0.0.21</code> against Google's <code>libtpu-releases</code> index.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 3: <code>torch_xla 2.9.0</code> Nested XProf <code>StepTrace</code> Barrier Exception</h3>
-      <p><strong>What happened:</strong> Calling <code>xm.optimizer_step(optimizer, barrier=True)</code> inside <code>with xp.StepTrace(...)</code> passed on CPU fallback, but threw <code>RuntimeError: Expecting scope to be empty</code> on real Cloud TPU v6e hardware.</p>
-      <p><strong>How we solved it:</strong> Passed <code>barrier=False</code> inside <code>xp.StepTrace</code> and invoked <code>device_mgr.mark_step()</code> right after exiting the trace scope across all 4 training loops—achieving <strong>192 consecutive XLA steps with 0 errors and 0 recompilations</strong>.</p>
+      <h3>3. <code>torch_xla 2.9.0</code> Nested XProf <code>StepTrace</code> Barrier Crash</h3>
+      <p><strong>Problem:</strong> <code>xm.optimizer_step(opt, barrier=True)</code> inside <code>xp.StepTrace</code> threw <code>RuntimeError: Expecting scope to be empty</code> on real TPU v6e hardware. <strong>Fix:</strong> Used <code>barrier=False</code> inside <code>StepTrace</code> and called <code>mark_step()</code> cleanly after exiting—achieving <strong>192 steps with 0 errors and 0 recompiles</strong>.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 4: XLA Tensor Portability for Checkpoints &amp; Mobile LiteRT Export</h3>
-      <p><strong>What happened:</strong> Saving <code>model.state_dict()</code> directly from <code>xla:0</code> or deep-copying XLA models can leak XLA storage references during CPU serving or INT8 quantization.</p>
-      <p><strong>How we solved it:</strong> Instantiated a fresh CPU <code>FloraMindLiteRTStudentNet</code> and transferred detached CPU FP32 tensors before serialization and quantization, verifying SHA-256 digests and <code>0.999997</code> cosine similarity.</p>
+      <h3>4. XLA Tensor Portability for LiteRT Export &amp; CPU Serving</h3>
+      <p><strong>Problem:</strong> Saving XLA tensors directly breaks CPU-only containers and INT8 quantization. <strong>Fix:</strong> Transferred detached CPU FP32 tensors into a fresh CPU Student before LiteRT export, verifying SHA-256 digests and <code>0.999997</code> cosine similarity.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 5: Cloud Run Startup Probe Port (<code>8080</code>) &amp; Container Image Size</h3>
-      <p><strong>What happened:</strong> Initial <code>Dockerfile</code> bound port <code>8000</code> and installed >2 GB CUDA PyTorch wheels, causing Cloud Run's <code>PORT=8080</code> startup probe to time out.</p>
-      <p><strong>How we solved it:</strong> Bound <code>${PORT:-8080}</code>, switched to PyTorch CPU wheels, added <code>.dockerignore</code>, and baked real Cloud TPU v6e checkpoints directly into the image.</p>
+      <h3>5. Cloud Run <code>PORT=8080</code> Startup Probe Timeout &amp; Image Bloat</h3>
+      <p><strong>Problem:</strong> Port <code>8000</code> and &gt;2 GB CUDA wheels timed out Cloud Run startup probes. <strong>Fix:</strong> Bound <code>${PORT:-8080}</code>, switched to PyTorch CPU wheels, added <code>.dockerignore</code>, and bundled verified TPU v6e artifacts.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 6: Frontend–Backend Integration Polish via Live Browser Verification</h3>
-      <p><strong>What happened:</strong> Visual inspection caught JSON key mismatches in Studio 1/5/6 and raw JSON overflow in Studio 4's Spatial Contagion Advisory cards.</p>
-      <p><strong>How we solved it:</strong> Aligned all JSON key paths, formatted Contagion &amp; Companion cards cleanly, added asset cache busting (<code>?v=2.4</code>), and verified <strong>0 console errors</strong> and <strong>0 failed network requests</strong>.</p>
+      <h3>6. Frontend–Backend Integration Drift</h3>
+      <p><strong>Problem:</strong> Live browser checks revealed schema mismatches and raw JSON in contagion cards. <strong>Fix:</strong> Aligned all keys, added <code>?v=2.4</code> cache busting, and verified <code>0</code> console errors and <code>0</code> failed requests.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 7: Browser Video Codec Limits (<code>mp4v</code> / HEVC <code>.mov</code>) &amp; Plain Field Labels</h3>
-      <p><strong>What happened:</strong> Smartphone <code>.mov</code> clips and OpenCV <code>mp4v</code> videos failed native Chromium <code>&lt;video&gt;</code> decoding, and cryptic <code>CANOPY ROI</code> / <code>LESION #1</code> tags weren't meaningful to growers.</p>
-      <p><strong>How we solved it:</strong> Built <code>POST /api/v1/analyze/video</code> (6-keyframe OpenCV server tracking) + an automatic OpenCV animated keyframe-stream playback fallback, upgraded overlays to plain plant/disease/symptom labels + a pinned <code>💊 Action:</code> bar, and added the 5-step animated medication visual guide.</p>
+      <h3>7. Browser Video Codec Limits (<code>mp4v</code> / HEVC <code>.mov</code>) &amp; Plain Field Labels</h3>
+      <p><strong>Problem:</strong> Chromium refused non-H.264 video codecs and cryptic <code>LESION #1</code> boxes weren't grower-friendly. <strong>Fix:</strong> Added <code>POST /api/v1/analyze/video</code> + automatic OpenCV animated keyframe-stream playback fallback, plain disease/symptom overlays + pinned <code>💊 Action:</code> strip, and the 5-step visual medication guide.</p>
     </div>
-
     <div class="challenge-card">
-      <h3>Challenge 8: Laptop Default Webcam Lock-In &amp; Plug-and-Play External USB Camera Switching</h3>
-      <p><strong>What happened:</strong> Browsers on laptops ignore <code>facingMode: "environment"</code> and lock onto the built-in laptop webcam even when an external USB/action camera is plugged in—and switching without releasing tracks triggers Windows DirectShow <code>NotReadableError: Device in use</code>.</p>
-      <p><strong>How we solved it:</strong> Built a Plug-and-Play Universal Camera Manager (<code>enumerateDevices</code> + permission unlock + External/Internal/Virtual priority sorting + <code>deviceId: { exact }</code> + 140 ms hardware track release + <code>devicechange</code> USB hot-plug recovery), verified live across <code>OsmoPocket4P</code>, <code>USB2.0 FHD UVC WebCam</code>, and <code>OBS Virtual Camera</code> at <code>50 FPS</code>.</p>
+      <h3>8. Laptop Webcam Lock-In &amp; Plug-and-Play External USB Camera Switching</h3>
+      <p><strong>Problem:</strong> Laptops ignore <code>facingMode: "environment"</code> and lock onto built-in webcams, while switching without releasing tracks triggers Windows DirectShow <code>NotReadableError</code>. <strong>Fix:</strong> Built a Plug-and-Play Universal Camera Manager (<code>enumerateDevices</code> + External/Internal/Virtual sorting + <code>deviceId: { exact }</code> + 140 ms track release + <code>devicechange</code> USB hot-plug), verified live at <code>50 FPS</code> on <code>OsmoPocket4P</code>, <code>USB2.0 FHD UVC WebCam</code>, and <code>OBS Virtual Camera</code>.</p>
     </div>
 
-    <h2 id="benchmarks">5. Verified Google Cloud TPU v6e Trillium Benchmarks &amp; Cost Economics</h2>
-
+    <h2 id="benchmarks">Part 8: Verified Cloud TPU v6e Benchmarks, Cost Economics &amp; Beginner Quickstart</h2>
     <div class="table-wrap">
       <table>
         <thead>
@@ -995,7 +934,7 @@ for step_idx, batch in enumerate(device_loader):
       </table>
     </div>
 
-    <h3>5.2 Cloud-to-Edge Cost &amp; Carbon Economics (Confidence-Gated Hybrid Cascade)</h3>
+    <h3>8.2 Confidence-Gated Hybrid Cost &amp; Carbon Economics (Per 1M Plant Scans)</h3>
     <div class="mermaid-box">
       <div class="mermaid">
 flowchart LR
@@ -1007,24 +946,20 @@ flowchart LR
       </div>
     </div>
 
-    <h2 id="reproduce">6. Reproduce It Yourself in 3 Commands</h2>
-    <pre><code># 1. Local Verification &amp; Automated Tests (6/6 Pytest Passing)
-python -m pytest -v
+    <h3>8.3 Build &amp; Deploy Your Own Copy in 3 Commands</h3>
+    <pre><code># 1. Clone, install dependencies &amp; run full 6-suite automated verification
+git clone https://github.com/mrmohammadalamin/FloraMindTPU.git &amp;&amp; cd FloraMindTPU
+pip install -r requirements.txt &amp;&amp; python -m pytest -v
 
-# 2. Native Google Cloud TPU v6e / v5e Training &amp; GCS Sync
-bash scripts/run_cloud_tpu_vm.sh
+# 2. Train &amp; distill natively on Google Cloud TPU v6e / v5e (or test locally on CPU/GPU)
+python scripts/train_and_benchmark_tpu.py --epochs 8 --batch-size 32 --samples 256
 
-# 3. Deploy Your Own Public Production Demo on Google Cloud Run
+# 3. Deploy your own public HTTPS demo on Google Cloud Run
 gcloud run deploy floramind-tpu --source . --region us-central1 --port 8080 --memory 4Gi --cpu 2 --allow-unauthenticated</code></pre>
 
-    <h2>7. Closing Thoughts</h2>
-    <p>
-      FloraMind TPU proves that <strong>Google Cloud TPU (<code>v6e Trillium</code> / <code>v5e</code>) + native PyTorch (<code>torch_xla</code>) + LiteRT edge distillation + Google Gemini RAG + Cloud Run</strong> can power practical, accessible, scientifically trustworthy agricultural decision support—not just isolated benchmark tables. Whether a grower plugs in an external camera, uploads a walk-around crop video, or snaps a quick leaf photo offline in the field, FloraMind closes the full loop from diagnosis and 30-day simulation to exact step-by-step medication guidance and homography-verified recovery.
-    </p>
-
     <div class="cta-box">
-      <h3>🚀 Explore FloraMind TPU Live</h3>
-      <p>Try the 6-studio application, watch the YouTube demo, trace the interactive animated working-flow mindmap, or fork the repository on GitHub.</p>
+      <h3>🚀 Ready to Build Your Own Custom Cloud TPU AI App?</h3>
+      <p>Fork FloraMind TPU, explore the interactive working-flow mindmap, watch the live YouTube demo, and try the 6-studio application on Google Cloud Run.</p>
       <div class="cta-links">
         <a class="pill-btn primary" href="https://floramind-tpu-641464845391.us-central1.run.app" target="_blank" rel="noopener">🌐 Launch Live App (Cloud Run)</a>
         <a class="pill-btn" href="https://www.youtube.com/watch?v=xMjZTLuT0Kw" target="_blank" rel="noopener">🎬 Watch YouTube Video Demo</a>
@@ -1039,25 +974,21 @@ gcloud run deploy floramind-tpu --source . --region us-central1 --port 8080 --me
     (function () {
       "use strict";
 
-      function initMermaid(themeName) {
-        if (typeof mermaid === "undefined") return;
+      if (typeof mermaid !== "undefined") {
         mermaid.initialize({
           startOnLoad: true,
-          theme: themeName === "dark" ? "dark" : "default",
+          theme: "default",
           securityLevel: "loose",
           flowchart: { curve: "basis", useMaxWidth: true }
         });
       }
-      initMermaid("light");
 
-      // Reading progress bar
       window.addEventListener("scroll", () => {
         const doc = document.documentElement;
         const pct = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight)) * 100;
         document.getElementById("readingProgress").style.width = `${Math.min(100, Math.max(0, pct))}%`;
       });
 
-      // Light / Dark Editorial Theme Toggle
       const themeBtn = document.getElementById("btnToggleTheme");
       themeBtn.addEventListener("click", () => {
         const isDark = document.documentElement.getAttribute("data-theme") === "dark";
@@ -1066,7 +997,6 @@ gcloud run deploy floramind-tpu --source . --region us-central1 --port 8080 --me
         themeBtn.textContent = next === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
       });
 
-      // Copy clean semantic article HTML for Medium paste/import
       const copyBtn = document.getElementById("btnCopyForMedium");
       copyBtn.addEventListener("click", async () => {
         const articleEl = document.getElementById("mediumArticleBody");
