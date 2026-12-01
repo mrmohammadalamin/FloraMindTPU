@@ -2,9 +2,10 @@
 
 *How we designed, trained, distilled, debugged, and deployed a universal agricultural AI platform — closing the real-world **Detect → Predict → Remediate → Monitor → Recover** loop with **0 XLA recompilations** and **91.6% lower inference cost**.*
 
-> **Live Production Demo (Google Cloud Run):** https://floramind-tpu-641464845391.us-central1.run.app  
+> **Live Production Demo (Google Cloud Run — Rev `floramind-tpu-00006-846`):** https://floramind-tpu-641464845391.us-central1.run.app  
 > **Interactive OpenAPI Docs:** https://floramind-tpu-641464845391.us-central1.run.app/docs  
-> **Interactive Animated Architecture Mindmap:** Open [`docs/floramind_tpu_interactive_mindmap.html`](./floramind_tpu_interactive_mindmap.html) in any browser (great to host on GitHub Pages and embed directly in your Medium post!)
+> **GitHub Repository:** https://github.com/mrmohammadalamin/FloraMindTPU  
+> **Interactive Animated Architecture Mindmap (Live on GitHub Pages):** https://mrmohammadalamin.github.io/FloraMindTPU/floramind_tpu_interactive_mindmap.html *(source: [`docs/floramind_tpu_interactive_mindmap.html`](./floramind_tpu_interactive_mindmap.html))*
 
 ---
 
@@ -69,18 +70,18 @@ mindmap
 ```mermaid
 flowchart TB
     subgraph Edge["📱 Mobile & Web Client (6-Studio PWA + Flutter LiteRT)"]
-        Cap["Smart Capture Coach\nPhoto, Video Frame & Voice"]
+        Cap["Plug-and-Play Multi-Camera & Video Capture\nInternal/External USB Cams · Running Video · Photo"]
         EdgeNet["On-Device LiteRT INT8 Student\n(<1 MB · Offline · $0 Cloud Cost)"]
-        UI["6 Interactive Studios\nScanner · 30d Simulator · Time-Lapse\nFarm Map · RAG Chat · TPU Observatory"]
+        UI["6 Interactive Studios\nLive Scanner + Medication Visual Guide · 30d Simulator\nTime-Lapse · Farm Map · RAG Chat · TPU Observatory"]
     end
 
     subgraph CloudRun["⚡ Production FastAPI Gateway (Google Cloud Run)"]
         Sec["Security & Privacy Gate\nMagic-Byte Check · EXIF GPS Scrubbing · SHA-256"]
-        Bio["LeafBiometricsEngine (OpenCV)\nExG · VARI · GLI · ALAP Lesion Overlay"]
+        Bio["LeafBiometrics & PlantVideoTrackingEngine (OpenCV)\nExG · VARI · GLI · ALAP · 6-Keyframe Video Tracking"]
         TL["RecoveryTimeLapseEngine\nORB + RANSAC Homography · Real GIF"]
         MC["Microclimate Physics Engine\nTetens VPD (kPa) · Fungal DSV (Tom-Cast)"]
-        RAG["Universal Botanical RAG + Google Gemini\n350,000+ Open-World Plants · 7 Languages"]
-        Guard["Deterministic Botanical Safety Filter\nNon-Diagnosis · Human/Child/Pet Toxicity"]
+        RAG["Universal Botanical RAG + Google Gemini\n350,000+ Plants · Medication Protocols · 5-Step Guide"]
+        Guard["Deterministic Botanical Safety Filter\nNon-Diagnosis · PHI · Human/Child/Pet Toxicity"]
     end
 
     subgraph TPU["🧠 Google Cloud TPU v6e Trillium (PyTorch + TorchTPU PJRT)"]
@@ -179,6 +180,19 @@ sequenceDiagram
     CV->>App: Real Recovery Time-Lapse GIF + ΔALAP% + ΔExG + Forecast vs Actual MAE
 ```
 
+### Step 5: Live Multi-Frame Video Tracking, Plug-and-Play Cameras & Interactive Medication Visual Guide
+
+In real greenhouses, orchards, and home gardens, users rarely have a single perfectly framed lab photo—they record quick walk-around clips, attach external USB/action cameras (like DJI Osmo Pocket or Logitech webcams), and need **plain-language, actionable treatment instructions** rather than cryptic ML bounding-box codes:
+
+1. **Live Running Video & 6-Keyframe OpenCV Tracking (`POST /api/v1/analyze/video`):** Uploading any `.mp4`, `.mov`, `.webm`, `.avi`, `.mkv`, or `.3gp` plant clip immediately plays live inside `#liveVideoStage` with a real-time `<canvas>` tracking overlay while `PlantVideoTrackingEngine` decodes 6 representative keyframes, ranks frame stability/sharpness, selects the hero frame for full TPU/RAG diagnosis, and renders an interactive horizontal keyframe strip. If the browser cannot natively decode a codec (`mp4v` or iPhone HEVC `.mov`), FloraMind seamlessly activates an animated OpenCV keyframe playback loop so video detection never stalls.
+2. **Plug-and-Play Universal Camera Picker (`🔌 External`, `💻 Internal`, `🖥️ Virtual`):** Instead of locking onto a laptop's built-in webcam, Studio 1 enumerates all connected `videoinput` devices, classifies physical external USB/action cameras (e.g., DJI `OsmoPocket4P`, Logitech, Sony, GoPro, rear mobile cameras) ahead of built-in laptop webcams (`USB2.0 FHD UVC WebCam` / `Integrated`) and virtual cameras (`OBS Virtual Camera`), auto-selects attached external cameras in `Auto` mode via `deviceId: { exact }`, supports 1-click mid-stream switching (`🔄 Switch Cam`), and listens to `navigator.mediaDevices.ondevicechange` for instant USB hot-plugging and unplug recovery.
+
+![FloraMind TPU Studio 1 — Plug-and-Play Universal Camera Picker](screenshots/studio1_plugplay_camera_picker.png)
+
+3. **Human-Readable Live Detection Labels & Interactive 5-Step Medication Visual Process Guide:** Rather than drawing generic `CANOPY ROI` or `LESION #1` boxes, the live HUD displays the **actual plant & disease name**, symptom-specific labels (`Early Blight Spot #1`, `Bacterial Leaf Spot #1`, `Yellow Chlorotic Halo`), and a pinned **`💊 Action:` immediate remediation bar**. Directly below, `build_detailed_medication_and_visual_process()` generates **1st-Line & 2nd-Line Medication Protocol Cards** (active ingredient, exact mixing/dosage ratio per liter, spray timing, Pre-Harvest Interval `[PHI]`, and safety precautions) paired with an interactive **5-Step Animated Visual Process Guide** (`#studio1ProcessCanvas`) illustrating tool sterilization, lower-leaf pruning, 45° underside foliar spraying, drip irrigation + 5 cm straw mulch barriers, root rescue repotting, and 14-day recovery scouting—complete with **Tools Needed** and **⚠️ Common Mistakes to Avoid**.
+
+![FloraMind TPU Studio 1 — Medication Action Plan & Animated 5-Step Visual Process Guide](screenshots/studio1_medication_visual_guide.png)
+
 ---
 
 ## 4. Real Engineering Challenges We Faced (and How We Solved Every One)
@@ -211,6 +225,14 @@ Building a real production Cloud TPU project always surfaces subtle, authentic s
 ### Challenge 6: Frontend–Backend Integration Polish via Live Browser Verification
 - **What happened:** Automated visual inspection of the live UI caught key mismatches in Studio 1/5/6 and raw JSON overflow in Studio 4's Spatial Contagion Advisory cards.
 - **How we solved it:** We aligned all JSON key paths in `frontend/app.js`, formatted every Zone Contagion Advisory cleanly alongside the Beneficial Companion Synergy card, and re-verified **0 JS console errors** and **0 failed network requests** across all 6 studios.
+
+### Challenge 7: Browser Video Codec Limits (`mp4v` / HEVC `.mov`) & Real-Time Live Video Detection
+- **What happened:** Users uploading smartphone `.mov` clips or OpenCV `mp4v`-encoded `.mp4` plant videos initially saw either a stalled preview or only a static extracted frame because Chromium `<video>` elements refuse to decode non-H.264/VP9 codecs natively.
+- **How we solved it:** We built `POST /api/v1/analyze/video` powered by `PlantVideoTrackingEngine` (6-keyframe OpenCV server-side decoding & sharpness/stability ranking) and paired it with a live `#liveVideoStage` + `#liveVideoOverlayCanvas` player that draws real-time disease/symptom bounding boxes and an on-video `💊 Action:` strip over running video—plus an automatic OpenCV animated keyframe-stream fallback whenever `<video>` reports an unsupported codec.
+
+### Challenge 8: Plug-and-Play External USB Camera Detection on Laptops
+- **What happened:** Calling `getUserMedia({ video: { facingMode: { ideal: "environment" } } })` works on smartphones, but on Windows/macOS laptops browsers ignore `facingMode` and silently lock onto the built-in laptop camera even when an external USB camera (such as a DJI `OsmoPocket4P` or Logitech webcam) is attached. Worse, switching cameras without stopping existing tracks first triggers Windows DirectShow/MediaFoundation `NotReadableError: Device in use`.
+- **How we solved it:** We implemented a full Plug-and-Play Universal Camera Manager (`enumerateDevices` + permission unlock on `↻ Scan Cams` + External/Internal/Virtual classification prioritizing physical external cameras + explicit `deviceId: { exact }` with progressive resolution fallback + 140 ms hardware track release before switching + `navigator.mediaDevices.ondevicechange` hot-plug & unplug auto-recovery). Tested live across 3 real attached devices (`OsmoPocket4P`, `USB2.0 FHD UVC WebCam`, and `OBS Virtual Camera`) at 50 FPS with zero errors.
 
 ---
 

@@ -36,16 +36,29 @@
 Most plant-scanner apps stop at returning a single species name or static disease label. **FloraMind TPU** closes the complete real-world agricultural feedback loop—**Detect → Predict → Remediate → Monitor → Recover**—for **any kind of plant, field crop, orchard tree, greenhouse vegetable, herb, or indoor houseplant worldwide**:
 
 1. **Universal 3-Tier Plant & Symptom Recognition:** Combines a TPU-trained multi-task Vision Transformer (`FloraMindUniversalVisionNet`), **9 Universal Phytopathological Symptom Primitives** (concentric necrotic rings, water-soaked blight, angular bacterial spots, powdery mycelia, rust pustules, interveinal chlorosis, nitrogen yellowing, pest stippling/webbing, turgor wilt), deterministic OpenCV spectral leaf biometrics (`ExG`, `VARI`, `GLI`, `ALAP %`), and **Universal Botanical RAG + Google Gemini Multimodal** + **On-Demand TorchTPU Custom Crop Fine-Tuning**.
-2. **Predictive 30-Day Counterfactual Growth & Disease Simulator:** Forecasts health and lesion trajectories across **Day 1, Day 3, Day 7, Day 14, and Day 30** under 3 counterfactual scenarios (*Untreated*, *Recommended IPM*, *Optimal Cultivation*), conditioned on **Tetens Vapor Pressure Deficit (`VPD`)** and **Tom-Cast/Wallin Fungal Disease Severity Value (`DSV`)**. Clearly badged as `AI-SIMULATED PROBABILISTIC FORECAST`.
-3. **Real Plant Recovery Monitoring & Genuine Time-Lapse Synthesis:** Registers dated follow-up user photographs (`Day 1 → Day 3 → Day 7 → Day 14`) via **OpenCV ORB + RANSAC Keypoint Homography**, quantifies $\Delta \text{ALAP}\%$ and $\Delta \text{ExG}$, builds real animated recovery time-lapse GIFs (`REAL RECORDED OBSERVATION`), and validates **Actual Observed Recovery vs. Initial AI Forecast**.
-4. **Native Google Cloud TPU v6e Trillium (`xla:0`) & 10× LiteRT Edge Distillation:** Trained natively on **Google Cloud TPU v6e Trillium** (`torch==2.9.0`, `torch-xla==2.9.0`, `bfloat16`, static shapes, **`0` XLA recompilations across `192` steps**) and distilled `10.0×` into a `<1 MB` **LiteRT / INT8 Edge Student**—cutting cloud inference cost by **76.0% vs. pure Cloud TPU** and **91.6% vs. NVIDIA A100 GPUs**.
-5. **Scientific Credibility, Security & Botanical Safety Guardrails:** Enforces magic-byte validation, EXIF GPS privacy scrubbing, SHA-256 checkpoint integrity, strict *Visual Symptom Assessment vs. Lab Diagnosis* notices, and mandatory **Human, Child, Dog & Cat Toxicity / Non-Consumption Warnings**.
+2. **Live Running Video Tracking & Plug-and-Play Universal Camera Detection:** Supports still photos, **multi-frame plant video uploads** (`.mp4`, `.mov`, `.webm`, `.avi`, `.mkv`, `.3gp` via `POST /api/v1/analyze/video` with 6-keyframe OpenCV tracking & automatic codec fallback), and **direct live camera streaming** with a **Plug-and-Play Internal / External USB / Virtual Camera Picker** (`Auto` external-camera priority, `↻ Scan Cams`, mid-stream `🔄 Switch Cam`, and USB `devicechange` hot-plug detection). Overlays display **plain-language plant & disease names**, **understandable symptom bounding boxes** (e.g., `Early Blight Spot #1`, `Yellow Chlorotic Halo`), and an **on-video `💊 Action:` callout strip**.
+3. **Extension-Verified Medication Action Plan & Interactive 5-Step Visual Process Guide:** Every scan generates **1st-Line & 2nd-Line Medication Protocol Cards** (Active Ingredient, Exact Mixing/Dosage Ratio, Spray Schedule, Pre-Harvest Interval `[PHI]`, Safety Precautions) paired with a clickable **5-Step Animated Visual Process Guide** illustrating blade sterilization, lower-leaf pruning, 45° underside foliar spraying, soil-level drip/mulch barriers, root rescue repotting, and 14-day recovery scouting—plus **Tools Needed** and **⚠️ Common Mistakes to Avoid**.
+4. **Predictive 30-Day Counterfactual Growth & Disease Simulator:** Forecasts health and lesion trajectories across **Day 1, Day 3, Day 7, Day 14, and Day 30** under 3 counterfactual scenarios (*Untreated*, *Recommended IPM*, *Optimal Cultivation*), conditioned on **Tetens Vapor Pressure Deficit (`VPD`)** and **Tom-Cast/Wallin Fungal Disease Severity Value (`DSV`)**. Clearly badged as `AI-SIMULATED PROBABILISTIC FORECAST`.
+5. **Real Plant Recovery Monitoring & Genuine Time-Lapse Synthesis:** Registers dated follow-up user photographs (`Day 1 → Day 3 → Day 7 → Day 14`) via **OpenCV ORB + RANSAC Keypoint Homography**, quantifies $\Delta \text{ALAP}\%$ and $\Delta \text{ExG}$, builds real animated recovery time-lapse GIFs (`REAL RECORDED OBSERVATION`), and validates **Actual Observed Recovery vs. Initial AI Forecast**.
+6. **Native Google Cloud TPU v6e Trillium (`xla:0`) & 10× LiteRT Edge Distillation:** Trained natively on **Google Cloud TPU v6e Trillium** (`torch==2.9.0`, `torch-xla==2.9.0`, `bfloat16`, static shapes, **`0` XLA recompilations across `192` steps**) and distilled `10.0×` into a `<1 MB` **LiteRT / INT8 Edge Student**—cutting cloud inference cost by **76.0% vs. pure Cloud TPU** and **91.6% vs. NVIDIA A100 GPUs**.
+7. **Scientific Credibility, Security & Botanical Safety Guardrails:** Enforces magic-byte validation, EXIF GPS privacy scrubbing, SHA-256 checkpoint integrity, strict *Visual Symptom Assessment vs. Lab Diagnosis* notices, and mandatory **Human, Child, Dog & Cat Toxicity / Non-Consumption Warnings**.
+
+### 🆕 Latest Release Highlights (`v2.4` — Live on Cloud Run Revision `floramind-tpu-00006-846`)
+- **🔌 Plug-and-Play Universal Camera Manager:** Automatically detects, classifies (`🔌 External`, `💻 Internal`, `🖥️ Virtual`), and hot-switches across attached external USB/action cameras (e.g., DJI `OsmoPocket4P`, Logitech, Sony, GoPro, rear mobile cameras), laptop built-in webcams, and `OBS Virtual Camera` with zero hardware lock errors.
+- **🎬 Live Running Video Detection & Human-Readable Overlays:** Uploads play as live running video with real-time disease/symptom labels, an on-video `💊 Immediate Action` strip, a 6-keyframe OpenCV tracking strip, and automatic OpenCV frame-stream playback for non-H.264 codecs (`mp4v`/HEVC `.mov`).
+- **💊 Interactive Medication Action Plan & 5-Step Visual Process Guide:** Renders structured 1st/2nd-line dosage/PHI/safety medication cards alongside an interactive animated HTML5 step-by-step treatment illustrator directly in Studio 1.
 
 ---
 
 ## 2. Live Screenshots & Real Recovery Time-Lapse Demos
 
-### 🔬 Studio 1 — Universal Plant Scanner, Lesion Segmentation & Leaf Biometrics HUD
+### 🔬 Studio 1 — Universal Plant Scanner, Plug-and-Play Camera Picker & Live Biometrics HUD
+![FloraMind TPU Studio 1 — Plug-and-Play Internal/External Camera Picker & Scanner HUD](docs/screenshots/studio1_plugplay_camera_picker.png)
+
+### 💊 Studio 1 — Medication Action Plan & Interactive 5-Step Visual Process Guide
+![FloraMind TPU Studio 1 — Medication Protocol Cards & Animated Visual Process Guide](docs/screenshots/studio1_medication_visual_guide.png)
+
+### 🔬 Studio 1 — Full Universal Plant Scanner Overview
 ![FloraMind TPU Studio 1 — Universal Plant Scanner & Leaf Biometrics HUD](docs/screenshots/studio1_universal_scanner.png)
 
 ### 🎬 Studio 3 — Real Plant Recovery Time-Lapses (ORB/RANSAC Homography-Aligned)
@@ -122,18 +135,18 @@ mindmap
 ```mermaid
 flowchart TB
     subgraph Edge["📱 Mobile & Web Client (6-Studio PWA + Flutter LiteRT)"]
-        Cap["Smart Capture Coach\nPhoto, Video Frame & Voice"]
+        Cap["Plug-and-Play Multi-Camera & Video Capture\nInternal/External USB Cams · Running Video · Photo"]
         EdgeNet["On-Device LiteRT INT8 Student\n(<1 MB · Offline · $0 Cloud Cost)"]
-        UI["6 Interactive Studios\nScanner · 30d Simulator · Time-Lapse\nFarm Map · RAG Chat · TPU Observatory"]
+        UI["6 Interactive Studios\nLive Scanner + Medication Visual Guide · 30d Simulator\nTime-Lapse · Farm Map · RAG Chat · TPU Observatory"]
     end
 
     subgraph CloudRun["⚡ Production FastAPI Gateway (Google Cloud Run)"]
         Sec["Security & Privacy Gate\nMagic-Byte Check · EXIF GPS Scrubbing · SHA-256"]
-        Bio["LeafBiometricsEngine (OpenCV)\nExG · VARI · GLI · ALAP Lesion Overlay"]
+        Bio["LeafBiometrics & PlantVideoTrackingEngine (OpenCV)\nExG · VARI · GLI · ALAP · 6-Keyframe Video Tracking"]
         TL["RecoveryTimeLapseEngine\nORB + RANSAC Homography · Real GIF"]
         MC["Microclimate Physics Engine\nTetens VPD (kPa) · Fungal DSV (Tom-Cast)"]
-        RAG["Universal Botanical RAG + Google Gemini\n350,000+ Open-World Plants · 7 Languages"]
-        Guard["Deterministic Botanical Safety Filter\nNon-Diagnosis · Human/Child/Pet Toxicity"]
+        RAG["Universal Botanical RAG + Google Gemini\n350,000+ Plants · Medication Protocols · 5-Step Guide"]
+        Guard["Deterministic Botanical Safety Filter\nNon-Diagnosis · PHI · Human/Child/Pet Toxicity"]
     end
 
     subgraph TPU["🧠 Google Cloud TPU v6e Trillium (PyTorch + TorchTPU PJRT)"]
@@ -256,16 +269,17 @@ FloraMindTPU/
 │   │   └── profiler_and_export.py                  # XProf traces, LiteRT/INT8 export, SHA-256 & TPU Cost Analyzer
 │   ├── vision/
 │   │   ├── biometrics.py                           # Quality Gate, Smart Capture Coach, ExG/VARI/GLI & ALAP overlay
+│   │   ├── video_tracker.py                        # Multi-frame plant video decoding & 6-keyframe OpenCV tracking
 │   │   └── recovery_timelapse.py                   # ORB/RANSAC Homography alignment & Real Recovery GIF synthesizer
 │   ├── intelligence/
-│   │   ├── botanical_rag.py                        # Universal Any-Plant RAG + Google Gemini + Contagion risk map
+│   │   ├── botanical_rag.py                        # Universal RAG + Medication Dosage/PHI Protocols + 5-Step Visual Process
 │   │   ├── microclimate_engine.py                  # Tetens VPD (kPa), Tom-Cast Fungal DSV & IoT Soil diagnostics
 │   │   └── safety_guardrails.py                    # Magic-byte check, EXIF GPS scrub & Toxicity/Epistemic envelopes
 │   └── api/
 │       ├── schemas.py                              # Pydantic v2 API contracts
 │       ├── store.py                                # SQLite multi-plant farm & observation timeline store
-│       └── app.py                                  # Production FastAPI gateway + 6-Studio PWA + /mindmap route
-├── frontend/                                       # 6-Studio Interactive Mobile-First Web/PWA (HTML/CSS/JS)
+│       └── app.py                                  # Production FastAPI gateway (/analyze, /analyze/video) + 6-Studio PWA
+├── frontend/                                       # 6-Studio PWA (Live Video Overlay, Plug-and-Play Camera Picker, Medication Visual Guide)
 ├── mobile_edge_flutter/                            # Flutter/Dart LiteRT on-device mobile edge client
 ├── scripts/
 │   ├── train_and_benchmark_tpu.py                  # End-to-end training, distillation, LiteRT export & benchmarks CLI
