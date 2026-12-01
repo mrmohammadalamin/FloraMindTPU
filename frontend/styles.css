@@ -2095,3 +2095,82 @@ code {
     grid-template-columns: 135px 1fr 42px;
   }
 }
+
+/* Multi-Frame Plant Video Tracking Strip */
+.video-tracking-card {
+  margin-bottom: 1.25rem;
+  border-color: rgba(56, 189, 248, 0.35);
+}
+.video-tracking-badges {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.video-keyframes-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+  width: 100%;
+}
+.video-kf-card {
+  background: rgba(7, 18, 14, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease;
+}
+.video-kf-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+.video-kf-card.is-hero {
+  border-color: #10b981;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.45);
+}
+.video-kf-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #040d0a;
+}
+.video-kf-thumb-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.video-kf-time {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  background: rgba(4, 13, 10, 0.85);
+  color: #e2e8f0;
+  font-size: 0.7rem;
+  font-family: ui-monospace, monospace;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.video-kf-hero-pill {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  background: #10b981;
+  color: #04130d;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+.video-kf-meta {
+  padding: 0.5rem 0.6rem;
+  font-size: 0.73rem;
+  color: #cbd5e1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.2rem 0.4rem;
+}
+.video-kf-meta strong {
+  color: #ecfdf5;
+}

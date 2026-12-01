@@ -517,8 +517,10 @@
     activeTab: "scanner",
     activePresetId: "tomato_early_blight",
     uploadedImageBase64: null,
+    uploadedVideoFile: null,
     uploadedFileName: null,
     lastAnalysisResult: null,
+    lastVideoTracking: null,
     simMetricMode: "health", // 'health' or 'alap'
     lastSimResult: null,
     farmPlants: [],
@@ -1028,9 +1030,234 @@
       span.textContent = comp;
       compoundsEl.appendChild(span);
     });
+
+    // Multi-Frame Video Tracking Strip (auto-shown for uploaded plant videos)
+    renderVideoTrackingPanel(data.video_tracking || null);
   }
 
-  async function executePlantAnalysis(presetKey) {
+  function renderVideoTrackingPanel(videoTracking) {
+    const panel = document.getElementById("videoTrackingPanel");
+    if (!panel) return;
+    if (!videoTracking || !videoTracking.is_video_analysis) {
+      panel.classList.add("hidden");
+      return;
+    }
+    state.lastVideoTracking = videoTracking;
+    panel.classList.remove("hidden");
+
+    const meta = videoTracking.video_metadata || {};
+    const summary = videoTracking.clip_summary || {};
+    const frames = videoTracking.tracked_keyframes || [];
+
+    document.getElementById("videoTrackingVerdict").textContent =
+      summary.tracking_verdict || `Tracked ${frames.length} keyframes from ${meta.filename || "plant video"}.`;
+    document.getElementById("videoMetaSummaryBadge").textContent =
+      `🎬 ${frames.length} Keyframes · ${Number(meta.duration_sec || 0).toFixed(1)}s · Hero @ t=${Number(videoTracking.best_frame_timestamp_sec || 0).toFixed(1)}s`;
+    document.getElementById("videoConsistencyBadge").textContent =
+      `Consistency: ${Number(summary.canopy_consistency_pct || 92).toFixed(1)}% · Mean Health ${Number(summary.mean_health_score || 0).toFixed(1)}/100`;
+
+    const grid = document.getElementById("videoKeyframesGrid");
+    grid.innerHTML = "";
+    frames.forEach((kf) => {
+      const card = document.createElement("div");
+      card.className = `video-kf-card ${kf.is_best_hero_frame ? "is-hero" : ""}`;
+      card.title = "Click to inspect full TPU diagnosis on this specific video keyframe";
+      card.innerHTML = `
+        <div class="video-kf-thumb-wrap">
+          <img src="${kf.thumbnail_base64_png || ""}" alt="Video keyframe ${kf.keyframe_number}" />
+          <span class="video-kf-time">t=${Number(kf.timestamp_sec).toFixed(2)}s</span>
+          ${kf.is_best_hero_frame ? '<span class="video-kf-hero-pill">★ HERO FRAME</span>' : ""}
+        </div>
+        <div class="video-kf-meta">
+          <span>Health: <strong>${Number(kf.health_score).toFixed(1)}</strong></span>
+          <span>ALAP: <strong>${Number(kf.alap_pct).toFixed(1)}%</strong></span>
+          <span>ExG: <strong>${Number(kf.exg_index).toFixed(2)}</strong></span>
+          <span>Sharp: <strong>${Number(kf.quality_score).toFixed(0)}</strong></span>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        if (!kf.thumbnail_base64_png) return;
+        state.uploadedImageBase64 = kf.thumbnail_base64_png;
+        state.uploadedVideoFile = null;
+        document.getElementById("uploadedFileName").textContent =
+          `Video Keyframe #${kf.keyframe_number} (t=${Number(kf.timestamp_sec).toFixed(2)}s)`;
+        executePlantAnalysis(state.activePresetId, videoTracking);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  async function extractClientVideoKeyframes(file, maxFrames = 5) {
+    return new Promise((resolve, reject) => {
+      const video = document.createElement("video");
+      video.preload = "auto";
+      video.muted = true;
+      video.playsInline = true;
+      const objUrl = URL.createObjectURL(file);
+      let settled = false;
+      const timeoutId = setTimeout(() => {
+        if (!settled) {
+          settled = true;
+          URL.revokeObjectURL(objUrl);
+          reject(new Error("Browser video decode timed out."));
+        }
+      }, 15000);
+
+      const cleanup = () => {
+        clearTimeout(timeoutId);
+        URL.revokeObjectURL(objUrl);
+      };
+
+      video.onerror = () => {
+        if (!settled) {
+          settled = true;
+          cleanup();
+          reject(new Error("Browser could not decode this video codec directly."));
+        }
+      };
+
+      video.onloadedmetadata = async () => {
+        try {
+          const duration = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 1.0;
+          const count = Math.max(1, Math.min(maxFrames, duration < 0.8 ? 2 : maxFrames));
+          const times = [];
+          for (let i = 0; i < count; i++) {
+            const frac = count === 1 ? 0.25 : 0.08 + (i / (count - 1)) * 0.82;
+            times.push(Math.min(duration - 0.05, Math.max(0.0, duration * frac)));
+          }
+
+          const c = document.createElement("canvas");
+          const w = Math.min(640, video.videoWidth || 320);
+          const h = Math.min(480, video.videoHeight || 240);
+          c.width = w;
+          c.height = h;
+          const ctx = c.getContext("2d");
+
+          const framesB64 = [];
+          for (const t of times) {
+            await new Promise((resSeek) => {
+              const onSeek = () => {
+                video.removeEventListener("seeked", onSeek);
+                resSeek();
+              };
+              video.addEventListener("seeked", onSeek);
+              video.currentTime = t;
+            });
+            ctx.drawImage(video, 0, 0, w, h);
+            framesB64.push(c.toDataURL("image/png"));
+          }
+
+          if (!settled) {
+            settled = true;
+            cleanup();
+            resolve(framesB64);
+          }
+        } catch (err) {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            reject(err);
+          }
+        }
+      };
+
+      video.src = objUrl;
+      video.load();
+    });
+  }
+
+  async function executeVideoAnalysis(file) {
+    if (state.videoAnalysisInFlight) return;
+    state.videoAnalysisInFlight = true;
+    const activePreset = state.activePresetId || "tomato_early_blight";
+    const btn = document.getElementById("btnRunAnalysis");
+    const origText = btn.textContent;
+    btn.textContent = "🎬 Extracting Video Keyframes & Running TPU Tracking...";
+    btn.disabled = true;
+
+    document.getElementById("uploadedFileName").textContent = `⏳ Analyzing Video: ${file.name}...`;
+    document.getElementById("uploadPreviewBar").classList.remove("hidden");
+    document.getElementById("activePresetLabel").textContent = `Video: ${file.name.slice(0, 26)}`;
+    showToast(`Decoding & tracking plant video: ${file.name}`);
+
+    const formData = new FormData();
+    formData.append("file", file, file.name);
+    const hintVal = document.getElementById("userSpeciesHint").value.trim();
+    if (hintVal) formData.append("user_species_hint", hintVal);
+    formData.append("inference_mode", document.getElementById("inferenceModeSelect").value);
+    formData.append("strip_exif_gps", String(document.getElementById("stripExifCheckbox").checked));
+    formData.append("temperature_c", String(parseFloat(document.getElementById("inputTempC").value) || 26.5));
+    formData.append("humidity_pct", String(parseFloat(document.getElementById("inputHumidityPct").value) || 82.0));
+    formData.append("soil_moisture_pct", String(parseFloat(document.getElementById("inputSoilMoisturePct").value) || 58.0));
+    formData.append("rainfall_mm_24h", String(parseFloat(document.getElementById("inputRainfallMm").value) || 4.5));
+    formData.append("leaf_wetness_hours", String(parseFloat(document.getElementById("inputLeafWetnessHrs").value) || 8.0));
+    formData.append("soil_ph", String(parseFloat(document.getElementById("inputSoilPh").value) || 6.4));
+    formData.append("cultivation_environment", document.getElementById("cultivationEnvSelect").value);
+
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 60000);
+      const resp = await fetch(`${API_BASE}/analyze/video`, {
+        method: "POST",
+        body: formData,
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+
+      if (!resp.ok) {
+        const errTxt = await resp.text();
+        throw new Error(`HTTP ${resp.status}: ${errTxt}`);
+      }
+      const apiRes = await resp.json();
+      const kfCount = apiRes.video_tracking?.frames_analyzed || 1;
+      document.getElementById("uploadedFileName").textContent = `🎬 Tracked Video: ${file.name} (${kfCount} keyframes)`;
+      renderScannerResult(apiRes, activePreset);
+      const spName = apiRes.plant_identification?.common_names?.[0] || "Plant Video";
+      showToast(`Video tracking complete (${kfCount} keyframes): ${spName}`);
+    } catch (serverErr) {
+      // Fallback: extract keyframes in browser <video> + <canvas> and send to /api/v1/analyze
+      try {
+        const framesB64 = await extractClientVideoKeyframes(file, 5);
+        state.uploadedImageBase64 = framesB64[0];
+        const apiRes = await apiFetch("/analyze", {
+          method: "POST",
+          body: JSON.stringify({
+            preset_sample_id: null,
+            image_base64: null,
+            video_frames_base64: framesB64,
+            video_filename: file.name,
+            user_species_hint: hintVal || null,
+            inference_mode: document.getElementById("inferenceModeSelect").value,
+            strip_exif_gps: document.getElementById("stripExifCheckbox").checked,
+            microclimate: {
+              temperature_c: parseFloat(document.getElementById("inputTempC").value) || 26.5,
+              humidity_pct: parseFloat(document.getElementById("inputHumidityPct").value) || 82.0,
+              soil_moisture_pct: parseFloat(document.getElementById("inputSoilMoisturePct").value) || 58.0,
+              rainfall_mm_24h: parseFloat(document.getElementById("inputRainfallMm").value) || 4.5,
+              leaf_wetness_hours: parseFloat(document.getElementById("inputLeafWetnessHrs").value) || 8.0,
+              soil_ph: parseFloat(document.getElementById("inputSoilPh").value) || 6.4,
+              cultivation_environment: document.getElementById("cultivationEnvSelect").value
+            }
+          })
+        });
+        document.getElementById("uploadedFileName").textContent = `🎬 Tracked Video: ${file.name} (${framesB64.length} keyframes)`;
+        renderScannerResult(apiRes, activePreset);
+        showToast(`Video tracked via browser keyframes (${framesB64.length} frames)`);
+      } catch (fallbackErr) {
+        document.getElementById("uploadedFileName").textContent = `⚠️ Could not decode video: ${file.name}`;
+        showToast(`Video error: ${serverErr.message || fallbackErr.message}`);
+      }
+    } finally {
+      state.videoAnalysisInFlight = false;
+      btn.textContent = origText;
+      btn.disabled = false;
+    }
+  }
+
+  async function executePlantAnalysis(presetKey, preserveVideoTracking = null) {
+    if (state.uploadedVideoFile && !preserveVideoTracking) {
+      return executeVideoAnalysis(state.uploadedVideoFile);
+    }
     const activePreset = presetKey || state.activePresetId || "tomato_early_blight";
     const presetMeta = PRESET_PROFILES[activePreset] || PRESET_PROFILES.tomato_early_blight;
     const btn = document.getElementById("btnRunAnalysis");
@@ -1060,8 +1287,15 @@
         method: "POST",
         body: JSON.stringify(payload)
       });
+      if (preserveVideoTracking && !apiRes.video_tracking) {
+        apiRes.video_tracking = preserveVideoTracking;
+      }
       renderScannerResult(apiRes, activePreset);
-      showToast(`Analysis complete: ${apiRes.species?.common_name || presetMeta.common_name}`);
+      const spLabel =
+        apiRes.plant_identification?.common_names?.[0] ||
+        apiRes.species?.common_name ||
+        presetMeta.common_name;
+      showToast(`Analysis complete: ${spLabel}`);
     } catch (_) {
       // Seamless local deterministic synthesis if backend is starting or offline
       const customHint = payload.user_species_hint;
@@ -1079,6 +1313,7 @@
       );
       renderScannerResult(localData, activePreset);
     } finally {
+      state.videoAnalysisInFlight = false;
       btn.textContent = origText;
       btn.disabled = false;
     }
@@ -2600,30 +2835,20 @@
 
   function handleMediaFileSelection(file) {
     if (!file) return;
-    if (file.type.startsWith("video/")) {
-      // Extract representative video frame via offscreen <video> + <canvas>
-      const video = document.createElement("video");
-      video.preload = "metadata";
-      video.muted = true;
-      video.src = URL.createObjectURL(file);
-      video.onloadeddata = () => {
-        video.currentTime = Math.min(0.5, video.duration / 2 || 0);
-      };
-      video.onseeked = () => {
-        const c = document.createElement("canvas");
-        c.width = 224;
-        c.height = 224;
-        c.getContext("2d").drawImage(video, 0, 0, 224, 224);
-        state.uploadedImageBase64 = c.toDataURL("image/png");
-        state.uploadedFileName = `${file.name} (Video Frame Extracted)`;
-        document.getElementById("uploadedFileName").textContent = state.uploadedFileName;
-        document.getElementById("uploadPreviewBar").classList.remove("hidden");
-        URL.revokeObjectURL(video.src);
-        executePlantAnalysis(state.activePresetId);
-      };
+    const isVideo =
+      (file.type && file.type.startsWith("video/")) ||
+      /\.(mp4|webm|mov|m4v|avi|mkv|ogv|3gp)$/i.test(file.name || "");
+
+    if (isVideo) {
+      state.uploadedImageBase64 = null;
+      state.uploadedVideoFile = file;
+      state.uploadedFileName = file.name;
+      executeVideoAnalysis(file);
       return;
     }
 
+    state.uploadedVideoFile = null;
+    state.lastVideoTracking = null;
     const reader = new FileReader();
     reader.onload = (ev) => {
       state.uploadedImageBase64 = ev.target.result;
@@ -2631,6 +2856,9 @@
       document.getElementById("uploadedFileName").textContent = `Loaded: ${file.name}`;
       document.getElementById("uploadPreviewBar").classList.remove("hidden");
       executePlantAnalysis(state.activePresetId);
+    };
+    reader.onerror = () => {
+      showToast(`Failed to read image file: ${file.name}`);
     };
     reader.readAsDataURL(file);
   }
@@ -2650,6 +2878,8 @@
         const presetId = chip.getAttribute("data-preset");
         state.activePresetId = presetId;
         state.uploadedImageBase64 = null;
+        state.uploadedVideoFile = null;
+        state.lastVideoTracking = null;
         document.getElementById("uploadPreviewBar").classList.add("hidden");
         document.querySelectorAll("#scannerPresetButtons .preset-chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
@@ -2713,8 +2943,12 @@
     document.getElementById("btnClearUpload").addEventListener("click", (e) => {
       e.stopPropagation();
       state.uploadedImageBase64 = null;
+      state.uploadedVideoFile = null;
+      state.lastVideoTracking = null;
       fileInput.value = "";
       document.getElementById("uploadPreviewBar").classList.add("hidden");
+      const vPanel = document.getElementById("videoTrackingPanel");
+      if (vPanel) vPanel.classList.add("hidden");
       executePlantAnalysis(state.activePresetId);
     });
 
@@ -2726,7 +2960,7 @@
     // Transfer from Studio 1 -> Studio 2
     document.getElementById("btnTransferToSimulator").addEventListener("click", () => {
       const preset = PRESET_PROFILES[state.activePresetId] || PRESET_PROFILES.tomato_early_blight;
-      const bio = state.lastAnalysisResult?.biometrics || preset.biometrics;
+      const bio = state.lastAnalysisResult?.leaf_biometrics || state.lastAnalysisResult?.biometrics || preset.biometrics;
       document.getElementById("simInitHealth").value = String(bio.health_score ?? 64);
       document.getElementById("simValInitHealth").textContent = `${bio.health_score ?? 64} / 100`;
       document.getElementById("simInitAlap").value = String(bio.alap_pct ?? 18.5);

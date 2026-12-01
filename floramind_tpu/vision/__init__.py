@@ -11,8 +11,10 @@ Exports:
 
 from floramind_tpu.vision.biometrics import LeafBiometricsEngine
 from floramind_tpu.vision.recovery_timelapse import RecoveryTimeLapseEngine
+from floramind_tpu.vision.video_tracker import PlantVideoTrackingEngine
 
 __all__ = [
     "LeafBiometricsEngine",
     "RecoveryTimeLapseEngine",
+    "PlantVideoTrackingEngine",
 ]

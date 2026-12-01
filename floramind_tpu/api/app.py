@@ -23,7 +23,7 @@ from typing import Any, Dict, List, Optional
 import cv2
 import numpy as np
 import torch
-from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi import FastAPI, File, Form, HTTPException, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -66,7 +66,7 @@ from floramind_tpu.tpu import (
     unpad_from_static_bucket,
     verify_checkpoint_integrity,
 )
-from floramind_tpu.vision import LeafBiometricsEngine, RecoveryTimeLapseEngine
+from floramind_tpu.vision import LeafBiometricsEngine, PlantVideoTrackingEngine, RecoveryTimeLapseEngine
 
 FRONTEND_DIR = ROOT_DIR / "frontend"
 
@@ -105,6 +105,7 @@ device_manager = TPUDeviceManager(prefer_bf16=True)
 trainer = FloraMindTPUTrainer(device_manager=device_manager)
 biometrics_engine = LeafBiometricsEngine()
 timelapse_engine = RecoveryTimeLapseEngine()
+video_tracker = PlantVideoTrackingEngine(biometrics_engine=biometrics_engine)
 rag_engine = UniversalBotanicalRAGEngine()
 microclimate_engine = MicroclimateAndSensorEngine()
 safety_guard = BotanicalSafetyAndSecurityGuard()
@@ -315,13 +316,40 @@ async def analyze_plant(req: AnalyzePlantRequest) -> Dict[str, Any]:
     Leaf Biometrics & Lesion Segmentation -> Microclimate VPD/DSV Analysis ->
     30-Day Temporal Progression Forecast -> Universal Botanical RAG ->
     IPM Remediation Plan -> Epistemic & Toxicity Safety Gate.
+    Also supports client-extracted multi-frame plant videos (`video_frames_base64`).
     """
     t_start = time.perf_counter()
 
     preset_key = (req.preset_sample_id or "tomato_early_blight").strip().lower()
     preset_meta = PRESET_CONFIG_MAP.get(preset_key, PRESET_CONFIG_MAP["tomato_early_blight"])
+    video_tracking_report: Optional[Dict[str, Any]] = None
 
-    if req.image_base64:
+    if req.video_frames_base64 and len(req.video_frames_base64) > 0:
+        keyframes: List[Dict[str, Any]] = []
+        last_sec_audit: Optional[Dict[str, Any]] = None
+        for idx, b64_frame in enumerate(req.video_frames_base64[:8]):
+            f_rgb, sec_audit = _decode_base64_image(b64_frame, strip_exif_gps=req.strip_exif_gps)
+            last_sec_audit = sec_audit
+            keyframes.append(
+                {
+                    "frame_index": idx,
+                    "timestamp_sec": round(idx * 0.75, 2),
+                    "image_rgb": f_rgb,
+                }
+            )
+        video_meta = {
+            "filename": req.video_filename or "uploaded_plant_video.mp4",
+            "fps": 24.0,
+            "total_frames_in_clip": len(keyframes),
+            "duration_sec": round(max(0.5, len(keyframes) * 0.75), 2),
+            "resolution": [int(keyframes[0]["image_rgb"].shape[1]), int(keyframes[0]["image_rgb"].shape[0])],
+            "keyframes_extracted": len(keyframes),
+            "decoder_backend": "client_canvas_keyframes",
+        }
+        image_rgb, video_tracking_report = video_tracker.track_plant_across_keyframes(keyframes, video_meta)
+        security_audit = last_sec_audit or {"exif_gps_scrubbed": req.strip_exif_gps}
+        is_preset = False
+    elif req.image_base64:
         image_rgb, security_audit = _decode_base64_image(
             req.image_base64,
             strip_exif_gps=req.strip_exif_gps,
@@ -343,6 +371,104 @@ async def analyze_plant(req: AnalyzePlantRequest) -> Dict[str, Any]:
             mime_type="image/png",
             strip_exif_gps=req.strip_exif_gps,
         )
+
+    return _run_multimodal_pipeline_on_rgb(
+        image_rgb=image_rgb,
+        security_audit=security_audit,
+        req=req,
+        preset_meta=preset_meta,
+        is_preset=is_preset,
+        t_start=t_start,
+        video_tracking_report=video_tracking_report,
+    )
+
+
+@app.post("/api/v1/analyze/video")
+async def analyze_plant_video(
+    file: UploadFile = File(...),
+    user_species_hint: Optional[str] = Form(default=None),
+    inference_mode: str = Form(default="hybrid_cascade"),
+    strip_exif_gps: bool = Form(default=True),
+    temperature_c: float = Form(default=26.5),
+    humidity_pct: float = Form(default=82.0),
+    rainfall_mm_24h: float = Form(default=4.5),
+    leaf_wetness_hours: float = Form(default=8.0),
+    soil_moisture_pct: Optional[float] = Form(default=58.0),
+    soil_ph: Optional[float] = Form(default=6.4),
+    cultivation_environment: str = Form(default="outdoor_field"),
+) -> Dict[str, Any]:
+    """
+    Accepts any uploaded plant video file (MP4, WebM, MOV, AVI, MKV up to 50 MB),
+    extracts evenly spaced keyframes via OpenCV (`cv2.VideoCapture`), tracks quantitative
+    leaf biometrics (`ExG`, `VARI`, `ALAP %`, sharpness) across every keyframe, auto-selects
+    the sharpest hero frame, and runs the complete TPU vision + 30-day temporal + RAG pipeline.
+    """
+    t_start = time.perf_counter()
+    raw_bytes = await file.read()
+    filename = file.filename or "uploaded_plant_video.mp4"
+
+    try:
+        keyframes, video_meta = video_tracker.extract_keyframes_from_bytes(
+            video_bytes=raw_bytes,
+            filename=filename,
+            max_keyframes=6,
+        )
+        hero_rgb, video_tracking_report = video_tracker.track_plant_across_keyframes(
+            keyframes=keyframes,
+            video_meta=video_meta,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    ok, buf = cv2.imencode(".png", cv2.cvtColor(hero_rgb, cv2.COLOR_RGB2BGR))
+    raw_png = buf.tobytes() if ok else b"\x89PNG\r\n\x1a\n" + b"\x00" * 32
+    _, security_audit = safety_guard.validate_and_sanitize_image_bytes(
+        raw_bytes=raw_png,
+        mime_type="image/png",
+        strip_exif_gps=strip_exif_gps,
+    )
+    security_audit["source_media_type"] = "video"
+    security_audit["source_video_filename"] = filename
+
+    from floramind_tpu.api.schemas import MicroclimateInput
+
+    req = AnalyzePlantRequest(
+        preset_sample_id=None,
+        image_base64=None,
+        user_species_hint=user_species_hint.strip() if user_species_hint else None,
+        inference_mode=inference_mode,
+        strip_exif_gps=strip_exif_gps,
+        microclimate=MicroclimateInput(
+            temperature_c=temperature_c,
+            humidity_pct=humidity_pct,
+            rainfall_mm_24h=rainfall_mm_24h,
+            leaf_wetness_hours=leaf_wetness_hours,
+            soil_moisture_pct=soil_moisture_pct,
+            soil_ph=soil_ph,
+            cultivation_environment=cultivation_environment,
+        ),
+    )
+
+    return _run_multimodal_pipeline_on_rgb(
+        image_rgb=hero_rgb,
+        security_audit=security_audit,
+        req=req,
+        preset_meta=PRESET_CONFIG_MAP["tomato_early_blight"],
+        is_preset=False,
+        t_start=t_start,
+        video_tracking_report=video_tracking_report,
+    )
+
+
+def _run_multimodal_pipeline_on_rgb(
+    image_rgb: np.ndarray,
+    security_audit: Dict[str, Any],
+    req: AnalyzePlantRequest,
+    preset_meta: Dict[str, Any],
+    is_preset: bool,
+    t_start: float,
+    video_tracking_report: Optional[Dict[str, Any]] = None,
+) -> Dict[str, Any]:
 
     # Step 1: Image Quality & Smart Capture Coach
     quality_report = biometrics_engine.assess_image_quality(image_rgb)
@@ -538,6 +664,7 @@ async def analyze_plant(req: AnalyzePlantRequest) -> Dict[str, Any]:
         "educational_video_guides": rag_bundle["educational_video_guides"],
         "safety_and_epistemic_envelope": safety_envelope,
         "rag_citations": rag_bundle["rag_citations"],
+        "video_tracking": video_tracking_report,
     }
 
 

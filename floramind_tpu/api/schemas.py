@@ -31,6 +31,14 @@ class AnalyzePlantRequest(BaseModel):
         default=None,
         description="Base64-encoded photograph or extracted video frame (data URL or raw base64)",
     )
+    video_frames_base64: Optional[List[str]] = Field(
+        default=None,
+        description="Optional list of client-extracted base64 keyframes from a plant video for multi-frame tracking",
+    )
+    video_filename: Optional[str] = Field(
+        default=None,
+        description="Optional filename of the uploaded plant video",
+    )
     user_species_hint: Optional[str] = Field(
         default=None,
         description="Optional user-provided plant common/scientific name for universal any-plant grounding",

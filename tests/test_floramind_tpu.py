@@ -324,3 +324,38 @@ def test_fastapi_endpoints_end_to_end():
     assert "training_benchmarks" in b_json
     assert "litert_edge_bundle" in b_json
     assert b_json["hybrid_cascade_economics"]["cloud_cost_saved_vs_pure_cloud_tpu_pct"] >= 70.0
+
+    # 11. Multi-Frame Plant Video Upload & Tracking (`POST /api/v1/analyze/video`)
+    import os
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".mp4", delete=False) as tf:
+        tmp_vid = tf.name
+    try:
+        fourcc = cv2.VideoWriter_fourcc(*"mp4v")
+        writer = cv2.VideoWriter(tmp_vid, fourcc, 10.0, (224, 224))
+        for frame_i in range(20):
+            sev = 0.25 + (frame_i % 5) * 0.04
+            sample = synthesize_plant_leaf_sample(species_idx=0, disease_idx=1, severity=sev, seed=500 + frame_i)
+            writer.write(cv2.cvtColor(sample["image_rgb"], cv2.COLOR_RGB2BGR))
+        writer.release()
+
+        with open(tmp_vid, "rb") as vf:
+            vid_bytes = vf.read()
+    finally:
+        if os.path.exists(tmp_vid):
+            os.remove(tmp_vid)
+
+    r_vid = client.post(
+        "/api/v1/analyze/video",
+        files={"file": ("field_tomato_scan.mp4", vid_bytes, "video/mp4")},
+        data={"user_species_hint": "Tomato", "inference_mode": "hybrid_cascade"},
+    )
+    assert r_vid.status_code == 200
+    v_json = r_vid.json()
+    assert v_json["video_tracking"] is not None
+    assert v_json["video_tracking"]["is_video_analysis"] is True
+    assert v_json["video_tracking"]["frames_analyzed"] >= 4
+    assert len(v_json["video_tracking"]["tracked_keyframes"]) == v_json["video_tracking"]["frames_analyzed"]
+    assert any(k["is_best_hero_frame"] for k in v_json["video_tracking"]["tracked_keyframes"])
+    assert v_json["leaf_biometrics"]["overlay_base64_png"].startswith("data:image/png;base64,")

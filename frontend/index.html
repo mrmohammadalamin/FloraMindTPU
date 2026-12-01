@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#07120e" />
   <meta name="description" content="FloraMind TPU — Precision Botanical Intelligence, Universal Plant Pathology, Counterfactual Growth Simulation & Google Cloud TPU Observatory." />
   <title>FloraMind TPU — Universal Botanical Intelligence &amp; Cloud TPU Observatory</title>
-  <link rel="stylesheet" href="/static/styles.css" onerror="this.onerror=null;this.href='styles.css';" />
+  <link rel="stylesheet" href="/static/styles.css?v=2.1" onerror="this.onerror=null;this.href='styles.css?v=2.1';" />
 </head>
 <body>
   <!-- Background Ambient Botanical & TPU Telemetry Grid -->
@@ -188,13 +188,13 @@
             <span class="badge badge-cyan" id="activePresetLabel">Preset: tomato_early_blight</span>
           </div>
 
-          <!-- Drag & Drop / File Upload Zone (Supports Photo or Video Frame Extraction) -->
-          <div class="upload-dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Upload plant photograph or video frame">
-            <input type="file" id="plantMediaInput" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" hidden />
+          <!-- Drag & Drop / File Upload Zone (Supports Photo or Video Multi-Frame Tracking) -->
+          <div class="upload-dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Upload plant photograph or video">
+            <input type="file" id="plantMediaInput" accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.avi,.mkv,.3gp" hidden />
             <div class="dropzone-content" id="dropzonePrompt">
               <div class="dropzone-icon">📷</div>
               <p class="dropzone-main-text"><strong>Drop any plant leaf photo or video</strong> or click to browse</p>
-              <p class="dropzone-sub-text">Supports JPEG, PNG, WebP (≤15 MB) or MP4/WebM video frame extraction · Magic-byte verified</p>
+              <p class="dropzone-sub-text">Supports JPEG, PNG, WebP (≤15 MB) or MP4/MOV/WebM/AVI plant videos (≤50 MB, 6-keyframe OpenCV tracking)</p>
             </div>
             <div class="dropzone-preview-bar hidden" id="uploadPreviewBar">
               <span class="badge badge-emerald" id="uploadedFileName">Custom Image Loaded</span>
@@ -350,6 +350,21 @@
             </ul>
           </div>
         </div>
+      </div>
+
+      <!-- Multi-Frame Plant Video Tracking Strip (Shown Automatically When a Plant Video Is Uploaded) -->
+      <div class="glass-card video-tracking-card hidden" id="videoTrackingPanel">
+        <div class="card-title-row">
+          <div>
+            <h3>🎬 Multi-Frame Plant Video Tracking Analysis</h3>
+            <p class="card-sub" id="videoTrackingVerdict">OpenCV multi-keyframe canopy tracking active across uploaded video clip.</p>
+          </div>
+          <div class="video-tracking-badges">
+            <span class="badge badge-cyan" id="videoMetaSummaryBadge">6 Keyframes · 0.0s</span>
+            <span class="badge badge-emerald" id="videoConsistencyBadge">Consistency: --%</span>
+          </div>
+        </div>
+        <div class="video-keyframes-grid" id="videoKeyframesGrid"></div>
       </div>
 
       <!-- Second Row: Species & 9 Symptom Primitives + Microclimate & VPD Fungal Risk Card -->
@@ -1332,6 +1347,6 @@
   <!-- Toast Notification Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
-  <script src="/static/app.js" defer onerror="var s=document.createElement('script');s.src='app.js';document.body.appendChild(s);"></script>
+  <script src="/static/app.js?v=2.1" defer onerror="var s=document.createElement('script');s.src='app.js?v=2.1';document.body.appendChild(s);"></script>
 </body>
 </html>
